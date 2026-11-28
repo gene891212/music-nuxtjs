@@ -1,79 +1,302 @@
 <template>
-  <div class="min-h-screen bg-gray-50">
-    <!-- Main Content -->
-    <main class="max-w-[1800px] mx-auto px-3 py-3 md:px-6 md:py-8">
-      <!-- Header -->
-      <div class="mb-4 md:mb-8">
-        <h1 class="text-2xl md:text-4xl font-bold text-gray-900 mb-2">所有歌曲</h1>
-        <p class="text-sm md:text-base text-gray-600">共 {{ allSongs.length }} 首歌曲</p>
-      </div>
-
-      <!-- Songs Grid -->
-      <div class="bg-white rounded-lg md:rounded-xl shadow-sm p-3 md:p-8">
-        <div
-          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 md:gap-4"
+  <main class="max-w-[1320px] mx-auto px-4 sm:px-7 py-8 sm:py-10 space-y-6">
+    <!-- Header -->
+    <div
+      class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b pb-5"
+      style="border-color: var(--rule)"
+    >
+      <div class="space-y-1.5">
+        <p class="text-xs font-mono-code tracking-[0.16em] uppercase" style="color: var(--accent)">
+          SONG CATALOG
+        </p>
+        <h1
+          class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight"
+          style="color: var(--ink-primary)"
         >
-          <NuxtLink
-            v-for="song in allSongs"
-            :key="song.id"
-            :to="`/player/${song.id}`"
-            class="group cursor-pointer block"
-          >
-            <div
-              class="aspect-video rounded-lg overflow-hidden mb-1.5 md:mb-3 shadow-soft hover:shadow-hard transition-all duration-300"
-            >
-              <img
-                :src="getYouTubeThumbnail(song.youtube_video_id || '', 'maxres')"
-                :alt="song.title"
-                class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-300"
-                loading="lazy"
-              />
-            </div>
-            <h3 class="text-sm md:text-base text-gray-900 font-medium truncate mb-0.5 md:mb-1">
-              {{ song.title }}
-            </h3>
-            <p class="text-xs md:text-sm text-gray-500 truncate">
-              {{ song.artist || '未知歌手' }}
-            </p>
-          </NuxtLink>
-        </div>
+          全部曲庫
+        </h1>
+        <p class="text-xs sm:text-sm" style="color: var(--ink-secondary)">
+          共收錄 {{ allSongs.length }} 首曲目
+          <span v-if="filteredSongs.length !== allSongs.length">
+            （目前顯示 {{ filteredSongs.length }} 首）
+          </span>
+        </p>
+      </div>
 
-        <!-- Empty State -->
-        <div v-if="allSongs.length === 0" class="text-center py-12 md:py-16">
-          <p class="text-lg md:text-xl text-gray-500">目前沒有歌曲</p>
+      <NuxtLink
+        to="/upload/songs/new"
+        class="btn-editorial-primary no-underline self-start sm:self-auto"
+      >
+        <Plus class="w-3.5 h-3.5" />
+        <span>新增歌曲</span>
+      </NuxtLink>
+    </div>
+
+    <!-- Layout & Sort Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-xs font-mono-code" style="color: var(--ink-muted)">版型：</span>
+        <div
+          class="inline-flex rounded-[2px] p-0.5 border"
+          style="border-color: var(--rule-strong); background-color: var(--band-b)"
+          role="group"
+          aria-label="曲庫版型"
+        >
+          <button
+            type="button"
+            class="min-h-[32px] px-3 py-1 text-xs rounded-[2px] border-0 cursor-pointer transition-colors"
+            :style="{
+              backgroundColor: layoutMode === 'masonry' ? 'var(--bg-elevated)' : 'transparent',
+              color: layoutMode === 'masonry' ? 'var(--ink-primary)' : 'var(--ink-muted)',
+              fontWeight: layoutMode === 'masonry' ? 600 : 400,
+            }"
+            @click="layoutMode = 'masonry'"
+          >
+            瀑布流
+          </button>
+          <button
+            type="button"
+            class="min-h-[32px] px-3 py-1 text-xs rounded-[2px] border-0 cursor-pointer transition-colors"
+            :style="{
+              backgroundColor: layoutMode === 'list' ? 'var(--bg-elevated)' : 'transparent',
+              color: layoutMode === 'list' ? 'var(--ink-primary)' : 'var(--ink-muted)',
+              fontWeight: layoutMode === 'list' ? 600 : 400,
+            }"
+            @click="layoutMode = 'list'"
+          >
+            清單
+          </button>
         </div>
       </div>
-    </main>
-  </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-xs font-mono-code" style="color: var(--ink-muted)">排序：</span>
+        <div
+          class="inline-flex rounded-[2px] p-0.5 border"
+          style="border-color: var(--rule-strong); background-color: var(--band-b)"
+          role="group"
+          aria-label="曲庫排序方式"
+        >
+          <button
+            v-for="opt in sortOptions"
+            :key="opt.value"
+            type="button"
+            class="min-h-[32px] px-3 py-1 text-xs rounded-[2px] border-0 cursor-pointer transition-colors"
+            :style="{
+              backgroundColor: sortBy === opt.value ? 'var(--bg-elevated)' : 'transparent',
+              color: sortBy === opt.value ? 'var(--ink-primary)' : 'var(--ink-muted)',
+              fontWeight: sortBy === opt.value ? 600 : 400,
+            }"
+            @click="sortBy = opt.value"
+          >
+            {{ opt.label }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Artist Filter Chips -->
+    <div
+      v-if="artistOptions.length > 0"
+      class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+      role="tablist"
+      aria-label="歌手篩選"
+    >
+      <button
+        type="button"
+        class="min-h-[34px] px-3.5 py-1 rounded-full text-xs whitespace-nowrap border cursor-pointer transition-colors"
+        :style="{
+          backgroundColor: selectedArtist === 'ALL' ? 'var(--ink-primary)' : 'transparent',
+          color: selectedArtist === 'ALL' ? 'var(--bg-clean)' : 'var(--ink-secondary)',
+          borderColor: selectedArtist === 'ALL' ? 'var(--ink-primary)' : 'var(--rule-strong)',
+        }"
+        @click="selectedArtist = 'ALL'"
+      >
+        全部歌手
+        <span class="ml-1 font-mono-code opacity-75">({{ baseSongs.length }})</span>
+      </button>
+
+      <button
+        v-for="artist in artistOptions"
+        :key="artist.name"
+        type="button"
+        class="min-h-[34px] px-3.5 py-1 rounded-full text-xs whitespace-nowrap border cursor-pointer transition-colors"
+        :style="{
+          backgroundColor: selectedArtist === artist.name ? 'var(--ink-primary)' : 'transparent',
+          color: selectedArtist === artist.name ? 'var(--bg-clean)' : 'var(--ink-secondary)',
+          borderColor: selectedArtist === artist.name ? 'var(--ink-primary)' : 'var(--rule-strong)',
+        }"
+        @click="selectedArtist = artist.name"
+      >
+        {{ artist.name }}
+        <span class="ml-1 font-mono-code opacity-75">({{ artist.count }})</span>
+      </button>
+    </div>
+
+    <!-- Balanced Waterfall Masonry / Index List -->
+    <SongMasonryGrid v-if="filteredSongs.length > 0" :songs="filteredSongs" :mode="layoutMode" />
+
+    <!-- Empty State -->
+    <div
+      v-else
+      class="py-16 text-center border-t border-b space-y-3"
+      style="border-color: var(--rule)"
+    >
+      <p class="text-sm" style="color: var(--ink-secondary)">
+        {{ allSongs.length === 0 ? '目前尚無歌曲紀錄' : '找不到符合搜尋或篩選條件的歌曲' }}
+      </p>
+      <div class="flex items-center justify-center gap-3">
+        <button
+          v-if="allSongs.length > 0"
+          type="button"
+          class="btn-editorial cursor-pointer"
+          @click="resetFilters"
+        >
+          顯示全部曲目
+        </button>
+        <NuxtLink v-else to="/upload/songs/new" class="btn-editorial-primary no-underline">
+          新增第一首歌曲
+        </NuxtLink>
+      </div>
+    </div>
+  </main>
 </template>
 
-<script setup>
-import { getYouTubeThumbnail } from '~/utils/youtube'
+<script setup lang="ts">
+import { Plus } from 'lucide-vue-next'
+import type { SongListRecord } from '~/composables/useDatabase'
 
-const { getSongs } = useDatabase()
+type SortKey = 'newest' | 'title'
 
-const allSongs = ref([])
+const sortOptions: Array<{ value: SortKey; label: string }> = [
+  { value: 'newest', label: '最新' },
+  { value: 'title', label: '歌名' },
+]
 
-// 載入所有歌曲
-const loadSongs = async () => {
-  try {
-    const songs = await getSongs()
-    allSongs.value = Array.isArray(songs) ? songs : songs ? [songs] : []
+const route = useRoute()
+const { getSongs, searchSongs } = useDatabase()
+const { searchQuery } = useSongSearch()
 
-    // 按 created_at 排序，最新的在前面
-    allSongs.value.sort(
-      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    )
-  } catch (error) {
-    console.error('載入歌曲失敗:', error)
+const { data: songsData } = await useAsyncData('songs-catalog', () => getSongs())
+
+const allSongs = computed<SongListRecord[]>(() => songsData.value ?? [])
+const serverSearchResults = ref<SongListRecord[] | null>(null)
+const selectedArtist = ref('ALL')
+const sortBy = ref<SortKey>('newest')
+const layoutMode = ref<'masonry' | 'list'>('masonry')
+
+watch(
+  () => route.query.q,
+  q => {
+    if (typeof q === 'string') {
+      searchQuery.value = q
+    }
+  },
+  { immediate: true }
+)
+
+let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null
+let latestSearchToken = 0
+
+watch(searchQuery, value => {
+  if (searchDebounceTimer) {
+    clearTimeout(searchDebounceTimer)
   }
-}
 
-onMounted(() => {
-  loadSongs()
+  const trimmed = value.trim()
+  if (!trimmed) {
+    latestSearchToken++
+    serverSearchResults.value = null
+    return
+  }
+
+  const token = ++latestSearchToken
+  searchDebounceTimer = setTimeout(async () => {
+    try {
+      const results = await searchSongs(trimmed)
+      if (token === latestSearchToken) {
+        serverSearchResults.value = results
+      }
+    } catch {
+      if (token === latestSearchToken) {
+        serverSearchResults.value = null
+      }
+    }
+  }, 220)
 })
 
+onBeforeUnmount(() => {
+  if (searchDebounceTimer) {
+    clearTimeout(searchDebounceTimer)
+  }
+})
+
+const matchesLocalQuery = (song: SongListRecord, query: string): boolean => {
+  const q = query.trim().toLowerCase()
+  if (!q) return true
+  const haystack = [
+    song.title,
+    song.title_ruby,
+    song.artist,
+    song.album_title,
+    ...(song.aliases ?? []),
+    ...Object.values(song.translated_titles ?? {}),
+  ]
+    .filter((v): v is string => typeof v === 'string' && v.length > 0)
+    .join(' ')
+    .toLowerCase()
+  return haystack.includes(q)
+}
+
+const baseSongs = computed<SongListRecord[]>(() => {
+  const trimmed = searchQuery.value.trim()
+  if (!trimmed) {
+    return allSongs.value
+  }
+  if (serverSearchResults.value !== null) {
+    return serverSearchResults.value
+  }
+  return allSongs.value.filter(song => matchesLocalQuery(song, trimmed))
+})
+
+const artistOptions = computed(() => {
+  const counts = new Map<string, number>()
+  for (const s of baseSongs.value) {
+    const name = s.artist?.trim() || '未知歌手'
+    counts.set(name, (counts.get(name) ?? 0) + 1)
+  }
+  return Array.from(counts.entries()).map(([name, count]) => ({ name, count }))
+})
+
+watch(artistOptions, options => {
+  if (
+    selectedArtist.value !== 'ALL' &&
+    !options.some(option => option.name === selectedArtist.value)
+  ) {
+    selectedArtist.value = 'ALL'
+  }
+})
+
+const filteredSongs = computed<SongListRecord[]>(() => {
+  const list = baseSongs.value.filter(song => {
+    if (selectedArtist.value === 'ALL') return true
+    return (song.artist?.trim() || '未知歌手') === selectedArtist.value
+  })
+
+  return [...list].sort((a, b) => {
+    if (sortBy.value === 'title') {
+      return a.title.localeCompare(b.title, 'ja')
+    }
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  })
+})
+
+const resetFilters = () => {
+  searchQuery.value = ''
+  selectedArtist.value = 'ALL'
+}
+
 useHead({
-  title: '所有歌曲 - YouTube Music',
+  title: '曲庫 · 音帖',
 })
 </script>

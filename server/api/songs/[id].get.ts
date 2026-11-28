@@ -53,6 +53,23 @@ export default defineEventHandler(async event => {
     title: stripInlineRuby(v.title),
   }))
 
+  const concerts = await db
+    .select({
+      concert_id: schema.concerts.id,
+      title: schema.concerts.title,
+      artist: schema.concerts.artist,
+      concert_date: schema.concerts.concert_date,
+      venue: schema.concerts.venue,
+      section: schema.concert_items.section,
+      sort_order: schema.concert_items.sort_order,
+      display_title: schema.concert_items.display_title,
+      note: schema.concert_items.note,
+    })
+    .from(schema.concert_items)
+    .innerJoin(schema.concerts, eq(schema.concert_items.concert_id, schema.concerts.id))
+    .where(eq(schema.concert_items.song_id, id))
+    .orderBy(desc(schema.concerts.concert_date), asc(schema.concert_items.sort_order))
+
   return {
     ...song,
     title: stripInlineRuby(song.title),
@@ -62,5 +79,6 @@ export default defineEventHandler(async event => {
       lines: row.lines ?? [],
     })),
     related_versions,
+    concerts,
   }
 })

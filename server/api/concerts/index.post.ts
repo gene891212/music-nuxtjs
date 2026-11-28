@@ -35,6 +35,7 @@ export default defineEventHandler(async event => {
         artist: toNullableString(body.artist),
         concert_date: concertDate,
         venue: toNullableString(body.venue),
+        cover_image_url: toNullableString(body.cover_image_url),
         note: toNullableString(body.note),
         created_at: now,
         updated_at: now,

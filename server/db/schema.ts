@@ -78,6 +78,7 @@ export const concerts = sqliteTable(
     artist: text('artist'),
     concert_date: text('concert_date').notNull(),
     venue: text('venue'),
+    cover_image_url: text('cover_image_url'),
     note: text('note'),
     created_at: text('created_at').notNull(),
     updated_at: text('updated_at').notNull(),

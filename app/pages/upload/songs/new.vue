@@ -1,293 +1,423 @@
 <template>
-  <div class="min-h-screen bg-gray-50 py-12 px-4">
-    <div class="max-w-2xl mx-auto">
-      <!-- 標題區 -->
-      <div class="mb-8">
-        <NuxtLink
-          to="/upload"
-          class="inline-flex items-center text-red-500 hover:text-red-600 mb-4"
-        >
-          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
-          返回
-        </NuxtLink>
-        <h1 class="text-3xl font-bold text-gray-900">新增歌曲</h1>
-        <p class="mt-2 text-gray-600">輸入歌曲的基本資訊</p>
+  <div class="song-editor-page min-h-screen" style="background: var(--bg-clean); color: var(--ink-primary);">
+    <div class="max-w-3xl mx-auto px-4 sm:px-7 pt-8 pb-20 space-y-8">
+      <!-- Header -->
+      <header class="pb-5 border-b flex flex-wrap items-end justify-between gap-4" style="border-color: var(--rule);">
+        <div class="space-y-1.5">
+          <NuxtLink
+            to="/upload"
+            class="inline-flex items-center gap-1.5 text-xs font-mono tracking-wider hover:underline underline-offset-4"
+            style="color: var(--ink-secondary);"
+          >
+            <span>←</span>
+            <span>返回管理工作台</span>
+          </NuxtLink>
+          <p class="text-[11px] font-mono tracking-[0.18em] uppercase pt-1" style="color: var(--accent);">
+            {{ isEditMode ? `EDIT SONG #${editingId}` : 'NEW ARCHIVE ENTRY' }}
+          </p>
+          <h1 class="font-editorial text-3xl font-bold tracking-tight" style="color: var(--ink-primary);">
+            {{ isEditMode ? '編輯歌曲資訊' : '新增歌曲' }}
+          </h1>
+        </div>
+
+        <div v-if="isEditMode && editingId" class="flex items-center gap-2">
+          <NuxtLink
+            :to="`/player/${editingId}`"
+            class="px-3.5 py-2 text-xs font-mono border"
+            style="border-color: var(--rule-strong); color: var(--ink-primary);"
+          >
+            播放頁 ↗
+          </NuxtLink>
+          <NuxtLink
+            :to="`/upload/lyrics/new?songId=${editingId}`"
+            class="px-3.5 py-2 text-xs font-mono border"
+            style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+          >
+            編輯歌詞版本 →
+          </NuxtLink>
+        </div>
+      </header>
+
+      <div v-if="loadingInitial" class="py-16 text-center text-sm font-mono" style="color: var(--ink-muted);">
+        載入歌曲資料中…
       </div>
 
-      <!-- 表單卡片 -->
-      <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-        <form class="p-8 space-y-6" @submit.prevent="handleSubmit">
-          <!-- 必填提示 -->
-          <div class="text-sm text-gray-600">
-            標有 <span class="text-red-500">*</span> 的欄位為必填
+      <form v-else class="space-y-7" @submit.prevent="handleSubmit">
+        <!-- YouTube URL Auto-Detect & Cover Aspect Preview -->
+        <section
+          class="p-6 border space-y-5"
+          style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule);"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color: var(--rule);">
+            <h2 class="text-xs font-mono tracking-[0.16em] uppercase" style="color: var(--accent);">
+              01 · YouTube 影片與封面比例
+            </h2>
+            <span v-if="extractedVideoId" class="text-xs font-mono" style="color: var(--accent);">
+              ID: {{ extractedVideoId }}
+            </span>
           </div>
 
-          <!-- YouTube URL 輸入 -->
-          <div>
-            <label for="youtube-url" class="block text-sm font-medium text-gray-700 mb-1">
-              YouTube URL
+          <div class="space-y-2">
+            <label for="youtube-url" class="block text-xs font-medium" style="color: var(--ink-secondary);">
+              YouTube URL 或 11 碼影片 ID
             </label>
-            <input
-              id="youtube-url"
-              v-model="youtubeUrl"
-              type="url"
-              placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-              :disabled="loading"
-            />
-            <p v-if="extractedVideoId" class="mt-2 text-sm text-green-600">
-              ✓ 影片 ID: {{ extractedVideoId }}
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                id="youtube-url"
+                v-model="youtubeUrl"
+                type="text"
+                placeholder="https://www.youtube.com/watch?v=... 或直接輸入影片 ID"
+                class="editorial-input flex-1 font-mono"
+                :disabled="loading"
+              />
+              <button
+                type="button"
+                :disabled="loading || detectingMeta || !extractedVideoId"
+                class="px-4 py-2 text-xs font-medium border cursor-pointer disabled:opacity-45 whitespace-nowrap"
+                style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+                @click="detectFromYouTube(true)"
+              >
+                {{ detectingMeta ? '偵測中…' : '自動偵測標題與封面' }}
+              </button>
+            </div>
+            <p v-if="metaNotice" class="text-xs" style="color: var(--ink-secondary);">
+              {{ metaNotice }}
             </p>
           </div>
 
-          <!-- 標題 (必填) -->
-          <div>
-            <label for="title" class="block text-sm font-medium text-gray-700 mb-1">
-              標題 <span class="text-red-500">*</span>
-            </label>
-            <input
-              id="title"
-              v-model="form.title"
-              type="text"
-              placeholder="例如：Never Gonna Give You Up 或 {星屑|ほしくず}{ビ一ナス|びーなす}"
-              required
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-              :disabled="loading"
-            />
-            <p class="mt-1 text-xs text-gray-500">
-              可選支援日文行內注音語法 <code>{漢字|かな}</code>，系統會自動分離純文字標題與注音。
-            </p>
-          </div>
-
-          <!-- 藝術家 -->
-          <div>
-            <label for="artist" class="block text-sm font-medium text-gray-700 mb-1">
-              藝術家
-            </label>
-            <input
-              id="artist"
-              v-model="form.artist"
-              type="text"
-              placeholder="例如：Rick Astley"
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-              :disabled="loading"
-            />
-          </div>
-
-          <!-- 專輯 -->
-          <div>
-            <label for="album" class="block text-sm font-medium text-gray-700 mb-1"> 專輯 </label>
-            <input
-              id="album"
-              v-model="form.album_title"
-              type="text"
-              placeholder="例如：Whenever You Need Somebody"
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-              :disabled="loading"
-            />
-          </div>
-
-          <div>
-            <label for="composer" class="block text-sm font-medium text-gray-700 mb-1">
-              作曲
-            </label>
-            <input
-              id="composer"
-              v-model="form.composer"
-              type="text"
-              placeholder="例如：Mike Stock, Matt Aitken, Pete Waterman"
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-              :disabled="loading"
-            />
-          </div>
-
-          <div>
-            <label for="lyricist" class="block text-sm font-medium text-gray-700 mb-1">
-              作詞
-            </label>
-            <input
-              id="lyricist"
-              v-model="form.lyricist"
-              type="text"
-              placeholder="例如：Mike Stock, Matt Aitken, Pete Waterman"
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-              :disabled="loading"
-            />
-          </div>
-
-          <div>
-            <label for="arranger" class="block text-sm font-medium text-gray-700 mb-1">
-              編曲
-            </label>
-            <input
-              id="arranger"
-              v-model="form.arranger"
-              type="text"
-              placeholder="編排者名稱"
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-              :disabled="loading"
-            />
-          </div>
-
-          <!-- 預設語言 (必填) -->
-          <div>
-            <label for="language" class="block text-sm font-medium text-gray-700 mb-1">
-              預設語言 <span class="text-red-500">*</span>
-            </label>
-            <select
-              id="language"
-              v-model="form.default_language_code"
-              required
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-              :disabled="loading"
-            >
-              <option value="">-- 選擇語言 --</option>
-              <option v-for="lang in ALL_LANGUAGES" :key="lang" :value="lang">
-                {{ getLanguageName(lang) }}
-              </option>
-            </select>
-          </div>
-
-          <!-- 關聯原曲（選填） -->
-          <div>
-            <label for="parent-song" class="block text-sm font-medium text-gray-700 mb-1">
-              關聯原曲（選填，若為同曲慢板或現場版可關聯原曲）
-            </label>
-            <select
-              id="parent-song"
-              v-model="form.parent_song_id"
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-              :disabled="loading"
-            >
-              <option value="">-- 無（作為獨立原曲） --</option>
-              <option v-for="song in existingSongs" :key="song.id" :value="String(song.id)">
-                {{ song.title }}{{ song.artist ? ` (${song.artist})` : '' }}
-              </option>
-            </select>
-          </div>
-
-          <!-- 別名 / 譯名 / 羅馬拼音（選填） -->
-          <div>
-            <label for="aliases" class="block text-sm font-medium text-gray-700 mb-1">
-              別名 / 譯名 /
-              羅馬拼音（選填，以逗號分隔；純假名或含注音標題會於建立時自動產生羅馬拼音）
-            </label>
-            <input
-              id="aliases"
-              v-model="aliasesInput"
-              type="text"
-              placeholder="例如：hoshikuzu venus, 星塵維納斯"
-              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-              :disabled="loading"
-            />
-          </div>
-
-          <!-- 錯誤訊息 -->
-          <div v-if="errorMessage" class="rounded-lg bg-red-50 p-4 border border-red-200">
-            <div class="flex">
-              <svg
-                class="h-5 w-5 text-red-400 flex-shrink-0"
-                viewBox="0 0 20 20"
-                fill="currentColor"
+          <!-- Cover Preview + Aspect Toggle -->
+          <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,220px)_1fr] gap-5 items-center pt-1">
+            <div>
+              <div
+                v-if="extractedVideoId"
+                class="art-frame overflow-hidden"
+                :class="form.cover_aspect === '1:1' ? 'aspect-square max-w-[176px]' : 'aspect-video'"
               >
-                <path
-                  fill-rule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                  clip-rule="evenodd"
+                <img
+                  :src="getYouTubeThumbnail(extractedVideoId, 'hq')"
+                  :alt="form.title || 'YouTube 封面預覽'"
+                  class="w-full h-full object-cover block"
                 />
-              </svg>
-              <div class="ml-3">
-                <p class="text-sm text-red-700">
-                  {{ errorMessage }}
-                </p>
+              </div>
+              <div
+                v-else
+                class="art-frame aspect-video flex items-center justify-center text-xs font-mono"
+                style="color: var(--ink-muted);"
+              >
+                輸入連結以預覽封面
               </div>
             </div>
-          </div>
 
-          <!-- 成功訊息 -->
-          <div v-if="successMessage" class="rounded-lg bg-green-50 p-4 border border-green-200">
-            <div class="flex">
-              <svg
-                class="h-5 w-5 text-green-400 flex-shrink-0"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fill-rule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-              <div class="ml-3">
-                <p class="text-sm text-green-700">
-                  {{ successMessage }}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- 按鈕群 -->
-          <div class="flex gap-4 pt-4">
-            <button
-              type="submit"
-              :disabled="loading"
-              class="flex-1 px-4 py-2 bg-red-500 text-white font-medium rounded-lg hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              <span v-if="loading" class="inline-flex items-center">
-                <svg
-                  class="animate-spin -ml-1 mr-2 h-4 w-4"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
+            <div class="space-y-3">
+              <p class="text-xs font-medium" style="color: var(--ink-secondary);">
+                封面裁切比例（Topic 頻道專輯音軌通常為 1:1，MV / Live 為 16:9）
+              </p>
+              <div class="inline-flex border p-0.5" style="border-color: var(--rule-strong); background: var(--bg-clean);">
+                <button
+                  type="button"
+                  class="px-3 py-1.5 text-xs font-mono cursor-pointer transition-colors"
+                  :style="
+                    form.cover_aspect === '16:9'
+                      ? 'background: var(--accent); color: #fff;'
+                      : 'background: transparent; color: var(--ink-secondary);'
+                  "
+                  @click="form.cover_aspect = '16:9'"
                 >
-                  <circle
-                    class="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    stroke-width="4"
-                  />
-                  <path
-                    class="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  />
-                </svg>
-                建立中...
-              </span>
-              <span v-else>建立歌曲</span>
-            </button>
+                  16:9 MV / Live
+                </button>
+                <button
+                  type="button"
+                  class="px-3 py-1.5 text-xs font-mono cursor-pointer transition-colors"
+                  :style="
+                    form.cover_aspect === '1:1'
+                      ? 'background: var(--accent); color: #fff;'
+                      : 'background: transparent; color: var(--ink-secondary);'
+                  "
+                  @click="form.cover_aspect = '1:1'"
+                >
+                  1:1 Topic
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Song Core Metadata -->
+        <section
+          class="p-6 border space-y-5"
+          style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule);"
+        >
+          <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--rule);">
+            <h2 class="text-xs font-mono tracking-[0.16em] uppercase" style="color: var(--accent);">
+              02 · 曲目基本資料
+            </h2>
+            <span class="text-[11px]" style="color: var(--ink-muted);">標有 * 為必填</span>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Title + Ruby Preview -->
+            <div>
+              <label for="title" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                標題 *
+              </label>
+              <input
+                id="title"
+                v-model="form.title"
+                type="text"
+                required
+                placeholder="例如：{星屑|ほしくず}ビーナス 或 Ref:rain"
+                class="editorial-input w-full"
+                :disabled="loading"
+              />
+              <p class="mt-1.5 text-xs" style="color: var(--ink-muted);">
+                支援行內注音語法 <code>{漢字|かな}</code>，儲存時會自動分離純文字標題與注音標記。
+              </p>
+              <div
+                v-if="hasInlineRuby"
+                class="mt-2 px-3 py-2 border text-sm"
+                style="border-color: var(--rule); background: var(--bg-clean);"
+              >
+                <span class="text-[11px] font-mono mr-2" style="color: var(--ink-muted);">注音預覽：</span>
+                <span class="font-editorial font-semibold">
+                  <template v-for="(part, idx) in rubyPreviewParts" :key="idx">
+                    <ruby v-if="part.type === 'ruby'">
+                      <rb>{{ part.content }}</rb>
+                      <rt>{{ part.rt }}</rt>
+                    </ruby>
+                    <template v-else>{{ part.content }}</template>
+                  </template>
+                </span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="artist" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                  演唱藝人
+                </label>
+                <input
+                  id="artist"
+                  v-model="form.artist"
+                  type="text"
+                  placeholder="例如：Aimer"
+                  class="editorial-input w-full"
+                  :disabled="loading"
+                />
+              </div>
+
+              <div>
+                <label for="album" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                  專輯 / 收錄作品
+                </label>
+                <input
+                  id="album"
+                  v-model="form.album_title"
+                  type="text"
+                  placeholder="例如：Sleepless Nights"
+                  class="editorial-input w-full"
+                  :disabled="loading"
+                />
+              </div>
+
+              <div>
+                <label for="composer" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                  作曲
+                </label>
+                <input
+                  id="composer"
+                  v-model="form.composer"
+                  type="text"
+                  placeholder="作曲者"
+                  class="editorial-input w-full"
+                  :disabled="loading"
+                />
+              </div>
+
+              <div>
+                <label for="lyricist" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                  作詞
+                </label>
+                <input
+                  id="lyricist"
+                  v-model="form.lyricist"
+                  type="text"
+                  placeholder="作詞者"
+                  class="editorial-input w-full"
+                  :disabled="loading"
+                />
+              </div>
+
+              <div>
+                <label for="arranger" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                  編曲
+                </label>
+                <input
+                  id="arranger"
+                  v-model="form.arranger"
+                  type="text"
+                  placeholder="編曲者"
+                  class="editorial-input w-full"
+                  :disabled="loading"
+                />
+              </div>
+
+              <div>
+                <label for="language" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                  預設語言 *
+                </label>
+                <select
+                  id="language"
+                  v-model="form.default_language_code"
+                  required
+                  class="editorial-input w-full"
+                  :disabled="loading"
+                >
+                  <option value="">-- 選擇語言 --</option>
+                  <option v-for="lang in ALL_LANGUAGES" :key="lang" :value="lang">
+                    {{ getLanguageName(lang) }} ({{ lang }})
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="parent-song" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                  關聯原曲（Cover / Acoustic / Live 變體）
+                </label>
+                <select
+                  id="parent-song"
+                  v-model="form.parent_song_id"
+                  class="editorial-input w-full"
+                  :disabled="loading"
+                >
+                  <option value="">— 無（作為獨立原曲） —</option>
+                  <option v-for="song in parentCandidates" :key="song.id" :value="String(song.id)">
+                    {{ song.title }}{{ song.artist ? ` (${song.artist})` : '' }}
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label for="offset-ms" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                  全域時間軸偏移（毫秒 ms）
+                </label>
+                <input
+                  id="offset-ms"
+                  v-model.number="form.lyric_offset_ms"
+                  type="number"
+                  step="50"
+                  placeholder="0"
+                  class="editorial-input w-full font-mono"
+                  :disabled="loading"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="aliases" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                搜尋別名 / 譯名 / 羅馬拼音（以逗號分隔）
+              </label>
+              <input
+                id="aliases"
+                v-model="aliasesInput"
+                type="text"
+                placeholder="例如：hoshikuzu venus, 星塵維納斯"
+                class="editorial-input w-full"
+                :disabled="loading"
+              />
+              <p class="mt-1.5 text-xs" style="color: var(--ink-muted);">
+                純假名或含 <code>{漢字|かな}</code> 標題會於建立時自動產生羅馬拼音加入搜尋索引。
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Error / Success Banners -->
+        <div
+          v-if="errorMessage"
+          class="p-4 border text-sm"
+          style="border-color: #b83b3b; background: var(--band-b); color: #b83b3b;"
+        >
+          {{ errorMessage }}
+        </div>
+
+        <div
+          v-if="savedSong"
+          class="p-4 border space-y-3"
+          style="border-color: var(--accent); background: var(--accent-soft);"
+        >
+          <p class="text-sm font-medium" style="color: var(--accent);">
+            {{ successMessage }}
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5">
             <NuxtLink
-              to="/upload"
-              class="px-4 py-2 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors"
+              :to="`/upload/lyrics/new?songId=${savedSong.id}`"
+              class="px-3.5 py-2 text-xs font-semibold border"
+              style="background: var(--accent); color: #fff; border-color: var(--accent);"
             >
-              取消
+              前往編輯歌詞版本 →
+            </NuxtLink>
+            <NuxtLink
+              :to="`/player/${savedSong.id}`"
+              class="px-3.5 py-2 text-xs font-medium border"
+              style="border-color: var(--accent); color: var(--accent); background: var(--bg-clean);"
+            >
+              進入雙語播放器 ↗
             </NuxtLink>
           </div>
-        </form>
-      </div>
+        </div>
+
+        <!-- Submit Row -->
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            :disabled="loading"
+            class="px-6 py-2.5 text-xs font-semibold tracking-[0.14em] uppercase border cursor-pointer disabled:opacity-50"
+            style="background: var(--accent); color: #fff; border-color: var(--accent);"
+          >
+            {{ loading ? '儲存中…' : isEditMode ? '儲存歌曲變更' : '建立歌曲並前往編輯歌詞' }}
+          </button>
+          <NuxtLink
+            to="/upload"
+            class="px-5 py-2.5 text-xs font-medium border"
+            style="border-color: var(--rule-strong); color: var(--ink-secondary);"
+          >
+            返回管理台
+          </NuxtLink>
+        </div>
+      </form>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { CreateSongInput, SongListRecord } from '~/composables/useDatabase'
+import type {
+  CoverAspect,
+  CreateSongInput,
+  SongListRecord,
+  SongRecord,
+} from '~/composables/useDatabase'
 import { ALL_LANGUAGES, getLanguageName } from '~/utils/languages'
-import { extractYouTubeVideoId } from '~/utils/youtube'
+import { parseInlineRuby } from '~/utils/lyrics'
+import { extractYouTubeVideoId, getYouTubeThumbnail } from '~/utils/youtube'
 
+const route = useRoute()
 const router = useRouter()
-const { createSong, getSongs } = useDatabase()
+const { getSongs, getSongById, createSong, updateSong, fetchYouTubeMeta } = useDatabase()
+
+const editingId = computed(() => {
+  const raw = Number(route.query.id)
+  return Number.isInteger(raw) && raw > 0 ? raw : null
+})
+const isEditMode = computed(() => editingId.value !== null)
 
 const youtubeUrl = ref('')
 const extractedVideoId = computed(() => extractYouTubeVideoId(youtubeUrl.value))
+const lastAutoDetectedId = ref('')
+const detectingMeta = ref(false)
+const metaNotice = ref('')
+
 const existingSongs = ref<SongListRecord[]>([])
 const aliasesInput = ref('')
 
@@ -298,54 +428,115 @@ const form = reactive({
   composer: '',
   lyricist: '',
   arranger: '',
-  default_language_code: '',
+  cover_aspect: '16:9' as CoverAspect,
+  default_language_code: 'ja',
   parent_song_id: '',
+  lyric_offset_ms: 0,
 })
 
+const loadingInitial = ref(false)
 const loading = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
+const savedSong = ref<SongRecord | null>(null)
+let redirectTimer: ReturnType<typeof setTimeout> | null = null
 
-onMounted(async () => {
+const parentCandidates = computed(() =>
+  existingSongs.value.filter(s => s.id !== editingId.value)
+)
+
+const hasInlineRuby = computed(() => /\{[^{}|]+\|[^{}|]+\}/.test(form.title))
+const rubyPreviewParts = computed(() => parseInlineRuby(form.title))
+
+const cleanTopicArtist = (authorName: string) =>
+  authorName.replace(/\s*-\s*(Topic|主題|トピック)$/i, '').trim()
+
+const detectFromYouTube = async (overwriteFields = false) => {
+  const id = extractedVideoId.value
+  if (!id || detectingMeta.value) return
+
+  detectingMeta.value = true
+  metaNotice.value = ''
+  lastAutoDetectedId.value = id
+
   try {
-    const result = await getSongs()
-    existingSongs.value = Array.isArray(result) ? result : result ? [result] : []
+    const meta = await fetchYouTubeMeta(youtubeUrl.value)
+    form.cover_aspect = meta.cover_aspect
+    if (meta.title && (overwriteFields || !form.title.trim())) {
+      form.title = meta.title
+    }
+    if (meta.author_name && (overwriteFields || !form.artist.trim())) {
+      form.artist = cleanTopicArtist(meta.author_name)
+    }
+    metaNotice.value = `已偵測：${meta.is_topic ? 'Topic 頻道 (1:1 封面)' : '一般影片 / MV (16:9 封面)'}${meta.author_name ? ` · ${meta.author_name}` : ''}`
   } catch (err) {
-    console.error('載入既有歌曲失敗:', err)
+    metaNotice.value = err instanceof Error ? `無法自動偵測：${err.message}` : '無法自動偵測影片資訊'
+  } finally {
+    detectingMeta.value = false
+  }
+}
+
+watch(extractedVideoId, newId => {
+  if (!newId || loadingInitial.value) return
+  if (!isEditMode.value && newId !== lastAutoDetectedId.value) {
+    detectFromYouTube(false)
   }
 })
 
-const validateForm = () => {
-  if (!form.title.trim()) {
-    errorMessage.value = '請輸入歌曲標題'
-    return false
-  }
+const loadInitial = async () => {
+  loadingInitial.value = true
+  errorMessage.value = ''
+  try {
+    const list = await getSongs()
+    existingSongs.value = Array.isArray(list) ? list : []
 
-  if (!form.default_language_code) {
-    errorMessage.value = '請選擇預設語言'
-    return false
+    if (editingId.value) {
+      const detail = await getSongById(editingId.value)
+      form.title = detail.title_ruby || detail.title
+      form.artist = detail.artist ?? ''
+      form.album_title = detail.album_title ?? ''
+      form.composer = detail.composer ?? ''
+      form.lyricist = detail.lyricist ?? ''
+      form.arranger = detail.arranger ?? ''
+      form.cover_aspect = detail.cover_aspect ?? '16:9'
+      form.default_language_code = detail.default_language_code || 'ja'
+      form.parent_song_id = detail.parent_song_id ? String(detail.parent_song_id) : ''
+      form.lyric_offset_ms = detail.lyric_offset_ms ?? 0
+      aliasesInput.value = (detail.aliases ?? []).join(', ')
+      if (detail.youtube_video_id) {
+        youtubeUrl.value = `https://www.youtube.com/watch?v=${detail.youtube_video_id}`
+        lastAutoDetectedId.value = detail.youtube_video_id
+      }
+    }
+  } catch (err) {
+    errorMessage.value = err instanceof Error ? err.message : '載入歌曲資料失敗'
+  } finally {
+    loadingInitial.value = false
   }
-
-  return true
 }
 
 const handleSubmit = async () => {
   errorMessage.value = ''
   successMessage.value = ''
+  savedSong.value = null
 
-  if (!validateForm()) {
+  if (!form.title.trim()) {
+    errorMessage.value = '請輸入歌曲標題'
+    return
+  }
+  if (!form.default_language_code) {
+    errorMessage.value = '請選擇預設語言'
     return
   }
 
   loading.value = true
-
   try {
     const aliases = aliasesInput.value
       .split(/[,，]/)
       .map(s => s.trim())
       .filter(Boolean)
 
-    const songData: CreateSongInput = {
+    const payload: CreateSongInput = {
       title: form.title.trim(),
       artist: form.artist.trim() || null,
       album_title: form.album_title.trim() || null,
@@ -353,27 +544,71 @@ const handleSubmit = async () => {
       lyricist: form.lyricist.trim() || null,
       arranger: form.arranger.trim() || null,
       youtube_video_id: extractedVideoId.value || null,
+      cover_aspect: form.cover_aspect,
       default_language_code: form.default_language_code,
+      lyric_offset_ms: Number.isFinite(Number(form.lyric_offset_ms))
+        ? Math.trunc(Number(form.lyric_offset_ms))
+        : 0,
       parent_song_id: form.parent_song_id ? Number(form.parent_song_id) : null,
-      ...(aliases.length > 0 ? { aliases } : {}),
+      aliases,
     }
 
-    const data = await createSong(songData)
-
-    successMessage.value = '歌曲建立成功！正在跳轉...'
-
-    setTimeout(() => {
-      router.push(`/upload/lyrics/new?songId=${data.id}`)
-    }, 800)
+    if (isEditMode.value && editingId.value) {
+      const updated = await updateSong(editingId.value, payload)
+      savedSong.value = updated
+      successMessage.value = `已更新「${updated.title}」！`
+    } else {
+      const created = await createSong(payload)
+      savedSong.value = created
+      successMessage.value = `歌曲「${created.title}」建立成功！即將前往歌詞版本編輯器…`
+      redirectTimer = setTimeout(() => {
+        router.push(`/upload/lyrics/new?songId=${created.id}`)
+      }, 1100)
+    }
   } catch (err) {
-    const error = err instanceof Error ? err : new Error(String(err))
-    errorMessage.value = error.message || '建立歌曲失敗，請稍後再試'
+    errorMessage.value =
+      err instanceof Error ? err.message : '儲存歌曲失敗（請確認管理員金鑰是否正確）'
   } finally {
     loading.value = false
   }
 }
 
+onMounted(loadInitial)
+
+onBeforeUnmount(() => {
+  if (redirectTimer) {
+    clearTimeout(redirectTimer)
+  }
+})
+
 useHead({
-  title: '新增歌曲 - YouTube Music',
+  title: computed(() => (isEditMode.value ? '編輯歌曲 - 音帖' : '新增歌曲 - 音帖')),
 })
 </script>
+
+<style scoped>
+.editorial-input {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  background: var(--bg-clean);
+  color: var(--ink-primary);
+  border: 1px solid var(--rule-strong);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.editorial-input:focus {
+  border-color: var(--accent);
+}
+
+ruby {
+  ruby-position: over;
+  ruby-align: center;
+}
+
+rt {
+  font-size: 0.56em;
+  line-height: 1.1;
+  color: var(--ink-secondary);
+}
+</style>

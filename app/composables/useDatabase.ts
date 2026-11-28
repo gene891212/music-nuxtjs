@@ -57,9 +57,22 @@ export interface RelatedSongSummary {
   parent_song_id: number | null
 }
 
+export interface SongConcertRef {
+  concert_id: number
+  title: string
+  artist: string | null
+  concert_date: string
+  venue: string | null
+  section: string | null
+  sort_order: number
+  display_title: string
+  note: string | null
+}
+
 export interface SongDetailRecord extends SongRecord {
   lyric_versions: LyricVersionRecord[]
   related_versions: RelatedSongSummary[]
+  concerts?: SongConcertRef[]
 }
 
 export interface CreateSongInput {
@@ -96,6 +109,14 @@ export interface CreateLyricVersionInput {
 
 export type UpdateLyricVersionInput = Partial<Omit<CreateLyricVersionInput, 'song_id'>>
 
+export interface ConcertLinkedSong {
+  id: number
+  title: string
+  artist?: string | null
+  youtube_video_id: string | null
+  cover_aspect: CoverAspect
+}
+
 export interface ConcertItemRecord {
   id: number
   concert_id: number
@@ -104,6 +125,7 @@ export interface ConcertItemRecord {
   display_title: string
   song_id: number | null
   note: string | null
+  song?: ConcertLinkedSong | null
 }
 
 export interface ConcertRecord {
@@ -112,10 +134,14 @@ export interface ConcertRecord {
   artist: string | null
   concert_date: string
   venue: string | null
+  cover_image_url: string | null
   note: string | null
   created_at: string
   updated_at: string
   items?: ConcertItemRecord[]
+  item_count?: number
+  linked_count?: number
+  preview_songs?: ConcertLinkedSong[]
 }
 
 export interface CreateConcertInput {
@@ -123,6 +149,7 @@ export interface CreateConcertInput {
   artist?: string | null
   concert_date: string
   venue?: string | null
+  cover_image_url?: string | null
   note?: string | null
   items?: Array<{
     sort_order?: number

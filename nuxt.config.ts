@@ -25,10 +25,34 @@ function getLibsqlTraceIncludes(): string[] {
   }
 }
 
+const THEME_INIT_SCRIPT =
+  "try{var m=localStorage.getItem('otote_theme');if(m==='light'||m==='dark'){var el=document.querySelector('meta[name=\"color-scheme\"]');if(el)el.setAttribute('content',m);}}catch(e){}"
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+
+  app: {
+    head: {
+      htmlAttrs: {
+        lang: 'zh-Hant',
+      },
+      title: '音帖 · 日語歌詞與現場紀錄',
+      meta: [
+        {
+          name: 'color-scheme',
+          content: 'light dark',
+        },
+      ],
+      script: [
+        {
+          innerHTML: THEME_INIT_SCRIPT,
+          tagPosition: 'head',
+        },
+      ],
+    },
+  },
 
   modules: [
     '@nuxt/eslint',
@@ -70,8 +94,10 @@ export default defineNuxtConfig({
 
   fonts: {
     families: [
-      { name: 'Inter', provider: 'google' },
-      { name: 'Roboto', provider: 'google' },
+      { name: 'Noto Serif TC', provider: 'google', weights: [500, 700, 900] },
+      { name: 'Noto Sans TC', provider: 'google', weights: [400, 500, 700] },
+      { name: 'Inter', provider: 'google', weights: [400, 500, 600] },
+      { name: 'JetBrains Mono', provider: 'google', weights: [400, 500] },
     ],
   },
 

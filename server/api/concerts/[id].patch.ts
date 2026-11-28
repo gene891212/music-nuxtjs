@@ -59,6 +59,7 @@ export default defineEventHandler(async event => {
 
   if ('artist' in body) updates.artist = toNullableString(body.artist)
   if ('venue' in body) updates.venue = toNullableString(body.venue)
+  if ('cover_image_url' in body) updates.cover_image_url = toNullableString(body.cover_image_url)
   if ('note' in body) updates.note = toNullableString(body.note)
 
   return await db.transaction(async tx => {

@@ -1,0 +1,1 @@
+ALTER TABLE `concerts` ADD `cover_image_url` text;
