@@ -3,100 +3,200 @@
  * 支援 SRT、LRC 和純文字格式
  */
 
-import type { LyricsLine, LyricsPayload } from '~/types'
+import type { LyricsLine, LyricsPayload, RubyAnnotation } from '../types'
+
+export interface RubyPart {
+  type: 'text' | 'ruby'
+  content: string
+  rt?: string
+}
+
+/**
+ * 將舊版 Ruby 字元索引陣列轉換為行內 `{漢字|かな}` 語法
+ */
+export function convertRubyOffsetsToInline(text: string, ruby?: RubyAnnotation[]): string {
+  if (!text || !ruby || ruby.length === 0) return text
+
+  const sorted = [...ruby].sort((a, b) => a.s - b.s)
+  let result = ''
+  let lastIndex = 0
+
+  for (const item of sorted) {
+    if (item.s < lastIndex || item.e > text.length || item.s >= item.e) {
+      continue
+    }
+    if (item.s > lastIndex) {
+      result += text.slice(lastIndex, item.s)
+    }
+    result += `{${text.slice(item.s, item.e)}|${item.rt}}`
+    lastIndex = item.e
+  }
+
+  if (lastIndex < text.length) {
+    result += text.slice(lastIndex)
+  }
+
+  return result
+}
+
+/**
+ * 解析行內 `{漢字|かな}` 標記（亦相容舊版 ruby 偏移陣列）
+ */
+export function parseInlineRuby(text: string, legacyRuby?: RubyAnnotation[]): RubyPart[] {
+  if (!text) return []
+
+  const normalized =
+    legacyRuby && legacyRuby.length > 0 && !/\{[^{}|]+\|[^{}|]+\}/.test(text)
+      ? convertRubyOffsetsToInline(text, legacyRuby)
+      : text
+
+  const parts: RubyPart[] = []
+  const regex = /\{([^{}|]+)\|([^{}|]+)\}/g
+  let lastIndex = 0
+  let match: RegExpExecArray | null
+
+  while ((match = regex.exec(normalized)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push({
+        type: 'text',
+        content: normalized.slice(lastIndex, match.index),
+      })
+    }
+    parts.push({
+      type: 'ruby',
+      content: match[1]!,
+      rt: match[2]!,
+    })
+    lastIndex = regex.lastIndex
+  }
+
+  if (lastIndex < normalized.length) {
+    parts.push({
+      type: 'text',
+      content: normalized.slice(lastIndex),
+    })
+  }
+
+  return parts.length > 0 ? parts : [{ type: 'text', content: normalized }]
+}
+
+/**
+ * 移除行內 `{漢字|かな}` 標記，保留純文字
+ */
+export function stripInlineRuby(text: string): string {
+  if (!text) return ''
+  return text.replace(/\{([^{}|]+)\|([^{}|]+)\}/g, '$1')
+}
 
 /**
  * 解析 SRT 字幕格式
- *
- * SRT 格式範例:
- * ```
- * 1
- * 00:00:24,200 --> 00:00:36,900
- * 歌詞內容
- * ```
- *
- * @param content - SRT 格式的歌詞內容
- * @returns 包含時間軸的歌詞資料
  */
 export function parseSRT(content: string): LyricsPayload {
   const lines: LyricsLine[] = []
-  const blocks = content.trim().split('\n\n')
+  const normalized = content.replace(/\r\n?/g, '\n').trim()
+  if (!normalized) return { lines }
+
+  const blocks = normalized.split(/\n{2,}/)
 
   for (const block of blocks) {
-    const lines_array = block.split('\n')
-    if (lines_array.length >= 3) {
-      const timecode = lines_array[1] // "00:00:24,200 --> 00:00:36,900"
-      if (!timecode) continue
+    const linesArray = block.split('\n')
+    const timeLineIndex = linesArray[1]?.includes('-->')
+      ? 1
+      : linesArray[0]?.includes('-->')
+        ? 0
+        : -1
+    if (timeLineIndex === -1) continue
 
-      const text = lines_array.slice(2).join('\n')
+    const timecode = linesArray[timeLineIndex]
+    if (!timecode) continue
 
-      const timeMatch = timecode.match(
-        /(\d{2}):(\d{2}):(\d{2}),(\d{3})\s+-->\s+(\d{2}):(\d{2}):(\d{2}),(\d{3})/
-      )
-      if (
-        timeMatch &&
-        timeMatch[1] &&
-        timeMatch[2] &&
-        timeMatch[3] &&
-        timeMatch[4] &&
-        timeMatch[5] &&
-        timeMatch[6] &&
-        timeMatch[7] &&
-        timeMatch[8]
-      ) {
-        const startMs =
-          parseInt(timeMatch[1]) * 3600000 +
-          parseInt(timeMatch[2]) * 60000 +
-          parseInt(timeMatch[3]) * 1000 +
-          parseInt(timeMatch[4])
-        const endMs =
-          parseInt(timeMatch[5]) * 3600000 +
-          parseInt(timeMatch[6]) * 60000 +
-          parseInt(timeMatch[7]) * 1000 +
-          parseInt(timeMatch[8])
+    const text = linesArray.slice(timeLineIndex + 1).join('\n')
 
-        lines.push({ start_ms: startMs, end_ms: endMs, text })
-      }
+    const timeMatch = timecode.match(
+      /(\d{1,2}):(\d{2}):(\d{2})[,.](\d{3})\s+-->\s+(\d{1,2}):(\d{2}):(\d{2})[,.](\d{3})/
+    )
+    if (
+      timeMatch &&
+      timeMatch[1] &&
+      timeMatch[2] &&
+      timeMatch[3] &&
+      timeMatch[4] &&
+      timeMatch[5] &&
+      timeMatch[6] &&
+      timeMatch[7] &&
+      timeMatch[8]
+    ) {
+      const startMs =
+        parseInt(timeMatch[1], 10) * 3600000 +
+        parseInt(timeMatch[2], 10) * 60000 +
+        parseInt(timeMatch[3], 10) * 1000 +
+        parseInt(timeMatch[4], 10)
+      const endMs =
+        parseInt(timeMatch[5], 10) * 3600000 +
+        parseInt(timeMatch[6], 10) * 60000 +
+        parseInt(timeMatch[7], 10) * 1000 +
+        parseInt(timeMatch[8], 10)
+
+      lines.push({ start_ms: startMs, end_ms: endMs, text })
     }
   }
 
   return { lines }
 }
 
+const LRC_TIMESTAMP_REGEX = /\[(\d{1,2}):(\d{2})(?:[.:](\d+))?\]/g
+const LRC_DETECT_REGEX = /\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]/
+const LRC_META_TAG_REGEX = /^\[[a-zA-Z]+:[^\]]*\]$/
+
 /**
- * 解析 LRC 歌詞格式
- *
- * LRC 格式範例:
- * ```
- * [00:24.20]開いたノートに綴った青さは
- * [00:36.90]次の歌詞
- * ```
- *
- * @param content - LRC 格式的歌詞內容
- * @returns 包含時間軸的歌詞資料（end_ms 會自動計算為下一行的 start_ms）
+ * 解析 LRC 歌詞格式（支援單行多時間戳與無時間戳多行延續）
  */
 export function parseLRC(content: string): LyricsPayload {
   const lines: LyricsLine[] = []
-  const lrcLines = content.split('\n')
+  const lrcLines = content.replace(/\r\n?/g, '\n').split('\n')
   const timestamps: Array<{ start_ms: number; text: string }> = []
+  let lastTimestampIndices: number[] = []
 
-  // 第一遍：收集所有時間戳和文本
   for (const line of lrcLines) {
-    // LRC 格式: [mm:ss.ms]text 或 [mm:ss]text
-    const match = line.match(/\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\](.*)/)
-    if (match && match[1] && match[2] && match[4] !== undefined) {
-      const minutes = parseInt(match[1]!)
-      const seconds = parseInt(match[2]!)
-      const milliseconds = match[3] ? parseInt(match[3].padEnd(3, '0')) : 0
-      const text = match[4]!.trim()
+    const trimmedLine = line.trim()
+    if (!trimmedLine) continue
 
+    const matches = [...line.matchAll(LRC_TIMESTAMP_REGEX)]
+    if (matches.length === 0) {
+      if (LRC_META_TAG_REGEX.test(trimmedLine)) {
+        continue
+      }
+      if (lastTimestampIndices.length > 0) {
+        for (const idx of lastTimestampIndices) {
+          const entry = timestamps[idx]
+          if (entry) {
+            entry.text = entry.text ? `${entry.text}\n${trimmedLine}` : trimmedLine
+          }
+        }
+      }
+      continue
+    }
+
+    const text = line.replace(LRC_TIMESTAMP_REGEX, '').trim()
+    const pushedIndices: number[] = []
+
+    for (const match of matches) {
+      if (!match[1] || !match[2]) continue
+      const minutes = parseInt(match[1], 10)
+      const seconds = parseInt(match[2], 10)
+      const frac = match[3] ? match[3].slice(0, 3).padEnd(3, '0') : ''
+      const milliseconds = frac ? parseInt(frac, 10) : 0
       const start_ms = minutes * 60000 + seconds * 1000 + milliseconds
 
+      pushedIndices.push(timestamps.length)
       timestamps.push({ start_ms, text })
     }
+
+    lastTimestampIndices = pushedIndices
   }
 
-  // 第二遍：計算 end_ms（下一行的 start_ms，最後一行為 null）
+  timestamps.sort((a, b) => a.start_ms - b.start_ms)
+
   for (let i = 0; i < timestamps.length; i++) {
     const current = timestamps[i]!
     const next = timestamps[i + 1]
@@ -114,30 +214,20 @@ export function parseLRC(content: string): LyricsPayload {
 }
 
 /**
- * 自動檢測並解析歌詞格式
- *
- * 支援的格式：
- * - SRT: 包含 `-->` 時間碼
- * - LRC: 包含 `[mm:ss]` 時間碼
- * - 純文字: 其他情況，每行一句歌詞
- *
- * @param content - 歌詞內容
- * @returns 解析後的歌詞資料
+ * 自動檢測並解析歌詞格式（SRT、LRC 或純文字）
  */
 export function parseAuto(content: string): LyricsPayload {
-  const trimmed = content.trim()
+  const trimmed = content.replace(/\r\n?/g, '\n').trim()
+  if (!trimmed) return { lines: [] }
 
-  // 檢測 SRT 格式（包含 --> 時間碼）
   if (trimmed.includes('-->')) {
     return parseSRT(trimmed)
   }
 
-  // 檢測 LRC 格式（包含 [mm:ss] 時間碼）
-  if (trimmed.includes('[') && trimmed.includes(']')) {
+  if (LRC_DETECT_REGEX.test(trimmed)) {
     return parseLRC(trimmed)
   }
 
-  // 預設為純文字（無時間軸）
   const lines: LyricsLine[] = trimmed
     .split('\n')
     .filter(line => line.trim())

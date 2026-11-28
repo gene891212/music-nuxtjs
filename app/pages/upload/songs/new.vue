@@ -56,11 +56,14 @@
               id="title"
               v-model="form.title"
               type="text"
-              placeholder="例如：Never Gonna Give You Up"
+              placeholder="例如：Never Gonna Give You Up 或 {星屑|ほしくず}{ビ一ナス|びーなす}"
               required
               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
               :disabled="loading"
             />
+            <p class="mt-1 text-xs text-gray-500">
+              可選支援日文行內注音語法 <code>{漢字|かな}</code>，系統會自動分離純文字標題與注音。
+            </p>
           </div>
 
           <!-- 藝術家 -->
@@ -150,6 +153,40 @@
                 {{ getLanguageName(lang) }}
               </option>
             </select>
+          </div>
+
+          <!-- 關聯原曲（選填） -->
+          <div>
+            <label for="parent-song" class="block text-sm font-medium text-gray-700 mb-1">
+              關聯原曲（選填，若為同曲慢板或現場版可關聯原曲）
+            </label>
+            <select
+              id="parent-song"
+              v-model="form.parent_song_id"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              :disabled="loading"
+            >
+              <option value="">-- 無（作為獨立原曲） --</option>
+              <option v-for="song in existingSongs" :key="song.id" :value="String(song.id)">
+                {{ song.title }}{{ song.artist ? ` (${song.artist})` : '' }}
+              </option>
+            </select>
+          </div>
+
+          <!-- 別名 / 譯名 / 羅馬拼音（選填） -->
+          <div>
+            <label for="aliases" class="block text-sm font-medium text-gray-700 mb-1">
+              別名 / 譯名 /
+              羅馬拼音（選填，以逗號分隔；純假名或含注音標題會於建立時自動產生羅馬拼音）
+            </label>
+            <input
+              id="aliases"
+              v-model="aliasesInput"
+              type="text"
+              placeholder="例如：hoshikuzu venus, 星塵維納斯"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              :disabled="loading"
+            />
           </div>
 
           <!-- 錯誤訊息 -->
@@ -242,18 +279,17 @@
 </template>
 
 <script setup lang="ts">
+import type { CreateSongInput, SongListRecord } from '~/composables/useDatabase'
 import { ALL_LANGUAGES, getLanguageName } from '~/utils/languages'
 import { extractYouTubeVideoId } from '~/utils/youtube'
 
-definePageMeta({
-  middleware: 'auth',
-})
-
 const router = useRouter()
-const { createSong } = useDatabase()
+const { createSong, getSongs } = useDatabase()
 
 const youtubeUrl = ref('')
 const extractedVideoId = computed(() => extractYouTubeVideoId(youtubeUrl.value))
+const existingSongs = ref<SongListRecord[]>([])
+const aliasesInput = ref('')
 
 const form = reactive({
   title: '',
@@ -263,11 +299,21 @@ const form = reactive({
   lyricist: '',
   arranger: '',
   default_language_code: '',
+  parent_song_id: '',
 })
 
 const loading = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
+
+onMounted(async () => {
+  try {
+    const result = await getSongs()
+    existingSongs.value = Array.isArray(result) ? result : result ? [result] : []
+  } catch (err) {
+    console.error('載入既有歌曲失敗:', err)
+  }
+})
 
 const validateForm = () => {
   if (!form.title.trim()) {
@@ -294,7 +340,12 @@ const handleSubmit = async () => {
   loading.value = true
 
   try {
-    const songData = {
+    const aliases = aliasesInput.value
+      .split(/[,，]/)
+      .map(s => s.trim())
+      .filter(Boolean)
+
+    const songData: CreateSongInput = {
       title: form.title.trim(),
       artist: form.artist.trim() || null,
       album_title: form.album_title.trim() || null,
@@ -303,6 +354,8 @@ const handleSubmit = async () => {
       arranger: form.arranger.trim() || null,
       youtube_video_id: extractedVideoId.value || null,
       default_language_code: form.default_language_code,
+      parent_song_id: form.parent_song_id ? Number(form.parent_song_id) : null,
+      ...(aliases.length > 0 ? { aliases } : {}),
     }
 
     const data = await createSong(songData)
@@ -310,7 +363,7 @@ const handleSubmit = async () => {
     successMessage.value = '歌曲建立成功！正在跳轉...'
 
     setTimeout(() => {
-      router.push(`/upload/lyrics/new?songId=${data.song_id}`)
+      router.push(`/upload/lyrics/new?songId=${data.id}`)
     }, 800)
   } catch (err) {
     const error = err instanceof Error ? err : new Error(String(err))

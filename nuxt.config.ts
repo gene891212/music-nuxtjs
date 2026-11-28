@@ -1,10 +1,34 @@
+import { readdirSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
+
+function getLibsqlTraceIncludes(): string[] {
+  if (process.env.NITRO_PRESET?.includes('cloudflare')) {
+    return []
+  }
+  try {
+    const rootRequire = createRequire(import.meta.url)
+    const clientEntry = rootRequire.resolve('@libsql/client')
+    const clientRequire = createRequire(clientEntry)
+    const libsqlEntry = clientRequire.resolve('libsql')
+    const libsqlRequire = createRequire(libsqlEntry)
+    const scopeDir = join(dirname(libsqlEntry), '..', '@libsql')
+    return readdirSync(scopeDir).flatMap(entry => {
+      try {
+        return [libsqlRequire.resolve(`@libsql/${entry}`)]
+      } catch {
+        return []
+      }
+    })
+  } catch {
+    return []
+  }
+}
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-
-  // SPA 模式 - 未來要改成 SSR 只需將此行改為 true 或刪除
-  ssr: false,
 
   modules: [
     '@nuxt/eslint',
@@ -13,12 +37,21 @@ export default defineNuxtConfig({
     '@nuxtjs/tailwindcss',
     '@vueuse/nuxt',
     '@pinia/nuxt',
-    '@nuxtjs/supabase',
+    '@nuxthub/core',
   ],
 
-  // Supabase 配置
-  supabase: {
-    redirect: false, // 禁用自動重定向（根據需求可調整）
+  hub: {
+    db: 'sqlite',
+  },
+
+  runtimeConfig: {
+    adminPassword: process.env.NUXT_ADMIN_PASSWORD || '',
+  },
+
+  nitro: {
+    externals: {
+      traceInclude: getLibsqlTraceIncludes(),
+    },
   },
 
   // 組件自動導入配置
@@ -46,7 +79,7 @@ export default defineNuxtConfig({
 
   vue: {
     compilerOptions: {
-      isCustomElement: tag => ['rb', 'rt', 'rp', 'rtc'].includes(tag),
+      isCustomElement: tag => tag === 'rb',
     },
   },
 })

@@ -3,10 +3,10 @@
     <template #left>
       <div class="p-4 md:p-6 space-y-6">
         <!-- Header / Back Button -->
-        <div class="mb-8">
+        <div>
           <NuxtLink
             to="/upload"
-            class="inline-flex items-center text-red-500 hover:text-red-600 mb-4"
+            class="inline-flex items-center text-red-500 hover:text-red-600 mb-3"
           >
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
@@ -18,8 +18,19 @@
             </svg>
             返回
           </NuxtLink>
-          <h1 class="text-3xl font-bold text-gray-900">新增歌詞</h1>
-          <p class="mt-2 text-gray-600">輸入歌曲的歌詞內容</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-2xl md:text-3xl font-bold text-gray-900">管理歌詞版本</h1>
+              <p class="mt-1 text-sm text-gray-600">為歌曲建立或編輯多個歌詞與翻譯版本</p>
+            </div>
+            <NuxtLink
+              v-if="selectedSongId"
+              :to="`/player/${selectedSongId}`"
+              class="inline-flex items-center px-3 py-1.5 text-sm font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors"
+            >
+              前往播放頁 →
+            </NuxtLink>
+          </div>
         </div>
 
         <!-- Song Selection -->
@@ -37,7 +48,7 @@
               @change="onSongSelected"
             >
               <option value="">-- 選擇歌曲 --</option>
-              <option v-for="song in songs" :key="song.song_id" :value="song.song_id">
+              <option v-for="song in songs" :key="song.id" :value="String(song.id)">
                 {{ song.title }} {{ song.artist ? `(${song.artist})` : '' }}
               </option>
             </select>
@@ -52,122 +63,287 @@
 
         <!-- Song Info -->
         <div v-if="selectedSong" class="bg-gray-50 rounded-lg p-4 border border-gray-200">
-          <h3 class="font-medium text-gray-900 mb-2">{{ selectedSong.title }}</h3>
-          <div class="space-y-1 text-sm text-gray-600">
-            <p v-if="selectedSong.artist">藝人: {{ selectedSong.artist }}</p>
-            <p v-if="selectedSong.album_title">專輯: {{ selectedSong.album_title }}</p>
-            <p>
-              預設語言:
-              <span class="font-medium">
-                {{ getLanguageName(selectedSong.default_language_code || 'zh') }}
-              </span>
-            </p>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-medium text-gray-900 mb-1">{{ selectedSong.title }}</h3>
+              <div class="space-y-1 text-xs md:text-sm text-gray-600">
+                <p v-if="selectedSong.artist">藝人: {{ selectedSong.artist }}</p>
+                <p v-if="selectedSong.album_title">專輯: {{ selectedSong.album_title }}</p>
+                <p>
+                  預設語言:
+                  <span class="font-medium">
+                    {{ getLanguageName(selectedSong.default_language_code || 'ja') }}
+                  </span>
+                </p>
+              </div>
+            </div>
+            <NuxtLink
+              :to="`/upload/translations/new?songId=${selectedSong.id}`"
+              class="text-xs text-gray-600 hover:text-red-500 underline whitespace-nowrap"
+            >
+              管理別名
+            </NuxtLink>
           </div>
         </div>
 
-        <div v-if="selectedSong" class="flex-1 flex flex-col h-full">
-          <!-- Language Tabs -->
-          <div
-            class="flex items-center border-b border-gray-200 px-1 md:px-2 overflow-x-auto scrollbar-hide flex-shrink-0"
-          >
-            <button
-              v-for="lang in ALL_LANGUAGES"
-              :key="lang"
-              type="button"
-              class="px-3 md:px-6 py-2.5 md:py-4 text-xs md:text-sm font-medium transition-colors whitespace-nowrap border-b-2"
-              :class="
-                currentLanguage === lang
-                  ? 'text-red-500 border-red-500'
-                  : 'text-gray-500 border-transparent hover:text-gray-700'
-              "
-              @click="currentLanguage = lang"
-            >
-              <span class="flex items-center gap-2">
-                {{ getLanguageName(lang) }}
+        <!-- Version Management -->
+        <div v-if="selectedSong" class="space-y-5">
+          <!-- Version Selector Pills -->
+          <div>
+            <div class="text-xs font-medium text-gray-500 mb-2">歌詞版本</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                v-for="version in existingVersions"
+                :key="version.id"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs md:text-sm font-medium transition-colors border"
+                :class="
+                  editingVersionId === version.id
+                    ? 'bg-red-500 text-white border-red-500 shadow-sm'
+                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                "
+                @click="selectVersionForEdit(version)"
+              >
+                <span>{{ getVersionDisplayLabel(version) }}</span>
                 <span
-                  v-if="lyricsData[lang]?.trim()"
-                  class="w-1.5 h-1.5 rounded-full bg-green-500"
-                />
-              </span>
-            </button>
+                  v-if="version.is_default"
+                  class="px-1.5 py-0.5 text-[10px] rounded-full"
+                  :class="
+                    editingVersionId === version.id
+                      ? 'bg-white/20 text-white'
+                      : 'bg-red-100 text-red-600'
+                  "
+                >
+                  預設
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="inline-flex items-center px-3 py-1.5 rounded-full text-xs md:text-sm font-medium transition-colors border border-dashed"
+                :class="
+                  editingVersionId === null
+                    ? 'bg-red-50 text-red-600 border-red-400'
+                    : 'bg-white text-gray-600 border-gray-300 hover:border-red-400 hover:text-red-500'
+                "
+                @click="startNewVersion()"
+              >
+                + 新增版本
+              </button>
+            </div>
           </div>
 
-          <!-- Editor Area -->
-          <div class="flex-1 p-4 md:p-6 overflow-y-auto flex flex-col">
-            <div class="space-y-4 flex-1 flex flex-col">
-              <div class="flex justify-between items-center">
-                <label for="lyrics-textarea" class="block text-sm font-medium text-gray-700">
-                  歌詞內容
-                </label>
-                <div class="text-xs text-gray-500 space-x-2">
-                  <span class="bg-gray-100 px-1.5 py-0.5 rounded">LRC</span>
-                  <span class="bg-gray-100 px-1.5 py-0.5 rounded">SRT</span>
-                </div>
-              </div>
+          <!-- Quick Copy Draft from Existing Version -->
+          <div
+            v-if="editingVersionId === null && existingVersions.length > 0"
+            class="p-3 bg-amber-50 border border-amber-200 rounded-lg space-y-2"
+          >
+            <div class="text-xs font-medium text-amber-900">複製現有版本原文與時間軸作為底稿</div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select
+                v-model="copySourceVersionId"
+                class="flex-1 px-2.5 py-1.5 text-sm bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                :disabled="loading"
+              >
+                <option v-for="v in existingVersions" :key="v.id" :value="String(v.id)">
+                  {{ getVersionDisplayLabel(v) }} ({{ v.line_count }} 行)
+                </option>
+              </select>
+              <button
+                type="button"
+                class="px-3 py-1.5 text-xs md:text-sm font-medium bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors whitespace-nowrap"
+                :disabled="loading || !copySourceVersionId"
+                @click="copyDraftFromVersion"
+              >
+                帶入原文與時間軸
+              </button>
+            </div>
+          </div>
 
-              <textarea
-                id="lyrics-textarea"
-                v-model="currentLyrics"
-                placeholder="[00:12.34] 輸入歌詞..."
-                class="flex-1 w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent font-mono text-sm resize-none"
+          <!-- Version Metadata Fields -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="version-lang" class="block text-sm font-medium text-gray-700 mb-1">
+                語言 <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="version-lang"
+                v-model="form.language_code"
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                :disabled="loading"
+              >
+                <option v-for="lang in ALL_LANGUAGES" :key="lang" :value="lang">
+                  {{ getLanguageName(lang) }}
+                </option>
+              </select>
+            </div>
+
+            <div>
+              <label for="version-label" class="block text-sm font-medium text-gray-700 mb-1">
+                版本標籤
+              </label>
+              <input
+                id="version-label"
+                v-model="form.label"
+                type="text"
+                placeholder="例如：原文、官方字幕、某大授權翻譯"
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
                 :disabled="loading"
               />
+            </div>
+          </div>
 
-              <!-- Metadata Inputs -->
-              <div class="grid grid-cols-2 gap-4 pt-2">
-                <div>
-                  <label for="source" class="block text-sm font-medium text-gray-700 mb-1">
-                    來源
-                  </label>
-                  <input
-                    id="source"
-                    v-model="currentMetadata.source"
-                    type="text"
-                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                    :disabled="loading"
-                  />
-                </div>
-                <div>
-                  <label for="translator" class="block text-sm font-medium text-gray-700 mb-1">
-                    譯者
-                  </label>
-                  <input
-                    id="translator"
-                    v-model="currentMetadata.translator"
-                    type="text"
-                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                    :disabled="loading"
-                  />
-                </div>
-              </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <div>
+              <label for="translated-title" class="block text-sm font-medium text-gray-700 mb-1">
+                翻譯標題（選填）
+              </label>
+              <input
+                id="translated-title"
+                v-model="form.translated_title"
+                type="text"
+                placeholder="此版本對應的歌曲譯名"
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                :disabled="loading"
+              />
+            </div>
 
-              <!-- Messages -->
-              <div
-                v-if="errorMessage"
-                class="rounded-lg bg-red-50 p-3 border border-red-200 text-sm text-red-700"
-              >
-                {{ errorMessage }}
-              </div>
-              <div
-                v-if="successMessage"
-                class="rounded-lg bg-green-50 p-3 border border-green-200 text-sm text-green-700"
-              >
-                {{ successMessage }}
-              </div>
+            <label class="inline-flex items-center gap-2 py-2 cursor-pointer select-none">
+              <input
+                v-model="form.is_default"
+                type="checkbox"
+                class="h-4 w-4 rounded border-gray-300 text-red-500 focus:ring-red-500"
+                :disabled="loading"
+              />
+              <span class="text-sm text-gray-700">設為此歌曲預設顯示版本</span>
+            </label>
+          </div>
 
-              <!-- Actions -->
-              <div class="flex gap-3 pt-2">
-                <button
-                  type="button"
-                  :disabled="loading || !currentLyrics.trim()"
-                  class="flex-1 px-4 py-2.5 bg-red-500 text-white font-medium rounded-lg hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center shadow-sm"
-                  @click="handleSubmit"
-                >
-                  <span v-if="loading">處理中...</span>
-                  <span v-else>儲存歌詞</span>
-                </button>
+          <!-- Original Content Textarea -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label for="original-textarea" class="block text-sm font-medium text-gray-700">
+                原文歌詞內容
+              </label>
+              <div class="text-xs text-gray-500 space-x-1.5">
+                <span class="bg-gray-100 px-1.5 py-0.5 rounded">LRC</span>
+                <span class="bg-gray-100 px-1.5 py-0.5 rounded">SRT</span>
+                <span class="bg-gray-100 px-1.5 py-0.5 rounded">純文字</span>
               </div>
             </div>
+            <textarea
+              id="original-textarea"
+              v-model="originalContent"
+              rows="8"
+              placeholder="[00:12.34] {星屑|ほしくず}の夜..."
+              class="w-full min-h-[180px] px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent font-mono text-sm"
+              :disabled="loading"
+            />
+            <p class="mt-1 text-xs text-gray-500">
+              支援 LRC / SRT / 純文字、無時間軸續行組成多行段落，以及
+              <code>{漢字|かな}</code> 行內注音。
+            </p>
+          </div>
+
+          <!-- Translation Content Textarea -->
+          <div>
+            <label for="translation-textarea" class="block text-sm font-medium text-gray-700 mb-1">
+              翻譯歌詞內容（選填）
+            </label>
+            <textarea
+              id="translation-textarea"
+              v-model="translationContent"
+              rows="6"
+              placeholder="可貼 LRC/SRT 時間軸或逐行對應純文字；若用空行分段且段落數與原文一致也自動對齊"
+              class="w-full min-h-[140px] px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent font-mono text-sm"
+              :disabled="loading"
+            />
+          </div>
+
+          <!-- Source / Translator / Note -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="source" class="block text-sm font-medium text-gray-700 mb-1">來源</label>
+              <input
+                id="source"
+                v-model="form.source"
+                type="text"
+                placeholder="URL 或來源說明"
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                :disabled="loading"
+              />
+            </div>
+            <div>
+              <label for="translator" class="block text-sm font-medium text-gray-700 mb-1">
+                譯者
+              </label>
+              <input
+                id="translator"
+                v-model="form.translator"
+                type="text"
+                placeholder="譯者名稱"
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                :disabled="loading"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="version-note" class="block text-sm font-medium text-gray-700 mb-1">
+              版本備註
+            </label>
+            <textarea
+              id="version-note"
+              v-model="form.note"
+              rows="2"
+              placeholder="例如：授權說明、翻譯備註（選填）"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
+              :disabled="loading"
+            />
+          </div>
+
+          <!-- Messages -->
+          <div
+            v-if="errorMessage"
+            class="rounded-lg bg-red-50 p-3 border border-red-200 text-sm text-red-700"
+          >
+            {{ errorMessage }}
+          </div>
+          <div
+            v-if="successMessage"
+            class="rounded-lg bg-green-50 p-3 border border-green-200 text-sm text-green-700 flex flex-wrap items-center justify-between gap-2"
+          >
+            <span>{{ successMessage }}</span>
+            <NuxtLink
+              v-if="selectedSongId"
+              :to="`/player/${selectedSongId}`"
+              class="font-medium underline hover:text-green-800"
+            >
+              立即前往播放頁查看
+            </NuxtLink>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button
+              type="button"
+              :disabled="loading || parsedLines.length === 0"
+              class="flex-1 px-4 py-2.5 bg-red-500 text-white font-medium rounded-lg hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center shadow-sm"
+              @click="handleSubmit"
+            >
+              <span v-if="loading">處理中...</span>
+              <span v-else>{{ editingVersionId === null ? '新增此版本' : '儲存版本變更' }}</span>
+            </button>
+
+            <button
+              v-if="editingVersionId !== null"
+              type="button"
+              :disabled="loading"
+              class="px-4 py-2.5 border border-red-300 text-red-600 font-medium rounded-lg hover:bg-red-50 disabled:opacity-50 transition-colors"
+              @click="handleDeleteVersion"
+            >
+              刪除此版本
+            </button>
           </div>
         </div>
       </div>
@@ -216,56 +392,58 @@
 
         <!-- Lyrics Preview -->
         <div class="flex-1 overflow-y-auto p-6">
-          <h3 class="text-lg font-semibold text-gray-900 mb-4">歌詞預覽</h3>
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900">歌詞預覽</h3>
+            <span v-if="parsedLines.length > 0" class="text-xs text-gray-500">
+              共 {{ parsedLines.length }} 段
+            </span>
+          </div>
 
-          <div v-if="maxLines > 0" class="space-y-3">
+          <div v-if="parsedLines.length > 0" class="space-y-3">
             <div
-              v-for="index in maxLines"
+              v-for="(cue, index) in parsedLines"
               :key="index"
-              class="p-3 bg-white rounded-lg border border-gray-200 hover:border-red-300 transition-colors cursor-pointer flex gap-3 items-center"
+              class="p-3 bg-white rounded-lg border border-gray-200 hover:border-red-300 transition-colors cursor-pointer flex gap-3 items-start"
               :class="{
-                'bg-red-100 border-red-500 ring-1 ring-red-500': highlightedLineIndex === index - 1,
+                'bg-red-50 border-red-500 ring-1 ring-red-500': highlightedLineIndex === index,
               }"
-              @click="seekToLine(index - 1)"
+              @click="seekToLine(index)"
             >
               <!-- Timestamp Column -->
-              <div class="flex-shrink-0 w-14 text-xs font-mono text-gray-400 text-right">
-                <template
-                  v-if="
-                    sortedLanguages[0] &&
-                    allParsedLyrics[sortedLanguages[0]]?.lines[index - 1]?.start_ms !== undefined
-                  "
-                >
-                  {{ formatTime(allParsedLyrics[sortedLanguages[0]].lines[index - 1].start_ms!) }}
+              <div class="flex-shrink-0 w-16 text-xs font-mono text-gray-400 text-right pt-0.5">
+                <template v-if="cue.start_ms !== undefined && cue.start_ms !== null">
+                  {{ formatTime(cue.start_ms) }}
                 </template>
               </div>
 
-              <!-- Lyrics Stack Column -->
+              <!-- Cue Content Column -->
               <div class="flex-1 min-w-0 space-y-1">
-                <div v-for="(lang, langIndex) in sortedLanguages" :key="lang">
-                  <div
-                    v-if="allParsedLyrics[lang]?.lines[index - 1]"
-                    class="flex items-center gap-2"
-                    :class="[
-                      langIndex === 0
-                        ? 'text-gray-900 font-medium text-base'
-                        : 'text-gray-500 text-sm',
-                      highlightedLineIndex === index - 1 && langIndex === 0 ? 'text-red-700' : '',
-                    ]"
+                <div
+                  v-if="cue.text"
+                  class="text-gray-900 font-medium text-base whitespace-pre-line"
+                  :class="highlightedLineIndex === index ? 'text-red-700' : ''"
+                >
+                  <template
+                    v-for="(part, partIndex) in parseInlineRuby(cue.text, cue.ruby)"
+                    :key="partIndex"
                   >
-                    <!-- Language Badge -->
-                    <span
-                      class="flex-shrink-0 px-1.5 py-0.5 text-[10px] font-bold rounded uppercase tracking-wider"
-                      :class="
-                        lang === currentLanguage
-                          ? 'bg-red-100 text-red-600'
-                          : 'bg-gray-100 text-gray-500'
-                      "
-                    >
-                      {{ lang }}
-                    </span>
-                    <span>{{ allParsedLyrics[lang].lines[index - 1].text }}</span>
-                  </div>
+                    <ruby v-if="part.type === 'ruby'" class="ruby-text">
+                      <rb>{{ part.content }}</rb>
+                      <rt
+                        class="text-[0.65em] leading-tight select-none whitespace-nowrap opacity-75"
+                        >{{ part.rt }}</rt
+                      >
+                    </ruby>
+                    <template v-else>{{ part.content }}</template>
+                  </template>
+                </div>
+
+                <div
+                  v-if="cue.translation"
+                  class="text-sm text-gray-600 whitespace-pre-line"
+                  :class="highlightedLineIndex === index ? 'text-red-600' : ''"
+                >
+                  <div>{{ cue.translation }}</div>
                 </div>
               </div>
             </div>
@@ -314,132 +492,202 @@
 </template>
 
 <script setup lang="ts">
+import type { LyricVersionRecord, SongListRecord } from '~/composables/useDatabase'
+import type { LyricsLine } from '~/types'
+import { ALL_LANGUAGES, getLanguageName } from '~/utils/languages'
+import { convertRubyOffsetsToInline, parseAuto, parseInlineRuby } from '~/utils/lyrics'
+
 definePageMeta({
-  middleware: 'auth',
   layout: false,
 })
 
 const route = useRoute()
-const router = useRouter()
-const { getSongs, addLyrics } = useDatabase()
+const { getSongs, getSongById, createLyrics, updateLyrics, deleteLyrics } = useDatabase()
 
 // 響應式狀態
-const songs = ref<any[]>([])
+const songs = ref<SongListRecord[]>([])
 const selectedSongId = ref<string>('')
 const selectedSong = computed(() => {
   if (!selectedSongId.value) return undefined
   const id = Number(selectedSongId.value)
-  for (const song of songs.value) {
-    if (song.song_id === id) return song
-  }
-  return undefined
-})
-const currentLanguage = ref<LanguageCode>('zh')
-
-const lyricsData = reactive<Record<LanguageCode, string>>({
-  zh: '',
-  ja: '',
-  en: '',
-})
-const currentLyrics = computed({
-  get: () => lyricsData[currentLanguage.value] || '',
-  set: value => {
-    lyricsData[currentLanguage.value] = value
-  },
+  return songs.value.find(song => song.id === id)
 })
 
-const formData = reactive<Record<LanguageCode, { source: string; translator: string }>>({
-  zh: { source: '', translator: '' },
-  ja: { source: '', translator: '' },
-  en: { source: '', translator: '' },
+const existingVersions = ref<LyricVersionRecord[]>([])
+const editingVersionId = ref<number | null>(null)
+const copySourceVersionId = ref<string>('')
+
+const form = reactive({
+  language_code: 'ja',
+  label: '',
+  translated_title: '',
+  is_default: false,
+  source: '',
+  translator: '',
+  note: '',
 })
 
-const currentMetadata = computed(() => {
-  return formData[currentLanguage.value]
-})
+const originalContent = ref('')
+const translationContent = ref('')
 
 const loadingInitial = ref(false)
 const loading = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
 
-// 主要語言（時間軸基準）
-const primaryLanguage = computed(() => {
-  return (selectedSong.value?.default_language_code as LanguageCode) || 'jp'
-})
+// 格式化時間（毫秒轉為 mm:ss.ms）
+const formatTime = (ms: number) => {
+  const totalSeconds = Math.floor(ms / 1000)
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  const milliseconds = Math.floor((ms % 1000) / 10)
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(milliseconds).padStart(2, '0')}`
+}
 
-// 解析所有語言的歌詞（包含時間軸繼承邏輯）
-const allParsedLyrics = computed(() => {
-  const result: Record<string, any> = {}
+const getVersionDisplayLabel = (version: LyricVersionRecord) => {
+  return (
+    version.label ||
+    (version.translator
+      ? `${getLanguageName(version.language_code)} · ${version.translator}`
+      : getLanguageName(version.language_code))
+  )
+}
 
-  // 解析所有語言的原始內容
-  ALL_LANGUAGES.forEach(lang => {
-    const content = lyricsData[lang]
-    if (content && content.trim()) {
-      result[lang] = parseAuto(content)
-    } else {
-      result[lang] = { lines: [] }
-    }
-  })
+const getLineInlineText = (line: LyricsLine) => {
+  if (line.ruby && line.ruby.length > 0 && !/\{[^{}|]+\|[^{}|]+\}/.test(line.text)) {
+    return convertRubyOffsetsToInline(line.text, line.ruby)
+  }
+  return line.text || ''
+}
 
-  // 取得主要語言的歌詞行（作為時間軸基準）
-  const primaryLines = result[primaryLanguage.value]?.lines || []
+const formatLinesToOriginalText = (lines: LyricsLine[], forceIncludeEmpty = false): string => {
+  if (!lines.length) return ''
+  const hasOriginalText = lines.some(line => line.text && line.text.trim() !== '')
+  if (!hasOriginalText && !forceIncludeEmpty) return ''
 
-  // 為其他語言注入時間軸
-  ALL_LANGUAGES.forEach(lang => {
-    if (lang === primaryLanguage.value) return // 跳過主要語言本身
-
-    const targetLines = result[lang]?.lines || []
-
-    // 遍歷每一行，嘗試從主要語言繼承時間軸
-    targetLines.forEach((line: any, index: number) => {
-      const primaryLine = primaryLines[index]
-
-      // 如果該行原本沒有時間軸，且對應的主要語言行有時間軸，則繼承
-      if (primaryLine && primaryLine.start_ms !== undefined && line.start_ms === undefined) {
-        line.start_ms = primaryLine.start_ms
-        line.end_ms = primaryLine.end_ms
+  return lines
+    .map(line => {
+      const text = getLineInlineText(line)
+      if (line.start_ms !== undefined && line.start_ms !== null) {
+        return `[${formatTime(line.start_ms)}]${text}`
       }
+      return text
     })
-  })
+    .join('\n')
+}
 
-  return result
-})
+const formatLinesToTranslationText = (lines: LyricsLine[]): string => {
+  if (!lines.length) return ''
+  const hasTranslation = lines.some(line => line.translation && line.translation.trim() !== '')
+  if (!hasTranslation) return ''
 
-// 排序語言：主要語言排第一，其他隨後
-const sortedLanguages = computed(() => {
-  const langs = [primaryLanguage.value]
-  ALL_LANGUAGES.forEach(lang => {
-    if (lang !== primaryLanguage.value) {
-      langs.push(lang)
+  const hasTimestamps = lines.some(line => line.start_ms !== undefined && line.start_ms !== null)
+  if (hasTimestamps) {
+    return lines
+      .map(line => {
+        const translation = line.translation ?? ''
+        if (line.start_ms !== undefined && line.start_ms !== null) {
+          return `[${formatTime(line.start_ms)}]${translation}`
+        }
+        return translation
+      })
+      .join('\n')
+  }
+
+  const hasMultilineTranslation = lines.some(line => line.translation?.includes('\n'))
+  return lines.map(line => line.translation ?? '').join(hasMultilineTranslation ? '\n\n' : '\n')
+}
+
+const parseTranslationContent = (content: string, origCount: number): LyricsLine[] => {
+  const normalized = content.replace(/\r\n?/g, '\n').trim()
+  if (!normalized) return []
+
+  const autoParsed = parseAuto(normalized).lines
+  const hasTimestamps = autoParsed.some(
+    line => line.start_ms !== undefined && line.start_ms !== null
+  )
+
+  if (!hasTimestamps && origCount > 1 && /\n{2,}/.test(normalized)) {
+    const blocks = normalized
+      .split(/\n{2,}/)
+      .map(block => block.trim())
+      .filter(Boolean)
+    if (blocks.length === origCount) {
+      return blocks.map(text => ({ text }))
     }
-  })
-  return langs
-})
+  }
 
-// 計算最大行數
-const maxLines = computed(() => {
-  let max = 0
-  Object.values(allParsedLyrics.value).forEach((parsed: any) => {
-    if (parsed.lines.length > max) {
-      max = parsed.lines.length
+  return autoParsed
+}
+
+const parsedLines = computed<LyricsLine[]>(() => {
+  const origLines = originalContent.value.trim() ? parseAuto(originalContent.value).lines : []
+  const transLines = parseTranslationContent(translationContent.value, origLines.length)
+
+  if (origLines.length === 0 && transLines.length === 0) {
+    return []
+  }
+
+  if (origLines.length === 0) {
+    return transLines.map(trans => ({
+      ...(trans.start_ms !== undefined ? { start_ms: trans.start_ms } : {}),
+      ...(trans.end_ms !== undefined ? { end_ms: trans.end_ms } : {}),
+      text: '',
+      translation: trans.text,
+    }))
+  }
+
+  if (transLines.length === 0) {
+    return origLines
+  }
+
+  const maxCount = Math.max(origLines.length, transLines.length)
+  const combined: LyricsLine[] = []
+
+  for (let i = 0; i < maxCount; i++) {
+    const orig = origLines[i]
+    const trans = transLines[i]
+    const useOrigTime = orig?.start_ms !== undefined
+    const startMs = useOrigTime ? orig?.start_ms : trans?.start_ms
+    const endMs = useOrigTime ? orig?.end_ms : trans?.end_ms
+
+    const line: LyricsLine = {
+      text: orig?.text ?? '',
     }
-  })
-  return max
+    if (startMs !== undefined) {
+      line.start_ms = startMs
+    }
+    if (endMs !== undefined) {
+      line.end_ms = endMs
+    }
+    if (trans?.text && trans.text.trim() !== '') {
+      line.translation = trans.text
+    }
+    if (orig?.ruby) {
+      line.ruby = orig.ruby
+    }
+    if (orig?.note) {
+      line.note = orig.note
+    }
+    combined.push(line)
+  }
+
+  return combined
 })
 
 // YouTube Player 相關
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const youtubePlayerRef = ref<any>(null)
 const isPlaying = ref(false)
 const currentTime = ref(0)
 let animationFrameId: number | null = null
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const onPlayerReady = (player: any) => {
   youtubePlayerRef.value = player
 }
 
 const onPlayerStateChange = (state: number) => {
-  // YT.PlayerState.PLAYING = 1
   if (state === 1) {
     isPlaying.value = true
     startTimeTracking()
@@ -470,23 +718,16 @@ const stopTimeTracking = () => {
   }
 }
 
-// 計算高亮行
 const highlightedLineIndex = computed(() => {
-  // 使用主要語言（或第一個排序語言）作為時間軸基準
-  const primaryLang = primaryLanguage.value
-  const currentLines = allParsedLyrics.value[primaryLang]?.lines || []
+  const lines = parsedLines.value
+  if (!lines.length) return -1
 
-  if (!currentLines.length) return -1
-
-  // 檢查是否有時間軸
-  const hasTimestamps = currentLines.some(
-    (line: any) => line.start_ms !== undefined && line.start_ms !== null
-  )
+  const hasTimestamps = lines.some(line => line.start_ms !== undefined && line.start_ms !== null)
   if (!hasTimestamps) return -1
 
   let index = -1
-  for (let i = 0; i < currentLines.length; i++) {
-    const startMs = currentLines[i]?.start_ms
+  for (let i = 0; i < lines.length; i++) {
+    const startMs = lines[i]?.start_ms
     if (startMs === undefined || startMs === null) continue
 
     if (currentTime.value >= startMs) {
@@ -495,16 +736,22 @@ const highlightedLineIndex = computed(() => {
       break
     }
   }
+
+  if (index >= 0) {
+    const currentLine = lines[index]
+    if (currentLine?.end_ms != null && currentTime.value >= currentLine.end_ms) {
+      return -1
+    }
+  }
+
   return index
 })
 
 const seekToLine = (index: number) => {
   if (!youtubePlayerRef.value) return
 
-  const primaryLang = primaryLanguage.value
-  const line = allParsedLyrics.value[primaryLang]?.lines[index]
-
-  if (line && line.start_ms !== undefined) {
+  const line = parsedLines.value[index]
+  if (line && line.start_ms !== undefined && line.start_ms !== null) {
     youtubePlayerRef.value.seekTo(line.start_ms / 1000, true)
     youtubePlayerRef.value.playVideo()
   }
@@ -514,31 +761,92 @@ onUnmounted(() => {
   stopTimeTracking()
 })
 
-// 格式化時間（毫秒轉為 mm:ss.ms）
-const formatTime = (ms: number) => {
-  const totalSeconds = Math.floor(ms / 1000)
-  const minutes = Math.floor(totalSeconds / 60)
-  const seconds = totalSeconds % 60
-  const milliseconds = Math.floor((ms % 1000) / 10)
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(milliseconds).padStart(2, '0')}`
+const startNewVersion = (clearMessages = true) => {
+  editingVersionId.value = null
+  form.language_code = selectedSong.value?.default_language_code || 'ja'
+  form.label = ''
+  form.translated_title = ''
+  form.is_default = existingVersions.value.length === 0
+  form.source = ''
+  form.translator = ''
+  form.note = ''
+  originalContent.value = ''
+  translationContent.value = ''
+  if (existingVersions.value.length > 0) {
+    const defaultVer = existingVersions.value.find(v => v.is_default) ?? existingVersions.value[0]
+    copySourceVersionId.value = defaultVer ? String(defaultVer.id) : ''
+  } else {
+    copySourceVersionId.value = ''
+  }
+  if (clearMessages) {
+    errorMessage.value = ''
+    successMessage.value = ''
+  }
 }
 
-const onSongSelected = () => {
-  if (!selectedSong.value) return
+const selectVersionForEdit = (version: LyricVersionRecord, clearMessages = true) => {
+  editingVersionId.value = version.id
+  form.language_code = version.language_code || selectedSong.value?.default_language_code || 'ja'
+  form.label = version.label || ''
+  form.translated_title = version.translated_title || ''
+  form.is_default = Boolean(version.is_default)
+  form.source = version.source || ''
+  form.translator = version.translator || ''
+  form.note = version.note || ''
+  originalContent.value = formatLinesToOriginalText(version.lines || [])
+  translationContent.value = formatLinesToTranslationText(version.lines || [])
+  if (clearMessages) {
+    errorMessage.value = ''
+    successMessage.value = ''
+  }
+}
 
-  // 初始化語言（從預設語言開始）
-  const defaultLang = selectedSong.value.default_language_code || 'jp'
-  currentLanguage.value = (defaultLang as LanguageCode) || 'jp'
-  // 初始化所有語言的歌詞為空字串
-  ALL_LANGUAGES.forEach(lang => {
-    if (!lyricsData[lang]) {
-      lyricsData[lang] = ''
+const copyDraftFromVersion = () => {
+  const source = existingVersions.value.find(v => v.id === Number(copySourceVersionId.value))
+  if (!source) return
+  originalContent.value = formatLinesToOriginalText(source.lines || [], true)
+}
+
+const reloadSongVersions = async (targetVersionId?: number | null) => {
+  if (!selectedSongId.value) return
+  const detail = await getSongById(Number(selectedSongId.value))
+  existingVersions.value = detail.lyric_versions || []
+
+  if (targetVersionId) {
+    const matched = existingVersions.value.find(v => v.id === targetVersionId)
+    if (matched) {
+      selectVersionForEdit(matched, false)
+      return
     }
-    // 重置 metadata
-    formData[lang] = { source: '', translator: '' }
-  })
+  }
+
+  if (existingVersions.value.length > 0) {
+    const defaultVer = existingVersions.value.find(v => v.is_default) ?? existingVersions.value[0]!
+    selectVersionForEdit(defaultVer, false)
+  } else {
+    startNewVersion(false)
+  }
+}
+
+const onSongSelected = async () => {
+  stopTimeTracking()
+  isPlaying.value = false
+  currentTime.value = 0
   errorMessage.value = ''
   successMessage.value = ''
+
+  if (!selectedSong.value) {
+    existingVersions.value = []
+    startNewVersion(false)
+    return
+  }
+
+  try {
+    await reloadSongVersions()
+  } catch (err) {
+    console.error('載入既有歌詞失敗:', err)
+    errorMessage.value = '載入既有歌詞失敗'
+  }
 }
 
 const validateForm = () => {
@@ -547,9 +855,13 @@ const validateForm = () => {
     return false
   }
 
-  const hasContent = Object.values(lyricsData).some(content => content && content.trim())
-  if (!hasContent) {
-    errorMessage.value = '請至少輸入一種語言的歌詞'
+  if (!form.language_code) {
+    errorMessage.value = '請選擇語言'
+    return false
+  }
+
+  if (parsedLines.value.length === 0) {
+    errorMessage.value = '請至少輸入原文或翻譯歌詞內容'
     return false
   }
 
@@ -565,37 +877,55 @@ const handleSubmit = async () => {
   }
 
   loading.value = true
+  const isCreating = editingVersionId.value === null
 
   try {
-    // 為每個有內容的語言建立歌詞記錄
-    for (const lang of ALL_LANGUAGES) {
-      const lyricsContent = lyricsData[lang]
-      if (!lyricsContent || !lyricsContent.trim()) continue
-
-      // 使用已經處理過（包含繼承時間軸）的歌詞資料
-      const payload = allParsedLyrics.value[lang]
-      const metadata = formData[lang]
-
-      const result = await addLyrics({
-        song_id: Number(selectedSongId.value),
-        language_code: lang,
-        payload: payload as any,
-        source: metadata.source || null,
-        translator: metadata.translator || null,
-      })
-
-      if (!result) {
-        errorMessage.value = `建立 ${getLanguageName(lang)} 歌詞失敗`
-        loading.value = false
-        return
-      }
+    const payload = {
+      language_code: form.language_code,
+      label: form.label.trim() || null,
+      translated_title: form.translated_title.trim() || null,
+      is_default: form.is_default,
+      lines: parsedLines.value,
+      source: form.source.trim() || null,
+      translator: form.translator.trim() || null,
+      note: form.note.trim() || null,
     }
 
-    successMessage.value = '歌詞建立成功！正在跳轉...'
+    let saved: LyricVersionRecord
+    if (isCreating) {
+      saved = await createLyrics({
+        song_id: Number(selectedSongId.value),
+        ...payload,
+      })
+    } else {
+      saved = await updateLyrics(editingVersionId.value!, payload)
+    }
 
-    setTimeout(() => {
-      router.push(`/upload/translations/new?songId=${selectedSongId.value}`)
-    }, 800)
+    await reloadSongVersions(saved.id)
+    successMessage.value = isCreating ? '歌詞版本建立成功！' : '歌詞版本已更新！'
+  } catch (err) {
+    const error = err instanceof Error ? err : new Error(String(err))
+    errorMessage.value = error.message || '儲存歌詞失敗'
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleDeleteVersion = async () => {
+  if (editingVersionId.value === null) return
+  if (!confirm('確定要刪除此歌詞版本嗎？此操作無法復原。')) return
+
+  loading.value = true
+  errorMessage.value = ''
+  successMessage.value = ''
+
+  try {
+    await deleteLyrics(editingVersionId.value)
+    await reloadSongVersions()
+    successMessage.value = '歌詞版本已刪除'
+  } catch (err) {
+    const error = err instanceof Error ? err : new Error(String(err))
+    errorMessage.value = error.message || '刪除歌詞版本失敗'
   } finally {
     loading.value = false
   }
@@ -607,14 +937,12 @@ onMounted(async () => {
 
   try {
     const result = await getSongs()
-    // 確保 result 是陣列，並過濾掉 null/undefined
     songs.value = Array.isArray(result) ? result : result ? [result] : []
 
-    // 從 query string 取得 songId
     const queryId = route.query.songId
     if (queryId) {
       selectedSongId.value = String(queryId)
-      onSongSelected()
+      await onSongSelected()
     }
   } catch (err) {
     errorMessage.value = '載入歌曲失敗: ' + ((err as Error).message || '未知錯誤')
@@ -624,6 +952,13 @@ onMounted(async () => {
 })
 
 useHead({
-  title: '新增歌詞 - YouTube Music',
+  title: '管理歌詞版本 - YouTube Music',
 })
 </script>
+
+<style scoped>
+.ruby-text {
+  ruby-position: over;
+  ruby-align: center;
+}
+</style>

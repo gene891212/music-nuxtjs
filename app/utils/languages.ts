@@ -5,14 +5,18 @@
 /**
  * 支援的語言代碼
  */
-export type LanguageCode = 'ja' | 'zh' | 'en'
+export type LanguageCode = 'ja' | 'zh' | 'zh-TW' | 'zh-CN' | 'en' | 'ko'
+
 /**
  * 語言代碼對應的顯示名稱
  */
 export const LANGUAGE_MAP: Record<LanguageCode, string> = {
   ja: '日本語',
   zh: '中文',
+  'zh-TW': '繁體中文',
+  'zh-CN': '简体中文',
   en: 'English',
+  ko: '한국어',
 }
 
 /**

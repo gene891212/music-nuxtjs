@@ -15,8 +15,8 @@
         >
           <NuxtLink
             v-for="song in allSongs"
-            :key="song.song_id"
-            :to="`/player/${song.song_id}`"
+            :key="song.id"
+            :to="`/player/${song.id}`"
             class="group cursor-pointer block"
           >
             <div

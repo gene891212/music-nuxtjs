@@ -2,24 +2,41 @@
  * YouTube 工具函數
  */
 
+const YOUTUBE_ID_REGEX = /^[A-Za-z0-9_-]{11}$/
+
+const THUMBNAIL_PLACEHOLDER_SVG =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">' +
+      '<rect width="320" height="180" fill="#18181B"/>' +
+      '<circle cx="160" cy="90" r="28" fill="#27272A"/>' +
+      '<path d="M153 77L175 90L153 103V77Z" fill="#71717A"/>' +
+      '</svg>'
+  )
+
 /**
- * 從 YouTube URL 中提取影片 ID
- * @param url - YouTube URL
+ * 從 YouTube URL 或 ID 字串中提取 11 字元影片 ID
+ * @param url - YouTube URL 或原始 11 字元影片 ID
  * @returns 影片 ID，如果無法提取則返回空字串
  */
 export const extractYouTubeVideoId = (url: string): string => {
-  if (!url) return ''
+  if (!url || typeof url !== 'string') return ''
+  const trimmed = url.trim()
+  if (!trimmed) return ''
 
-  // YouTube URL regex patterns
+  if (YOUTUBE_ID_REGEX.test(trimmed)) {
+    return trimmed
+  }
+
   const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/,
-    /youtube\.com\/embed\/([^&\n?#]+)/,
-    /youtube\.com\/v\/([^&\n?#]+)/,
+    /(?:www\.|m\.|music\.)?youtube\.com\/watch\?(?:[^#]*&)?v=([A-Za-z0-9_-]{11})(?:[?&#/]|$)/,
+    /youtu\.be\/([A-Za-z0-9_-]{11})(?:[?&#/]|$)/,
+    /(?:www\.|m\.|music\.)?youtube\.com\/(?:embed|v|shorts|live)\/([A-Za-z0-9_-]{11})(?:[?&#/]|$)/,
   ]
 
   for (const pattern of patterns) {
-    const match = url.match(pattern)
-    if (match && match[1]) {
+    const match = trimmed.match(pattern)
+    if (match?.[1]) {
       return match[1]
     }
   }
@@ -34,14 +51,27 @@ export const extractYouTubeVideoId = (url: string): string => {
  */
 export const getYouTubeThumbnail = (
   youtubeId: string | null,
-  quality: 'default' | 'mq' | 'hq' | 'sd' | 'maxres' = 'mq'
+  quality: 'default' | 'mq' | 'hq' | 'sd' | 'maxres' = 'maxres'
 ): string => {
   if (!youtubeId) {
-    // 預設佔位圖
-    return 'https://via.placeholder.com/320x180?text=No+Thumbnail'
+    return THUMBNAIL_PLACEHOLDER_SVG
   }
   const qualityPrefix = quality === 'default' ? '' : quality
-  return `https://i.ytimg.com/vi_webp/${youtubeId}/${qualityPrefix}default.webp`
+  return `https://i.ytimg.com/vi/${youtubeId}/${qualityPrefix}default.jpg`
+}
+
+/**
+ * 取得依解析度降冪排列的縮圖備援 URL 清單
+ */
+export const getYouTubeThumbnailFallbacks = (youtubeId: string | null): string[] => {
+  if (!youtubeId) {
+    return [THUMBNAIL_PLACEHOLDER_SVG]
+  }
+  return [
+    `https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`,
+    `https://i.ytimg.com/vi/${youtubeId}/sddefault.jpg`,
+    `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`,
+  ]
 }
 
 /**

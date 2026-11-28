@@ -15,7 +15,7 @@
           返回首頁
         </NuxtLink>
         <h1 class="text-4xl font-bold text-gray-900">上傳管理</h1>
-        <p class="mt-2 text-gray-600">管理歌曲、歌詞和翻譯</p>
+        <p class="mt-2 text-gray-600">管理歌曲、多版本歌詞與別名搜尋關鍵字</p>
       </div>
 
       <!-- 功能卡片 -->
@@ -84,9 +84,9 @@
                 />
               </svg>
             </div>
-            <h2 class="text-xl font-semibold text-gray-900 mb-2">新增歌詞</h2>
+            <h2 class="text-xl font-semibold text-gray-900 mb-2">管理歌詞版本</h2>
             <p class="text-gray-600 text-sm flex-1 mb-4">
-              為歌曲新增多語言歌詞內容，支援 JSON 格式或純文字
+              為歌曲建立或編輯多版本歌詞與翻譯（支援 LRC、SRT、純文字）
             </p>
             <div
               class="flex items-center text-red-500 font-medium text-sm group-hover:gap-2 transition-all"
@@ -126,8 +126,10 @@
                 />
               </svg>
             </div>
-            <h2 class="text-xl font-semibold text-gray-900 mb-2">新增翻譯</h2>
-            <p class="text-gray-600 text-sm flex-1 mb-4">為歌曲標題新增多語言翻譯版本</p>
+            <h2 class="text-xl font-semibold text-gray-900 mb-2">管理別名 / 羅馬拼音</h2>
+            <p class="text-gray-600 text-sm flex-1 mb-4">
+              管理歌曲的別名、常用譯名與羅馬拼音搜尋關鍵字
+            </p>
             <div
               class="flex items-center text-red-500 font-medium text-sm group-hover:gap-2 transition-all"
             >
@@ -169,8 +171,10 @@
               2
             </div>
             <div>
-              <h3 class="font-semibold text-gray-900">新增歌詞</h3>
-              <p class="text-gray-600 text-sm mt-1">選擇已建立的歌曲，為其新增多語言歌詞內容</p>
+              <h3 class="font-semibold text-gray-900">管理歌詞版本</h3>
+              <p class="text-gray-600 text-sm mt-1">
+                選擇已建立的歌曲，為其新增或編輯多個歌詞與翻譯版本
+              </p>
             </div>
           </div>
           <div class="flex items-start gap-4">
@@ -180,8 +184,10 @@
               3
             </div>
             <div>
-              <h3 class="font-semibold text-gray-900">新增翻譯</h3>
-              <p class="text-gray-600 text-sm mt-1">（選填）為歌曲標題新增多語言翻譯版本</p>
+              <h3 class="font-semibold text-gray-900">管理別名 / 羅馬拼音</h3>
+              <p class="text-gray-600 text-sm mt-1">
+                （選填）為歌曲管理別名、常用譯名或羅馬拼音搜尋關鍵字
+              </p>
             </div>
           </div>
         </div>
@@ -191,10 +197,6 @@
 </template>
 
 <script setup>
-definePageMeta({
-  middleware: 'auth',
-})
-
 useHead({
   title: '上傳管理 - YouTube Music',
 })

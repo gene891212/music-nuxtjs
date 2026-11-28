@@ -35,29 +35,25 @@
         <!-- Song Info -->
         <div class="flex items-start justify-between mb-3 md:mb-6">
           <div class="flex-1 min-w-0">
-            <!-- 歌曲標題（支援 Ruby 注音） -->
+            <!-- 歌曲標題（支援行內 Ruby 注音） -->
             <h1 class="text-lg md:text-2xl font-semibold text-gray-900 mb-0.5 md:mb-1">
-              <template v-if="currentSongData?.title_payload?.ruby">
+              <template v-if="currentSongData">
                 <template
-                  v-for="(part, partIndex) in renderTextWithRuby(
-                    currentSongData.title_payload.text,
-                    currentSongData.title_payload.ruby
+                  v-for="(part, partIndex) in parseInlineRuby(
+                    currentSongData.title_ruby || currentSongData.title
                   )"
                   :key="partIndex"
                 >
                   <ruby v-if="part.type === 'ruby'" class="ruby-text">
-                    <rb>{{ part.content }}</rb
-                    ><rt
-                      class="text-[0.5em] leading-tight select-none whitespace-nowrap opacity-75"
-                      >{{ part.rt }}</rt
-                    >
+                    <rb>{{ part.content }}</rb>
+                    <rt class="text-[0.5em] leading-tight select-none whitespace-nowrap opacity-75">
+                      {{ part.rt }}
+                    </rt>
                   </ruby>
                   <template v-else>{{ part.content }}</template>
                 </template>
               </template>
-              <template v-else>
-                {{ currentSongData?.title || '未播放歌曲' }}
-              </template>
+              <template v-else>未播放歌曲</template>
             </h1>
             <!-- 標題翻譯 -->
             <p
@@ -93,29 +89,53 @@
           </div>
         </div>
 
+        <!-- 其他版本 -->
+        <div v-if="currentSongData?.related_versions?.length" class="mb-3 md:mb-6">
+          <h3 class="text-xs font-semibold text-gray-500 mb-1.5">其他版本</h3>
+          <div class="flex flex-wrap gap-1.5">
+            <NuxtLink
+              v-for="rel in currentSongData.related_versions"
+              :key="rel.id"
+              :to="`/player/${rel.id}`"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-600 transition-colors"
+            >
+              <span class="truncate max-w-[180px]">{{ rel.title }}</span>
+              <span v-if="rel.artist" class="text-gray-400">· {{ rel.artist }}</span>
+            </NuxtLink>
+          </div>
+        </div>
+
         <!-- 歌詞來源和譯者資訊 -->
         <div
-          v-if="availableLanguages.length > 1"
+          v-if="selectedVersion"
           class="mb-3 md:mb-6 p-2.5 md:p-3 bg-gray-50 rounded-lg border border-gray-200"
         >
           <h3 class="text-xs font-semibold text-gray-700 mb-1.5 md:mb-2">歌詞資訊</h3>
-          <div class="space-y-1">
-            <div v-for="lang in availableLanguages.slice(1)" :key="`meta-${lang}`" class="text-xs">
-              <span class="font-medium text-gray-900">{{ getLanguageName(lang) }}：</span>
-              <template v-if="getLyricsMetadata(lang).source || getLyricsMetadata(lang).translator">
-                <span v-if="getLyricsMetadata(lang).source" class="text-gray-600">
-                  來源：{{ getLyricsMetadata(lang).source }}
-                </span>
-                <span
-                  v-if="getLyricsMetadata(lang).source && getLyricsMetadata(lang).translator"
-                  class="text-gray-400 mx-1"
-                  >|</span
-                >
-                <span v-if="getLyricsMetadata(lang).translator" class="text-gray-600">
-                  譯者：{{ getLyricsMetadata(lang).translator }}
-                </span>
-              </template>
-              <span v-else class="text-gray-400 italic">無資訊</span>
+          <div class="space-y-1 text-xs text-gray-600">
+            <div>
+              <span class="font-medium text-gray-900">
+                {{ selectedVersion.label || getLanguageName(selectedVersion.language_code) }}
+              </span>
+              <span v-if="selectedVersion.label" class="text-gray-500 ml-1">
+                ({{ getLanguageName(selectedVersion.language_code) }})
+              </span>
+            </div>
+            <div v-if="selectedVersion.source">
+              來源：
+              <a
+                v-if="isHttpUrl(selectedVersion.source)"
+                :href="selectedVersion.source"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-red-500 hover:underline break-all"
+              >
+                {{ selectedVersion.source }}
+              </a>
+              <template v-else>{{ selectedVersion.source }}</template>
+            </div>
+            <div v-if="selectedVersion.translator">譯者：{{ selectedVersion.translator }}</div>
+            <div v-if="selectedVersion.note" class="whitespace-pre-line text-gray-500">
+              <div>備註：{{ selectedVersion.note }}</div>
             </div>
           </div>
         </div>
@@ -127,7 +147,7 @@
             variant="ghost"
             size="icon"
             class="h-9 w-9 md:h-12 md:w-12"
-            :disabled="!lyricsMap[primaryLanguage]?.length || highlightedLineIndex <= 0"
+            :disabled="!activeLines.length || highlightedLineIndex <= 0"
             @click="goToPreviousLine"
           >
             <SkipBack class="w-4 h-4 md:w-6 md:h-6" />
@@ -147,27 +167,51 @@
             variant="ghost"
             size="icon"
             class="h-9 w-9 md:h-12 md:w-12"
-            :disabled="
-              !lyricsMap[primaryLanguage]?.length ||
-              highlightedLineIndex >= (lyricsMap[primaryLanguage]?.length || 0) - 1
-            "
+            :disabled="!activeLines.length || highlightedLineIndex >= activeLines.length - 1"
             @click="goToNextLine"
           >
             <SkipForward class="w-4 h-4 md:w-6 md:h-6" />
           </Button>
         </div>
 
-        <div class="flex items-center justify-center mt-2 md:mt-4">
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-2 md:mt-4">
           <Button
             :variant="isRepeatCurrentLine ? 'default' : 'ghost'"
             size="sm"
             class="gap-2 text-xs md:text-sm"
-            :disabled="!lyricsMap[primaryLanguage]?.length"
+            :disabled="!activeLines.length"
             @click="toggleRepeatCurrentLine"
           >
             <Repeat1 class="w-3 h-3 md:w-4 md:h-4" />
             <span>重複當前句</span>
           </Button>
+
+          <!-- 時間軸微調 (-0.5s / +0.5s) -->
+          <div
+            v-if="currentSongData"
+            class="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-xs text-gray-600"
+            title="歌詞時間軸偏移微調"
+          >
+            <button
+              type="button"
+              class="px-1.5 py-0.5 rounded hover:bg-gray-200 transition-colors disabled:opacity-50"
+              :disabled="isSavingOffset"
+              @click="adjustLyricOffset(-500)"
+            >
+              -0.5s
+            </button>
+            <span class="min-w-[3.5rem] text-center font-mono text-[11px] text-gray-500">
+              {{ formattedOffset }}
+            </span>
+            <button
+              type="button"
+              class="px-1.5 py-0.5 rounded hover:bg-gray-200 transition-colors disabled:opacity-50"
+              :disabled="isSavingOffset"
+              @click="adjustLyricOffset(500)"
+            >
+              +0.5s
+            </button>
+          </div>
         </div>
       </div>
     </template>
@@ -193,7 +237,28 @@
       <!-- Lyrics Content -->
       <div class="flex-1 overflow-y-auto">
         <div v-if="activeTab === '歌詞'" class="p-3 md:p-6 lg:p-8">
-          <template v-for="(_, index) in lyricsMap[primaryLanguage] || []" :key="index">
+          <!-- 版本切換 -->
+          <div
+            v-if="availableVersions.length > 1"
+            class="flex flex-wrap items-center gap-2 mb-4 pb-3 border-b border-gray-100"
+          >
+            <button
+              v-for="version in availableVersions"
+              :key="version.id"
+              type="button"
+              class="px-3 py-1.5 rounded-full text-xs md:text-sm font-medium transition-colors"
+              :class="
+                selectedVersion?.id === version.id
+                  ? 'bg-red-500 text-white shadow-sm'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              "
+              @click="selectVersion(version.id)"
+            >
+              {{ getVersionDisplayLabel(version) }}
+            </button>
+          </div>
+
+          <template v-for="(cue, index) in activeLines" :key="index">
             <div
               class="transition-all duration-50 cursor-pointer p-3 md:p-4 rounded-lg"
               :class="[
@@ -204,51 +269,44 @@
               @click="seekToLine(index)"
             >
               <div
-                v-for="(lang, langIndex) in availableLanguages"
-                :key="lang"
-                class="mb-1.5 md:mb-2 last:mb-0"
+                v-if="cue.text"
+                class="text-base md:text-lg font-medium whitespace-pre-line"
+                :class="highlightedLineIndex === index ? 'text-red-500' : 'text-gray-900'"
               >
-                <div
-                  :class="[
-                    // 第一個（主要語言）用大字體粗體
-                    langIndex === 0 ? 'text-base md:text-lg font-medium' : 'text-sm md:text-base',
-                    // 高亮時使用紅色
-                    highlightedLineIndex === index ? 'text-red-500' : 'text-gray-900',
-                    langIndex > 0 && 'opacity-80',
-                  ]"
+                <template
+                  v-for="(part, partIndex) in parseInlineRuby(cue.text, cue.ruby)"
+                  :key="partIndex"
                 >
-                  <!-- 渲染帶 Ruby 注音的歌詞 -->
-                  <template v-if="lyricsMap[lang]?.[index]?.ruby">
-                    <template
-                      v-for="(part, partIndex) in renderTextWithRuby(
-                        lyricsMap[lang][index].text,
-                        lyricsMap[lang][index].ruby
-                      )"
-                      :key="partIndex"
+                  <ruby v-if="part.type === 'ruby'" class="ruby-text">
+                    <rb>{{ part.content }}</rb>
+                    <rt
+                      class="text-[0.7em] leading-tight select-none whitespace-nowrap opacity-75"
+                      :class="highlightedLineIndex === index ? 'opacity-85' : ''"
+                      >{{ part.rt }}</rt
                     >
-                      <ruby v-if="part.type === 'ruby'" class="ruby-text">
-                        <rb>{{ part.content }}</rb
-                        ><rt
-                          class="text-[0.7em] leading-tight select-none whitespace-nowrap opacity-75"
-                          :class="highlightedLineIndex === index ? 'opacity-85' : ''"
-                          >{{ part.rt }}</rt
-                        >
-                      </ruby>
-                      <template v-else>{{ part.content }}</template>
-                    </template>
-                  </template>
-                  <!-- 無 Ruby 注音的普通文字 -->
-                  <template v-else>
-                    {{ lyricsMap[lang]?.[index]?.text || '' }}
-                  </template>
-                </div>
+                  </ruby>
+                  <template v-else>{{ part.content }}</template>
+                </template>
               </div>
+
+              <div
+                v-if="cue.translation"
+                class="mt-1.5 text-sm md:text-base whitespace-pre-line"
+                :class="
+                  highlightedLineIndex === index ? 'text-red-500 opacity-80' : 'text-gray-700'
+                "
+              >
+                <div>{{ cue.translation }}</div>
+              </div>
+
+              <p v-if="cue.note" class="text-xs text-gray-500 mt-1">{{ cue.note }}</p>
             </div>
-            <hr
-              v-if="index < (lyricsMap[primaryLanguage]?.length || 0) - 1"
-              class="my-2 border-gray-200"
-            />
+            <hr v-if="index < activeLines.length - 1" class="my-2 border-gray-200" />
           </template>
+
+          <div v-if="activeLines.length === 0" class="text-center text-gray-400 py-12 md:py-16">
+            <p class="text-sm md:text-base">暫無歌詞</p>
+          </div>
         </div>
 
         <div v-else-if="activeTab === '留言'" class="text-center text-gray-500 py-12 md:py-16">
@@ -259,11 +317,14 @@
   </NuxtLayout>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { Play, Pause, Heart, Share2, SkipBack, SkipForward, Repeat1 } from 'lucide-vue-next'
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import Button from '~/components/ui/Button.vue'
+import type { LyricVersionRecord, SongDetailRecord } from '~/composables/useDatabase'
+import type { LyricsLine } from '~/types'
 import { getLanguageName } from '~/utils/languages'
+import { parseInlineRuby } from '~/utils/lyrics'
 
 definePageMeta({
   layout: false,
@@ -271,46 +332,71 @@ definePageMeta({
 
 const router = useRouter()
 const route = useRoute()
-const { getSongById } = useDatabase()
+const { getSongById, updateSong } = useDatabase()
 
 // 響應式狀態
-const currentSongData = ref(null)
-const lyricsMap = ref({}) // { ja: [...], zh: [...], en: [...] }
-
-// 語言選擇
-const availableLanguages = ref([]) // 可用的語言列表
-const primaryLanguage = ref('ja') // 主要語言（時間軸基準）
-
-// 取得歌詞的 metadata（來源和譯者）
-const getLyricsMetadata = lang => {
-  const lyric = currentSongData.value?.lyrics?.find(l => l.language_code === lang)
-  return {
-    source: lyric?.source || null,
-    translator: lyric?.translator || null,
-  }
-}
-
-// 標題翻譯
-const availableTitleLanguages = ref([]) // 可用的標題翻譯語言
-const currentTitleTranslation = ref('') // 當前標題翻譯
+const currentSongData = ref<SongDetailRecord | null>(null)
+const selectedVersionId = ref<number | null>(null)
+const isSavingOffset = ref(false)
 
 // 從路由參數取得歌曲 ID
 const songId = computed(() => Number(route.params.id))
 
-// 播放狀態管理（頁面內的 local state）
+const availableVersions = computed(() =>
+  (currentSongData.value?.lyric_versions || []).filter(v => v.lines && v.lines.length > 0)
+)
+
+const selectedVersion = computed<LyricVersionRecord | null>(() => {
+  if (!availableVersions.value.length) return null
+  return (
+    availableVersions.value.find(v => v.id === selectedVersionId.value) ??
+    availableVersions.value[0] ??
+    null
+  )
+})
+
+const activeLines = computed<LyricsLine[]>(() => selectedVersion.value?.lines ?? [])
+
+const currentTitleTranslation = computed(
+  () =>
+    selectedVersion.value?.translated_title ||
+    currentSongData.value?.lyric_versions?.find(v => v.translated_title)?.translated_title ||
+    ''
+)
+
+const getVersionDisplayLabel = (version: LyricVersionRecord) => {
+  return (
+    version.label ||
+    (version.translator
+      ? `${getLanguageName(version.language_code)} · ${version.translator}`
+      : getLanguageName(version.language_code))
+  )
+}
+
+const formattedOffset = computed(() => {
+  const offsetSec = (currentSongData.value?.lyric_offset_ms || 0) / 1000
+  const prefix = offsetSec > 0 ? '+' : ''
+  return `${prefix}${offsetSec.toFixed(1)}s`
+})
+
+const isHttpUrl = (value: string | null) => {
+  return Boolean(value && /^https?:\/\//i.test(value))
+}
+
+// 播放狀態管理
 const isPlaying = ref(false)
-const youtubePlayerRef = ref(null)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const youtubePlayerRef = ref<any>(null)
 
 // 動態歌詞同步狀態
-const currentTime = ref(0) // 當前播放時間（毫秒）
-let animationFrameId = null
+const currentTime = ref(0)
+let animationFrameId: number | null = null
 
 // 重複播放當前句子
-const isRepeatCurrentLine = ref(false) // 是否啟用重複播放
-const repeatLineIndex = ref(-1) // 要重複播放的句子索引
-let repeatCheckIntervalId = null // 重複檢查的計時器
+const isRepeatCurrentLine = ref(false)
+const repeatLineIndex = ref(-1)
+let repeatCheckIntervalId: ReturnType<typeof setInterval> | null = null
 
-// 停止追蹤播放時間（先定義）
 const stopTimeTracking = () => {
   if (animationFrameId) {
     cancelAnimationFrame(animationFrameId)
@@ -318,7 +404,6 @@ const stopTimeTracking = () => {
   }
 }
 
-// 停止重複播放檢查
 const stopRepeatCheck = () => {
   if (repeatCheckIntervalId) {
     clearInterval(repeatCheckIntervalId)
@@ -326,12 +411,19 @@ const stopRepeatCheck = () => {
   }
 }
 
-// 切換重複播放當前句子
+const selectVersion = (versionId: number) => {
+  selectedVersionId.value = versionId
+  if (isRepeatCurrentLine.value) {
+    isRepeatCurrentLine.value = false
+    repeatLineIndex.value = -1
+    stopRepeatCheck()
+  }
+}
+
 const toggleRepeatCurrentLine = () => {
   isRepeatCurrentLine.value = !isRepeatCurrentLine.value
 
   if (isRepeatCurrentLine.value) {
-    // 啟用時，記住當前要重複的句子索引
     repeatLineIndex.value = highlightedLineIndex.value
     startRepeatCheck()
   } else {
@@ -340,186 +432,118 @@ const toggleRepeatCurrentLine = () => {
   }
 }
 
-// 渲染帶有 Ruby 注音的文字
-const renderTextWithRuby = (text, rubyAnnotations) => {
-  if (!rubyAnnotations || rubyAnnotations.length === 0) {
-    return text
+const applySongData = (song: SongDetailRecord | null | undefined) => {
+  if (!song) {
+    currentSongData.value = null
+    selectedVersionId.value = null
+    return
   }
 
-  const parts = []
-  let lastIndex = 0
-
-  // 按照起始位置排序 Ruby 注音
-  const sortedRuby = [...rubyAnnotations].sort((a, b) => a.s - b.s)
-
-  sortedRuby.forEach(ruby => {
-    // 添加 Ruby 注音前的普通文字
-    if (ruby.s > lastIndex) {
-      parts.push({
-        type: 'text',
-        content: text.slice(lastIndex, ruby.s),
-      })
-    }
-
-    // 添加帶 Ruby 注音的文字
-    parts.push({
-      type: 'ruby',
-      content: text.slice(ruby.s, ruby.e),
-      rt: ruby.rt,
-    })
-
-    lastIndex = ruby.e
-  })
-
-  // 添加剩餘的普通文字
-  if (lastIndex < text.length) {
-    parts.push({
-      type: 'text',
-      content: text.slice(lastIndex),
-    })
-  }
-
-  return parts
+  currentSongData.value = song
+  const versions = (song.lyric_versions || []).filter(v => v.lines && v.lines.length > 0)
+  selectedVersionId.value = versions.find(v => v.is_default)?.id ?? versions[0]?.id ?? null
 }
 
-// 開始檢查是否需要重複播放（基於 primaryLanguage）
-const startRepeatCheck = () => {
-  if (repeatCheckIntervalId) return
+const { data: fetchedSong, error: fetchError } = await useAsyncData(
+  () => `song-${songId.value}`,
+  () => getSongById(songId.value),
+  { watch: [songId] }
+)
 
-  repeatCheckIntervalId = setInterval(() => {
-    if (!isRepeatCurrentLine.value || !youtubePlayerRef.value) return
-
-    const primaryLines = lyricsMap.value[primaryLanguage.value]
-    if (!primaryLines || !primaryLines.length) return
-
-    // 檢查要重複的 index 是否有效
-    if (repeatLineIndex.value < 0 || repeatLineIndex.value >= primaryLines.length) {
-      return
-    }
-
-    const currentIndex = highlightedLineIndex.value
-
-    // 如果當前播放的句子不是要重複的句子，跳回去
-    if (currentIndex !== repeatLineIndex.value) {
-      console.log('當前在第', currentIndex, '句，跳回第', repeatLineIndex.value, '句')
-      seekToLine(repeatLineIndex.value)
-    }
-  }, 100) // 每 100ms 檢查一次
-}
-
-// 初始化資料
-const initializeData = async () => {
-  try {
-    // 直接從資料庫取單一歌曲（包含所有 lyrics）
-    const song = await getSongById(songId.value)
-    if (!song) {
-      console.warn(`Song with ID ${songId.value} not found`)
-      router.push('/')
-      return
-    }
-    currentSongData.value = song
-
-    // 從 song.lyrics 建立 lyricsMap
-    const allLyrics = song.lyrics || []
-    const tempLyricsMap = {}
-    const languages = []
-
-    allLyrics.forEach(lyric => {
-      if (lyric.language_code && lyric.payload?.lines) {
-        tempLyricsMap[lyric.language_code] = lyric.payload.lines
-        languages.push(lyric.language_code)
-      }
-    })
-
-    lyricsMap.value = tempLyricsMap
-
-    // 設定主要語言（優先 ja，其次 zh，最後用第一個）
-    if (languages.includes('ja')) {
-      primaryLanguage.value = 'ja'
-    } else if (languages.includes('zh')) {
-      primaryLanguage.value = 'zh'
-    } else if (languages.length > 0) {
-      primaryLanguage.value = languages[0]
-    }
-
-    // 調整 availableLanguages 順序：主要語言排第一
-    const sortedLanguages = [primaryLanguage.value]
-    languages.forEach(lang => {
-      if (lang !== primaryLanguage.value) {
-        sortedLanguages.push(lang)
-      }
-    })
-    availableLanguages.value = sortedLanguages
-
-    // 從已載入的 song_translations 中獲取可用語言和翻譯
-    const translations = song.song_translations || []
-    availableTitleLanguages.value = translations.map(t => t.language_code)
-
-    // 加載標題翻譯（如果有的話）
-    if (translations.length > 0) {
-      // 嘗試找與主要語言相同的標題翻譯
-      const translation =
-        translations.find(t => t.language_code === primaryLanguage.value) || translations[0]
-
-      if (translation && translation.title) {
-        currentTitleTranslation.value = translation.title
-      }
-    }
-  } catch (error) {
-    console.error('載入資料失敗:', error)
-    router.push('/')
-  }
-}
-
-// 監聽路由參數變化
 watch(
-  songId,
-  newId => {
-    if (newId) {
-      stopTimeTracking()
-      currentTime.value = 0
-      initializeData()
+  fetchedSong,
+  song => {
+    applySongData(song)
+  },
+  { immediate: true }
+)
+
+watch(
+  fetchError,
+  err => {
+    if (err && import.meta.client) {
+      console.error('載入資料失敗:', err)
+      router.push('/')
     }
   },
   { immediate: true }
 )
 
-// 計算當前應該高亮的行索引（基於 primaryLanguage）
-const highlightedLineIndex = computed(() => {
-  const primaryLines = lyricsMap.value[primaryLanguage.value]
-  if (!primaryLines || !primaryLines.length) return -1
+watch(songId, () => {
+  if (import.meta.client) {
+    stopTimeTracking()
+    stopRepeatCheck()
+    isRepeatCurrentLine.value = false
+    repeatLineIndex.value = -1
+    currentTime.value = 0
+  }
+})
 
-  // 檢查第一行是否有時間軸，沒有則不高亮任何行（靜態歌詞）
-  const hasTimestamps = primaryLines.some(
-    line => line.start_ms !== undefined && line.start_ms !== null
-  )
+useHead(() => ({
+  title: currentSongData.value ? `${currentSongData.value.title} - YouTube Music` : 'YouTube Music',
+}))
+
+// 調整歌詞時間偏移
+const adjustLyricOffset = async (deltaMs: number) => {
+  if (!currentSongData.value || isSavingOffset.value) return
+
+  const previousOffset = currentSongData.value.lyric_offset_ms || 0
+  const nextOffset = previousOffset + deltaMs
+  currentSongData.value.lyric_offset_ms = nextOffset
+  isSavingOffset.value = true
+
+  try {
+    const updated = await updateSong(songId.value, { lyric_offset_ms: nextOffset })
+    currentSongData.value.lyric_offset_ms = updated.lyric_offset_ms
+  } catch (error) {
+    console.error('更新歌詞偏移失敗:', error)
+    currentSongData.value.lyric_offset_ms = previousOffset
+  } finally {
+    isSavingOffset.value = false
+  }
+}
+
+// 計算當前應該高亮的行索引（套用 lyric_offset_ms）
+const highlightedLineIndex = computed(() => {
+  const lines = activeLines.value
+  if (!lines.length) return -1
+
+  const hasTimestamps = lines.some(line => line.start_ms !== undefined && line.start_ms !== null)
   if (!hasTimestamps) return -1
 
-  // 找到最後一個 start_ms <= currentTime 的行
+  const effectiveTime = currentTime.value - (currentSongData.value?.lyric_offset_ms || 0)
+
   let index = -1
-  for (let i = 0; i < primaryLines.length; i++) {
-    const startMs = primaryLines[i].start_ms
+  for (let i = 0; i < lines.length; i++) {
+    const startMs = lines[i]?.start_ms
     if (startMs === undefined || startMs === null) continue
 
-    if (currentTime.value >= startMs) {
+    if (effectiveTime >= startMs) {
       index = i
     } else {
-      break // 因為歌詞是按時間排序的，後面的都不符合了
+      break
     }
   }
+
+  if (index >= 0) {
+    const currentLine = lines[index]
+    if (currentLine?.end_ms != null && effectiveTime >= currentLine.end_ms) {
+      return -1
+    }
+  }
+
   return index
 })
 
 const activeTab = ref('歌詞')
 const tabs = ['歌詞', '留言']
 
-// 開始追蹤播放時間
 const startTimeTracking = () => {
   if (animationFrameId) return
 
   const updateFrame = () => {
     if (youtubePlayerRef.value && isPlaying.value) {
-      currentTime.value = youtubePlayerRef.value.getCurrentTime() * 1000 // 轉毫秒
+      currentTime.value = youtubePlayerRef.value.getCurrentTime() * 1000
     }
     if (isPlaying.value) {
       animationFrameId = requestAnimationFrame(updateFrame)
@@ -528,19 +552,38 @@ const startTimeTracking = () => {
   animationFrameId = requestAnimationFrame(updateFrame)
 }
 
-// 點擊歌詞行跳轉到該時間（基於 primaryLanguage）
-const seekToLine = lineIndex => {
+// 點擊歌詞行跳轉到該時間（套用 lyric_offset_ms）
+const seekToLine = (lineIndex: number) => {
   if (!youtubePlayerRef.value) return
 
-  const primaryLines = lyricsMap.value[primaryLanguage.value]
-  const line = primaryLines?.[lineIndex]
+  const line = activeLines.value[lineIndex]
   if (!line || line.start_ms === undefined) return
 
-  console.log(line)
-  const targetSeconds = line.start_ms / 1000
+  const offset = currentSongData.value?.lyric_offset_ms || 0
+  const targetSeconds = Math.max(0, (line.start_ms + offset) / 1000)
   youtubePlayerRef.value.seekTo(targetSeconds, true)
   youtubePlayerRef.value.playVideo()
   isPlaying.value = true
+}
+
+const startRepeatCheck = () => {
+  if (repeatCheckIntervalId) return
+
+  repeatCheckIntervalId = setInterval(() => {
+    if (!isRepeatCurrentLine.value || !youtubePlayerRef.value) return
+
+    const lines = activeLines.value
+    if (!lines.length) return
+
+    if (repeatLineIndex.value < 0 || repeatLineIndex.value >= lines.length) {
+      return
+    }
+
+    const currentIndex = highlightedLineIndex.value
+    if (currentIndex !== repeatLineIndex.value) {
+      seekToLine(repeatLineIndex.value)
+    }
+  }, 100)
 }
 
 const togglePlayPause = () => {
@@ -554,45 +597,34 @@ const togglePlayPause = () => {
   isPlaying.value = !isPlaying.value
 }
 
-// 跳到上一句歌詞（基於 primaryLanguage）
 const goToPreviousLine = () => {
   if (!youtubePlayerRef.value) return
 
-  const primaryLines = lyricsMap.value[primaryLanguage.value]
-  if (!primaryLines || !primaryLines.length) return
+  const lines = activeLines.value
+  if (!lines.length) return
 
   const currentIndex = highlightedLineIndex.value
   const previousIndex = Math.max(0, currentIndex - 1)
-
-  if (previousIndex >= 0) {
-    seekToLine(previousIndex)
-  }
+  seekToLine(previousIndex)
 }
 
-// 跳到下一句歌詞（基於 primaryLanguage）
 const goToNextLine = () => {
   if (!youtubePlayerRef.value) return
 
-  const primaryLines = lyricsMap.value[primaryLanguage.value]
-  if (!primaryLines || !primaryLines.length) return
+  const lines = activeLines.value
+  if (!lines.length) return
 
   const currentIndex = highlightedLineIndex.value
-  const nextIndex = Math.min(primaryLines.length - 1, currentIndex + 1)
-
-  if (nextIndex < primaryLines.length) {
-    seekToLine(nextIndex)
-  }
+  const nextIndex = Math.min(lines.length - 1, currentIndex + 1)
+  seekToLine(nextIndex)
 }
 
-// YouTube Player 事件處理
-const onPlayerReady = player => {
-  console.log('YouTube Player Ready:', player)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const onPlayerReady = (player: any) => {
   youtubePlayerRef.value = player
 }
 
-const onPlayerStateChange = state => {
-  // 同步播放狀態
-  // YT.PlayerState.PLAYING = 1, PAUSED = 2, ENDED = 0
+const onPlayerStateChange = (state: number) => {
   if (state === 1) {
     isPlaying.value = true
     startTimeTracking()
@@ -606,7 +638,6 @@ const onPlayerStateChange = state => {
   }
 }
 
-// 組件卸載時清理資源
 onUnmounted(() => {
   stopTimeTracking()
   stopRepeatCheck()

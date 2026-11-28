@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <header class="sticky top-0 z-50 bg-white border-b border-gray-200">
     <div class="max-w-[1800px] mx-auto px-3 sm:px-4 md:px-8 py-2 sm:py-3">
       <!-- Mobile Layout -->
@@ -12,59 +12,20 @@
             </div>
             <span class="text-gray-700 font-medium text-base">Music</span>
           </NuxtLink>
-          <div class="flex items-center gap-2">
-            <template v-if="!isAuthenticated">
-              <NuxtLink to="/auth/login"
-                ><button class="px-3 py-1.5 text-xs font-medium text-gray-700 hover:text-gray-900">
-                  登入
-                </button></NuxtLink
-              >
-              <NuxtLink to="/auth/register"
-                ><button
-                  class="px-3 py-1.5 text-xs font-medium bg-red-500 text-white rounded-full hover:bg-red-600"
-                >
-                  註冊
-                </button></NuxtLink
-              >
-            </template>
-            <template v-else>
-              <div class="relative group">
-                <button class="flex items-center gap-2">
-                  <div
-                    class="w-8 h-8 bg-gradient-to-br from-red-500 to-pink-500 rounded-full flex items-center justify-center text-white font-semibold text-sm"
-                  >
-                    {{ userInitial }}
-                  </div>
-                </button>
-                <div
-                  class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border py-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50"
-                >
-                  <div class="px-4 py-2 border-b">
-                    <p class="text-sm font-medium">{{ displayName }}</p>
-                    <p class="text-xs text-gray-500">{{ userEmail }}</p>
-                  </div>
-                  <NuxtLink
-                    to="/profile"
-                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                  >
-                    個人資料
-                  </NuxtLink>
-                  <NuxtLink
-                    to="/upload"
-                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                  >
-                    上傳歌曲
-                  </NuxtLink>
-                  <button
-                    class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
-                    @click="handleSignOut"
-                  >
-                    登出
-                  </button>
-                </div>
-              </div>
-            </template>
-          </div>
+          <nav class="flex items-center gap-2">
+            <NuxtLink
+              to="/songs"
+              class="px-3 py-1.5 text-xs font-medium text-gray-700 hover:text-gray-900 rounded-full hover:bg-gray-100 transition-colors"
+            >
+              所有歌曲
+            </NuxtLink>
+            <NuxtLink
+              to="/upload"
+              class="px-3 py-1.5 text-xs font-medium bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
+            >
+              管理/新增
+            </NuxtLink>
+          </nav>
         </div>
         <div class="relative">
           <svg
@@ -90,7 +51,7 @@
       </div>
 
       <!-- Desktop Layout -->
-      <div class="hidden md:flex items-center justify-between">
+      <div class="hidden md:flex items-center justify-between gap-6">
         <div class="flex items-center gap-8 flex-1">
           <NuxtLink to="/" class="flex items-center gap-2 flex-shrink-0">
             <div
@@ -124,73 +85,25 @@
             </div>
           </div>
         </div>
-        <div class="flex items-center gap-4">
-          <template v-if="!isAuthenticated">
-            <NuxtLink to="/auth/login"
-              ><button class="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900">
-                登入
-              </button></NuxtLink
-            >
-            <NuxtLink to="/auth/register"
-              ><button
-                class="px-4 py-2 text-sm font-medium bg-red-500 text-white rounded-full hover:bg-red-600"
-              >
-                註冊
-              </button></NuxtLink
-            >
-          </template>
-          <template v-else>
-            <!-- 用戶下拉選單 -->
-            <div class="relative group">
-              <button class="flex items-center gap-2">
-                <div
-                  class="w-8 h-8 bg-gradient-to-br from-red-500 to-pink-500 rounded-full flex items-center justify-center text-white font-semibold text-sm"
-                >
-                  {{ userInitial }}
-                </div>
-              </button>
-              <div
-                class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border py-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50"
-              >
-                <div class="px-4 py-2 border-b">
-                  <p class="text-sm font-medium">{{ displayName }}</p>
-                  <p class="text-xs text-gray-500">{{ userEmail }}</p>
-                </div>
-                <NuxtLink
-                  to="/profile"
-                  class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                >
-                  個人資料
-                </NuxtLink>
-                <NuxtLink
-                  to="/upload"
-                  class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                >
-                  上傳歌曲
-                </NuxtLink>
-                <button
-                  class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
-                  @click="handleSignOut"
-                >
-                  登出
-                </button>
-              </div>
-            </div>
-          </template>
-        </div>
+        <nav class="flex items-center gap-3 flex-shrink-0">
+          <NuxtLink
+            to="/songs"
+            class="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 rounded-full hover:bg-gray-100 transition-colors"
+          >
+            所有歌曲
+          </NuxtLink>
+          <NuxtLink
+            to="/upload"
+            class="px-4 py-2 text-sm font-medium bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
+          >
+            管理/新增
+          </NuxtLink>
+        </nav>
       </div>
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
-const { isAuthenticated, userEmail, userMetadata, signOut } = useAuth()
 const searchQuery = ref('')
-const displayName = computed(
-  () => userMetadata.value?.display_name || userEmail.value?.split('@')[0] || '用戶'
-)
-const userInitial = computed(() => displayName.value.charAt(0).toUpperCase())
-const handleSignOut = async () => {
-  await signOut()
-}
 </script>
