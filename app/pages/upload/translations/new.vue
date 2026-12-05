@@ -1,24 +1,33 @@
 <template>
-  <div class="translations-page min-h-screen" style="background: var(--bg-clean); color: var(--ink-primary);">
+  <div class="translations-page min-h-screen" style="color: var(--ink-primary)">
     <div class="max-w-4xl mx-auto px-4 sm:px-7 pt-8 pb-20 space-y-8">
       <!-- Header -->
-      <header class="pb-5 border-b flex flex-wrap items-end justify-between gap-4" style="border-color: var(--rule);">
+      <header
+        class="pb-5 border-b flex flex-wrap items-end justify-between gap-4"
+        style="border-color: var(--rule)"
+      >
         <div class="space-y-1.5">
           <NuxtLink
             to="/upload"
             class="inline-flex items-center gap-1.5 text-xs font-mono tracking-wider hover:underline underline-offset-4"
-            style="color: var(--ink-secondary);"
+            style="color: var(--ink-secondary)"
           >
             <span>←</span>
             <span>返回管理工作台</span>
           </NuxtLink>
-          <p class="text-[11px] font-mono tracking-[0.18em] uppercase pt-1" style="color: var(--accent);">
+          <p
+            class="text-[11px] font-mono tracking-[0.14em] uppercase pt-1"
+            style="color: var(--accent)"
+          >
             LYRIC VERSIONS & ALIASES
           </p>
-          <h1 class="font-editorial text-3xl font-bold tracking-tight" style="color: var(--ink-primary);">
+          <h1
+            class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight"
+            style="color: var(--ink-primary)"
+          >
             版本標題與授權速管
           </h1>
-          <p class="text-sm" style="color: var(--ink-secondary);">
+          <p class="text-sm" style="color: var(--ink-secondary)">
             快速管理歌曲各歌詞版本的譯名、標籤、授權狀態、譯者與預設版本；逐句歌詞內容可直連編輯器。
           </p>
         </div>
@@ -26,16 +35,16 @@
         <div v-if="selectedSongId" class="flex flex-wrap items-center gap-2 text-xs">
           <NuxtLink
             :to="`/upload/lyrics/new?songId=${selectedSongId}`"
-            class="px-3.5 py-2 font-medium border"
-            style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+            class="inline-flex items-center min-h-[36px] px-3.5 py-2 font-medium border rounded-[var(--radius-control)] no-underline"
+            style="
+              border-color: var(--accent);
+              color: var(--accent);
+              background: var(--accent-soft);
+            "
           >
             前往逐句歌詞編輯器 →
           </NuxtLink>
-          <NuxtLink
-            :to="`/player/${selectedSongId}`"
-            class="px-3.5 py-2 font-mono border"
-            style="border-color: var(--rule-strong); color: var(--ink-primary);"
-          >
+          <NuxtLink :to="`/player/${selectedSongId}`" class="btn-editorial font-mono no-underline">
             播放頁 ↗
           </NuxtLink>
         </div>
@@ -43,10 +52,14 @@
 
       <!-- Song Picker -->
       <section
-        class="p-6 border space-y-3"
-        style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule);"
+        class="p-6 border rounded-[var(--radius-card)] space-y-3"
+        style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
       >
-        <label for="song-select" class="block text-xs font-mono tracking-wider uppercase" style="color: var(--accent);">
+        <label
+          for="song-select"
+          class="block text-xs font-mono tracking-wider uppercase"
+          style="color: var(--accent)"
+        >
           選擇歌曲 *
         </label>
         <div class="flex gap-2">
@@ -64,8 +77,12 @@
           </select>
           <NuxtLink
             to="/upload/songs/new"
-            class="px-4 py-2 text-xs font-medium border whitespace-nowrap inline-flex items-center"
-            style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+            class="px-4 py-2 text-xs font-medium border rounded-[var(--radius-control)] no-underline whitespace-nowrap inline-flex items-center"
+            style="
+              border-color: var(--accent);
+              color: var(--accent);
+              background: var(--accent-soft);
+            "
           >
             + 新增歌曲
           </NuxtLink>
@@ -75,15 +92,15 @@
       <!-- Feedback -->
       <div
         v-if="errorMessage"
-        class="p-4 border text-sm"
-        style="border-color: #b83b3b; background: var(--band-b); color: #b83b3b;"
+        class="p-4 border rounded-[var(--radius-card)] text-sm"
+        style="border-color: var(--danger); background: var(--danger-soft); color: var(--danger)"
       >
         {{ errorMessage }}
       </div>
       <div
         v-if="successMessage"
-        class="p-4 border text-sm"
-        style="border-color: var(--accent); background: var(--accent-soft); color: var(--accent);"
+        class="p-4 border rounded-[var(--radius-card)] text-sm"
+        style="border-color: var(--accent); background: var(--accent-soft); color: var(--accent)"
       >
         {{ successMessage }}
       </div>
@@ -91,28 +108,38 @@
       <template v-if="selectedSongDetail">
         <!-- Lyric Versions Quick Manager -->
         <section
-          class="p-6 border space-y-5"
-          style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule);"
+          class="p-6 border rounded-[var(--radius-card)] space-y-5"
+          style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
         >
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3" style="border-color: var(--rule);">
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 border-b pb-3"
+            style="border-color: var(--rule)"
+          >
             <div>
-              <h2 class="text-xs font-mono tracking-[0.16em] uppercase" style="color: var(--accent);">
+              <h2
+                class="text-xs font-mono tracking-[0.14em] uppercase"
+                style="color: var(--accent)"
+              >
                 01 · 歌詞版本詮釋資料 ({{ versionForms.length }})
               </h2>
-              <p class="text-xs mt-1" style="color: var(--ink-muted);">
+              <p class="text-xs mt-1" style="color: var(--ink-muted)">
                 直接修改任一版本的譯名、標籤、授權狀態、譯者與預設狀態，或建立空版本佔位紀錄。
               </p>
             </div>
             <NuxtLink
               :to="`/upload/lyrics/new?songId=${selectedSongId}`"
               class="text-xs font-mono underline underline-offset-4"
-              style="color: var(--accent);"
+              style="color: var(--accent)"
             >
               開啟逐句雙語編輯器 ↗
             </NuxtLink>
           </div>
 
-          <div v-if="versionForms.length === 0" class="py-8 text-center border text-sm" style="border-color: var(--rule); color: var(--ink-muted);">
+          <div
+            v-if="versionForms.length === 0"
+            class="py-8 text-center border rounded-[var(--radius-card)] text-sm"
+            style="border-color: var(--rule); color: var(--ink-muted)"
+          >
             此歌曲尚無任何歌詞版本。可直接於下方快速建立版本，或前往逐句歌詞編輯器匯入內容。
           </div>
 
@@ -120,17 +147,20 @@
             <div
               v-for="vf in versionForms"
               :key="vf.id"
-              class="p-4 border space-y-4"
-              style="background: var(--bg-clean); border-color: var(--rule);"
+              class="p-4 border rounded-[var(--radius-card)] space-y-4"
+              style="background: var(--bg-clean); border-color: var(--rule)"
             >
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--rule);">
+              <div
+                class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b"
+                style="border-color: var(--rule)"
+              >
                 <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-                  <span style="color: var(--accent);">#{{ vf.id }}</span>
-                  <span style="color: var(--ink-muted);">{{ vf.line_count }} 句歌詞</span>
+                  <span style="color: var(--accent)">#{{ vf.id }}</span>
+                  <span style="color: var(--ink-muted)">{{ vf.line_count }} 句歌詞</span>
                   <span
                     v-if="vf.is_default"
-                    class="px-1.5 py-0.5 text-[10px]"
-                    style="background: var(--accent); color: #fff;"
+                    class="px-1.5 py-0.5 text-[11px] rounded-[var(--radius-control)]"
+                    style="background: var(--accent); color: var(--on-accent)"
                   >
                     預設版本
                   </span>
@@ -139,8 +169,12 @@
                 <div class="flex items-center gap-2 text-xs">
                   <NuxtLink
                     :to="`/upload/lyrics/new?songId=${selectedSongId}&versionId=${vf.id}`"
-                    class="px-2.5 py-1 border"
-                    style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+                    class="px-2.5 py-1 border rounded-[var(--radius-control)] no-underline"
+                    style="
+                      border-color: var(--accent);
+                      color: var(--accent);
+                      background: var(--accent-soft);
+                    "
                   >
                     編輯逐句歌詞 →
                   </NuxtLink>
@@ -149,18 +183,26 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted);">
+                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
                     語言代碼
                   </label>
-                  <select v-model="vf.language_code" class="editorial-input w-full" :disabled="savingId === vf.id">
-                    <option v-for="lang in getLangOptions(vf.language_code)" :key="lang" :value="lang">
+                  <select
+                    v-model="vf.language_code"
+                    class="editorial-input w-full"
+                    :disabled="savingId === vf.id"
+                  >
+                    <option
+                      v-for="lang in getLangOptions(vf.language_code)"
+                      :key="lang"
+                      :value="lang"
+                    >
                       {{ getLanguageName(lang) }} ({{ lang }})
                     </option>
                   </select>
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted);">
+                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
                     版本標籤
                   </label>
                   <input
@@ -173,7 +215,7 @@
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted);">
+                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
                     翻譯標題
                   </label>
                   <input
@@ -186,10 +228,14 @@
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted);">
+                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
                     授權狀態
                   </label>
-                  <select v-model="vf.license_status" class="editorial-input w-full" :disabled="savingId === vf.id">
+                  <select
+                    v-model="vf.license_status"
+                    class="editorial-input w-full"
+                    :disabled="savingId === vf.id"
+                  >
                     <option v-for="opt in LICENSE_OPTIONS" :key="opt.value" :value="opt.value">
                       {{ opt.label }}
                     </option>
@@ -197,7 +243,7 @@
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted);">
+                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
                     譯者
                   </label>
                   <input
@@ -210,7 +256,7 @@
                 </div>
 
                 <div>
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted);">
+                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
                     來源
                   </label>
                   <input
@@ -231,15 +277,19 @@
                     class="h-4 w-4 accent-[var(--accent)]"
                     :disabled="savingId === vf.id"
                   />
-                  <span style="color: var(--ink-primary);">設為此歌曲預設顯示版本</span>
+                  <span style="color: var(--ink-primary)">設為此歌曲預設顯示版本</span>
                 </label>
 
                 <div class="flex items-center gap-2">
                   <button
                     type="button"
                     :disabled="savingId === vf.id"
-                    class="px-3.5 py-1.5 text-xs font-semibold border cursor-pointer disabled:opacity-50"
-                    style="background: var(--accent); color: #fff; border-color: var(--accent);"
+                    class="px-3.5 py-1.5 text-xs font-semibold border rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
+                    style="
+                      background: var(--accent);
+                      color: var(--on-accent);
+                      border-color: var(--accent);
+                    "
                     @click="handleUpdateVersion(vf)"
                   >
                     {{ savingId === vf.id ? '儲存中…' : '儲存版本設定' }}
@@ -247,8 +297,12 @@
                   <button
                     type="button"
                     :disabled="savingId === vf.id"
-                    class="px-3 py-1.5 text-xs border cursor-pointer disabled:opacity-50"
-                    style="border-color: var(--rule-strong); color: #b83b3b; background: transparent;"
+                    class="px-3 py-1.5 text-xs border rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
+                    style="
+                      border-color: var(--rule-strong);
+                      color: var(--danger);
+                      background: transparent;
+                    "
                     @click="handleDeleteVersion(vf.id)"
                   >
                     刪除
@@ -259,23 +313,31 @@
           </div>
 
           <!-- Quick Create Version Metadata -->
-          <form class="p-4 border space-y-4" style="border-color: var(--rule-strong); background: var(--band-b);" @submit.prevent="handleCreateVersion">
-            <h3 class="text-xs font-mono tracking-wider uppercase" style="color: var(--accent);">
+          <form
+            class="p-4 border rounded-[var(--radius-card)] space-y-4"
+            style="border-color: var(--rule-strong); background: var(--band-b)"
+            @submit.prevent="handleCreateVersion"
+          >
+            <h3 class="text-xs font-mono tracking-wider uppercase" style="color: var(--accent)">
               + 快速建立新歌詞版本紀錄
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted);">
+                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
                   語言代碼 *
                 </label>
-                <select v-model="newVersion.language_code" class="editorial-input w-full" :disabled="creatingVersion">
+                <select
+                  v-model="newVersion.language_code"
+                  class="editorial-input w-full"
+                  :disabled="creatingVersion"
+                >
                   <option v-for="lang in ALL_LANGUAGES" :key="lang" :value="lang">
                     {{ getLanguageName(lang) }} ({{ lang }})
                   </option>
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted);">
+                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
                   版本標籤
                 </label>
                 <input
@@ -287,7 +349,7 @@
                 />
               </div>
               <div>
-                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted);">
+                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
                   翻譯標題
                 </label>
                 <input
@@ -299,17 +361,21 @@
                 />
               </div>
               <div>
-                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted);">
+                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
                   授權狀態
                 </label>
-                <select v-model="newVersion.license_status" class="editorial-input w-full" :disabled="creatingVersion">
+                <select
+                  v-model="newVersion.license_status"
+                  class="editorial-input w-full"
+                  :disabled="creatingVersion"
+                >
                   <option v-for="opt in LICENSE_OPTIONS" :key="opt.value" :value="opt.value">
                     {{ opt.label }}
                   </option>
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted);">
+                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
                   譯者
                 </label>
                 <input
@@ -321,7 +387,7 @@
                 />
               </div>
               <div>
-                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted);">
+                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
                   來源
                 </label>
                 <input
@@ -342,14 +408,13 @@
                   class="h-4 w-4 accent-[var(--accent)]"
                   :disabled="creatingVersion"
                 />
-                <span style="color: var(--ink-primary);">建立後設為預設版本</span>
+                <span style="color: var(--ink-primary)">建立後設為預設版本</span>
               </label>
 
               <button
                 type="submit"
                 :disabled="creatingVersion"
-                class="px-4 py-2 text-xs font-semibold border cursor-pointer disabled:opacity-50"
-                style="background: var(--accent); color: #fff; border-color: var(--accent);"
+                class="btn-editorial-accent cursor-pointer disabled:opacity-50"
               >
                 {{ creatingVersion ? '建立中…' : '+ 建立版本紀錄' }}
               </button>
@@ -359,11 +424,11 @@
 
         <!-- Song Search Aliases Companion -->
         <section
-          class="p-6 border space-y-4"
-          style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule);"
+          class="p-6 border rounded-[var(--radius-card)] space-y-4"
+          style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
         >
-          <div class="border-b pb-3" style="border-color: var(--rule);">
-            <h2 class="text-xs font-mono tracking-[0.16em] uppercase" style="color: var(--accent);">
+          <div class="border-b pb-3" style="border-color: var(--rule)">
+            <h2 class="text-xs font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
               02 · 搜尋別名與羅馬拼音 ({{ aliases.length }})
             </h2>
           </div>
@@ -379,8 +444,12 @@
             <button
               type="submit"
               :disabled="savingAliases || !aliasInput.trim()"
-              class="px-4 py-2 text-xs font-medium border cursor-pointer disabled:opacity-45 whitespace-nowrap"
-              style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+              class="px-4 py-2 text-xs font-medium border rounded-[var(--radius-control)] cursor-pointer disabled:opacity-45 whitespace-nowrap"
+              style="
+                border-color: var(--accent);
+                color: var(--accent);
+                background: var(--accent-soft);
+              "
             >
               {{ savingAliases ? '儲存中…' : '+ 新增別名' }}
             </button>
@@ -390,14 +459,18 @@
             <span
               v-for="alias in aliases"
               :key="alias"
-              class="inline-flex items-center gap-2 px-3 py-1 text-xs border"
-              style="border-color: var(--rule); background: var(--bg-clean); color: var(--ink-primary);"
+              class="inline-flex items-center gap-2 px-3 py-1 text-xs border rounded-[var(--radius-control)]"
+              style="
+                border-color: var(--rule);
+                background: var(--bg-clean);
+                color: var(--ink-primary);
+              "
             >
               <span>{{ alias }}</span>
               <button
                 type="button"
                 class="bg-transparent border-0 cursor-pointer leading-none"
-                style="color: var(--ink-muted);"
+                style="color: var(--ink-muted)"
                 :disabled="savingAliases"
                 :aria-label="`移除別名 ${alias}`"
                 @click="removeAlias(alias)"
@@ -406,9 +479,7 @@
               </button>
             </span>
           </div>
-          <p v-else class="text-xs" style="color: var(--ink-muted);">
-            尚未設定搜尋別名。
-          </p>
+          <p v-else class="text-xs" style="color: var(--ink-muted)">尚未設定搜尋別名。</p>
         </section>
       </template>
     </div>
@@ -416,11 +487,7 @@
 </template>
 
 <script setup lang="ts">
-import type {
-  LicenseStatus,
-  SongDetailRecord,
-  SongListRecord,
-} from '~/composables/useDatabase'
+import type { LicenseStatus, SongDetailRecord, SongListRecord } from '~/composables/useDatabase'
 import { ALL_LANGUAGES, getLanguageName } from '~/utils/languages'
 
 interface EditableVersionForm {
@@ -652,19 +719,3 @@ useHead({
   title: '版本標題與授權速管 - 音帖',
 })
 </script>
-
-<style scoped>
-.editorial-input {
-  padding: 0.45rem 0.7rem;
-  font-size: 0.875rem;
-  background: var(--bg-clean);
-  color: var(--ink-primary);
-  border: 1px solid var(--rule-strong);
-  outline: none;
-  transition: border-color 0.15s ease;
-}
-
-.editorial-input:focus {
-  border-color: var(--accent);
-}
-</style>

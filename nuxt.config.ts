@@ -94,10 +94,12 @@ export default defineNuxtConfig({
 
   fonts: {
     families: [
-      { name: 'Noto Serif TC', provider: 'google', weights: [500, 700, 900] },
-      { name: 'Noto Sans TC', provider: 'google', weights: [400, 500, 700] },
-      { name: 'Inter', provider: 'google', weights: [400, 500, 600] },
-      { name: 'JetBrains Mono', provider: 'google', weights: [400, 500] },
+      { name: 'Shippori Mincho', provider: 'google', weights: [500, 700], global: true },
+      { name: 'Noto Serif TC', provider: 'google', weights: [500, 700], global: true },
+      { name: 'Inter', provider: 'google', weights: [400, 500, 600], global: true },
+      { name: 'Noto Sans JP', provider: 'google', weights: [400, 500, 600, 700], global: true },
+      { name: 'Noto Sans TC', provider: 'google', weights: [400, 500, 600, 700], global: true },
+      { name: 'IBM Plex Mono', provider: 'google', weights: [400, 500], global: true },
     ],
   },
 

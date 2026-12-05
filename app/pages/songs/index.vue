@@ -6,7 +6,7 @@
       style="border-color: var(--rule)"
     >
       <div class="space-y-1.5">
-        <p class="text-xs font-mono-code tracking-[0.16em] uppercase" style="color: var(--accent)">
+        <p class="text-xs font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
           SONG CATALOG
         </p>
         <h1
@@ -27,15 +27,38 @@
         to="/upload/songs/new"
         class="btn-editorial-primary no-underline self-start sm:self-auto"
       >
-        <Plus class="w-3.5 h-3.5" />
+        <Plus class="w-3.5 h-3.5" aria-hidden="true" />
         <span>新增歌曲</span>
       </NuxtLink>
+    </div>
+
+    <!-- Active Search Indicator -->
+    <div
+      v-if="searchQuery.trim()"
+      class="px-3.5 py-2 border rounded-[var(--radius-card)] flex items-center justify-between gap-3 text-xs"
+      style="
+        border-color: var(--rule-strong);
+        background-color: var(--band-b);
+        color: var(--ink-secondary);
+      "
+    >
+      <span class="truncate">
+        正在搜尋：<strong style="color: var(--ink-primary)">「{{ searchQuery.trim() }}」</strong>
+      </span>
+      <button
+        type="button"
+        class="font-mono underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer flex-shrink-0"
+        style="color: var(--accent)"
+        @click="searchQuery = ''"
+      >
+        清除搜尋
+      </button>
     </div>
 
     <!-- Layout & Sort Controls -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-xs font-mono-code" style="color: var(--ink-muted)">版型：</span>
+        <span class="text-xs font-mono" style="color: var(--ink-muted)">版型：</span>
         <div
           class="inline-flex rounded-[2px] p-0.5 border"
           style="border-color: var(--rule-strong); background-color: var(--band-b)"
@@ -50,6 +73,7 @@
               color: layoutMode === 'masonry' ? 'var(--ink-primary)' : 'var(--ink-muted)',
               fontWeight: layoutMode === 'masonry' ? 600 : 400,
             }"
+            :aria-pressed="layoutMode === 'masonry'"
             @click="layoutMode = 'masonry'"
           >
             瀑布流
@@ -62,6 +86,7 @@
               color: layoutMode === 'list' ? 'var(--ink-primary)' : 'var(--ink-muted)',
               fontWeight: layoutMode === 'list' ? 600 : 400,
             }"
+            :aria-pressed="layoutMode === 'list'"
             @click="layoutMode = 'list'"
           >
             清單
@@ -70,7 +95,7 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-xs font-mono-code" style="color: var(--ink-muted)">排序：</span>
+        <span class="text-xs font-mono" style="color: var(--ink-muted)">排序：</span>
         <div
           class="inline-flex rounded-[2px] p-0.5 border"
           style="border-color: var(--rule-strong); background-color: var(--band-b)"
@@ -87,6 +112,7 @@
               color: sortBy === opt.value ? 'var(--ink-primary)' : 'var(--ink-muted)',
               fontWeight: sortBy === opt.value ? 600 : 400,
             }"
+            :aria-pressed="sortBy === opt.value"
             @click="sortBy = opt.value"
           >
             {{ opt.label }}
@@ -99,37 +125,31 @@
     <div
       v-if="artistOptions.length > 0"
       class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
-      role="tablist"
+      role="group"
       aria-label="歌手篩選"
     >
       <button
         type="button"
-        class="min-h-[34px] px-3.5 py-1 rounded-full text-xs whitespace-nowrap border cursor-pointer transition-colors"
-        :style="{
-          backgroundColor: selectedArtist === 'ALL' ? 'var(--ink-primary)' : 'transparent',
-          color: selectedArtist === 'ALL' ? 'var(--bg-clean)' : 'var(--ink-secondary)',
-          borderColor: selectedArtist === 'ALL' ? 'var(--ink-primary)' : 'var(--rule-strong)',
-        }"
+        class="chip-editorial"
+        :class="{ 'is-active': selectedArtist === 'ALL' }"
+        :aria-pressed="selectedArtist === 'ALL'"
         @click="selectedArtist = 'ALL'"
       >
         全部歌手
-        <span class="ml-1 font-mono-code opacity-75">({{ baseSongs.length }})</span>
+        <span class="ml-1 font-mono opacity-75">({{ baseSongs.length }})</span>
       </button>
 
       <button
         v-for="artist in artistOptions"
         :key="artist.name"
         type="button"
-        class="min-h-[34px] px-3.5 py-1 rounded-full text-xs whitespace-nowrap border cursor-pointer transition-colors"
-        :style="{
-          backgroundColor: selectedArtist === artist.name ? 'var(--ink-primary)' : 'transparent',
-          color: selectedArtist === artist.name ? 'var(--bg-clean)' : 'var(--ink-secondary)',
-          borderColor: selectedArtist === artist.name ? 'var(--ink-primary)' : 'var(--rule-strong)',
-        }"
+        class="chip-editorial"
+        :class="{ 'is-active': selectedArtist === artist.name }"
+        :aria-pressed="selectedArtist === artist.name"
         @click="selectedArtist = artist.name"
       >
         {{ artist.name }}
-        <span class="ml-1 font-mono-code opacity-75">({{ artist.count }})</span>
+        <span class="ml-1 font-mono opacity-75">({{ artist.count }})</span>
       </button>
     </div>
 

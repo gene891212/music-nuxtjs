@@ -149,8 +149,8 @@ defineExpose({
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--band-b, light-dark(#f1f1ec, #13161b));
-  color: var(--ink-secondary, light-dark(#565b65, #a4acb8));
+  background: var(--band-b);
+  color: var(--ink-secondary);
 }
 
 .youtube-player-wrapper.is-wide,
@@ -180,8 +180,8 @@ defineExpose({
   width: 24px;
   height: 24px;
   border-radius: 9999px;
-  border: 2px solid var(--rule, rgba(20, 21, 24, 0.14));
-  border-top-color: var(--accent, #1f4e8c);
+  border: 2px solid var(--rule);
+  border-top-color: var(--accent);
   animation: yt-spin 0.8s linear infinite;
 }
 

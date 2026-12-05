@@ -21,12 +21,14 @@
           :aria-label="`開啟播放器：${heroSong.title}`"
           @click="navigateTo(`/player/${heroSong.id}`)"
           @keydown.enter.prevent="navigateTo(`/player/${heroSong.id}`)"
+          @keydown.space.prevent="navigateTo(`/player/${heroSong.id}`)"
           @pointermove="handleHeroPointerMove"
           @pointerleave="handleHeroPointerLeave"
         >
           <template v-for="(strip, idx) in heroMirrorStrips" :key="`${heroSong.id}-${idx}`">
             <div
               class="mirror-window"
+              aria-hidden="true"
               :style="{
                 '--l': `${strip.l}%`,
                 '--r': `${strip.r}%`,
@@ -34,7 +36,8 @@
             >
               <img
                 :src="heroCoverSrc"
-                :alt="heroSong.title"
+                alt=""
+                aria-hidden="true"
                 :style="{
                   '--tx': `${strip.dx}%`,
                   '--ty': `${strip.dy}%`,
@@ -90,7 +93,7 @@
         <!-- Clean Hero Dots + Hover Hint -->
         <div
           v-if="heroPool.length > 0"
-          class="mt-3 flex items-center justify-between text-[11px] font-mono-code"
+          class="mt-3 flex items-center justify-between text-[11px] font-mono"
           style="color: var(--ink-muted)"
         >
           <div class="flex items-center gap-1">
@@ -105,19 +108,19 @@
                 borderBottom:
                   idx === heroIndex ? '1.5px solid var(--accent)' : '1.5px solid transparent',
               }"
+              :aria-label="`切換精選曲目 ${idx + 1}`"
+              :aria-pressed="idx === heroIndex"
               @click="heroIndex = idx"
             >
               {{ String(idx + 1).padStart(2, '0') }}
             </button>
           </div>
-
-          <span>HOVER TO ALIGN</span>
         </div>
       </div>
 
       <!-- Right: Featured Track Editorial Focus -->
       <div v-if="heroSong" class="space-y-4">
-        <div class="flex items-center justify-between gap-3 text-xs font-mono-code tracking-widest">
+        <div class="flex items-center justify-between gap-3 text-xs font-mono tracking-[0.14em]">
           <div class="flex items-center gap-2.5" style="color: var(--accent)">
             <span>
               {{ String(heroIndex + 1).padStart(2, '0') }} /
@@ -129,7 +132,7 @@
 
           <button
             type="button"
-            class="bg-transparent border-0 p-0 text-[11px] underline underline-offset-4 cursor-pointer"
+            class="min-h-[32px] bg-transparent border-0 p-0 text-[11px] underline underline-offset-4 cursor-pointer"
             style="color: var(--ink-muted)"
             @click="heroCollapsed = true"
           >
@@ -139,6 +142,7 @@
 
         <div>
           <h1
+            lang="ja"
             class="font-editorial text-3xl sm:text-4xl font-bold tracking-tight leading-snug"
             style="color: var(--ink-primary)"
           >
@@ -154,7 +158,7 @@
         </div>
 
         <p
-          class="font-editorial text-base sm:text-lg pl-3.5 border-l-2 leading-relaxed"
+          class="font-editorial font-normal text-base sm:text-lg pl-3.5 border-l-2 leading-relaxed"
           style="border-color: var(--accent); color: var(--ink-secondary)"
         >
           {{ heroCreditLine }}
@@ -222,19 +226,21 @@
     <!-- Curated Songs Grid -->
     <section class="py-8 sm:py-10 space-y-5" aria-label="精選曲庫">
       <div
-        class="flex flex-wrap items-center justify-between gap-3 border-b pb-3"
+        class="flex flex-wrap items-end justify-between gap-3 border-b pb-3"
         style="border-color: var(--rule)"
       >
-        <div class="flex items-baseline gap-3">
-          <h2
-            class="text-sm font-semibold tracking-[0.16em] uppercase"
-            style="color: var(--ink-primary)"
-          >
+        <div class="space-y-1">
+          <p class="text-[11px] font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
             Curated Songs
-          </h2>
-          <span class="text-xs font-mono-code" style="color: var(--ink-muted)">
-            {{ filteredSongs.length }} 首
-          </span>
+          </p>
+          <div class="flex items-baseline gap-3">
+            <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary)">
+              精選曲目
+            </h2>
+            <span class="text-xs font-mono" style="color: var(--ink-muted)">
+              {{ filteredSongs.length }} 首
+            </span>
+          </div>
         </div>
 
         <div class="flex items-center gap-3 self-start sm:self-auto">
@@ -252,6 +258,7 @@
                 color: layoutMode === 'masonry' ? 'var(--ink-primary)' : 'var(--ink-muted)',
                 fontWeight: layoutMode === 'masonry' ? 600 : 400,
               }"
+              :aria-pressed="layoutMode === 'masonry'"
               @click="layoutMode = 'masonry'"
             >
               瀑布流
@@ -264,6 +271,7 @@
                 color: layoutMode === 'list' ? 'var(--ink-primary)' : 'var(--ink-muted)',
                 fontWeight: layoutMode === 'list' ? 600 : 400,
               }"
+              :aria-pressed="layoutMode === 'list'"
               @click="layoutMode = 'list'"
             >
               清單
@@ -272,7 +280,7 @@
 
           <NuxtLink
             to="/songs"
-            class="text-xs font-mono-code whitespace-nowrap no-underline hover:underline underline-offset-4"
+            class="text-xs font-mono whitespace-nowrap no-underline hover:underline underline-offset-4"
             style="color: var(--accent)"
           >
             查看全部 →
@@ -284,38 +292,31 @@
       <div
         v-if="artistOptions.length > 0"
         class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
-        role="tablist"
+        role="group"
         aria-label="歌手篩選"
       >
         <button
           type="button"
-          class="min-h-[34px] px-3.5 py-1 rounded-full text-xs whitespace-nowrap border cursor-pointer transition-colors"
-          :style="{
-            backgroundColor: selectedArtist === 'ALL' ? 'var(--ink-primary)' : 'transparent',
-            color: selectedArtist === 'ALL' ? 'var(--bg-clean)' : 'var(--ink-secondary)',
-            borderColor: selectedArtist === 'ALL' ? 'var(--ink-primary)' : 'var(--rule-strong)',
-          }"
+          class="chip-editorial"
+          :class="{ 'is-active': selectedArtist === 'ALL' }"
+          :aria-pressed="selectedArtist === 'ALL'"
           @click="selectedArtist = 'ALL'"
         >
           全部歌手
-          <span class="ml-1 font-mono-code opacity-75">({{ songs.length }})</span>
+          <span class="ml-1 font-mono opacity-75">({{ songs.length }})</span>
         </button>
 
         <button
           v-for="artist in artistOptions"
           :key="artist.name"
           type="button"
-          class="min-h-[34px] px-3.5 py-1 rounded-full text-xs whitespace-nowrap border cursor-pointer transition-colors"
-          :style="{
-            backgroundColor: selectedArtist === artist.name ? 'var(--ink-primary)' : 'transparent',
-            color: selectedArtist === artist.name ? 'var(--bg-clean)' : 'var(--ink-secondary)',
-            borderColor:
-              selectedArtist === artist.name ? 'var(--ink-primary)' : 'var(--rule-strong)',
-          }"
+          class="chip-editorial"
+          :class="{ 'is-active': selectedArtist === artist.name }"
+          :aria-pressed="selectedArtist === artist.name"
           @click="selectedArtist = artist.name"
         >
           {{ artist.name }}
-          <span class="ml-1 font-mono-code opacity-75">({{ artist.count }})</span>
+          <span class="ml-1 font-mono opacity-75">({{ artist.count }})</span>
         </button>
       </div>
 
@@ -354,24 +355,26 @@
       aria-label="現場巡演歌單"
     >
       <div
-        class="flex flex-wrap items-baseline justify-between gap-3 border-b pb-3"
+        class="flex flex-wrap items-end justify-between gap-3 border-b pb-3"
         style="border-color: var(--rule)"
       >
-        <div class="flex items-baseline gap-3">
-          <h2
-            class="text-sm font-semibold tracking-[0.16em] uppercase"
-            style="color: var(--ink-primary)"
-          >
+        <div class="space-y-1">
+          <p class="text-[11px] font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
             Live Setlists
-          </h2>
-          <span class="text-xs font-mono-code" style="color: var(--ink-muted)">
-            {{ concerts.length }} 場專場紀錄
-          </span>
+          </p>
+          <div class="flex items-baseline gap-3">
+            <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary)">
+              現場歌單
+            </h2>
+            <span class="text-xs font-mono" style="color: var(--ink-muted)">
+              {{ concerts.length }} 場專場紀錄
+            </span>
+          </div>
         </div>
 
         <NuxtLink
           to="/concerts"
-          class="text-xs font-mono-code no-underline hover:underline underline-offset-4"
+          class="text-xs font-mono no-underline hover:underline underline-offset-4"
           style="color: var(--accent)"
         >
           查看全部票券 →
@@ -380,136 +383,13 @@
 
       <!-- Up to 3 recent commemorative tickets -->
       <div v-if="recentConcerts.length > 0" class="space-y-4">
-        <NuxtLink
+        <ConcertTicketCard
           v-for="(concert, idx) in recentConcerts"
           :key="concert.id"
-          :to="`/concerts/${concert.id}`"
-          class="ticket-stub no-underline text-left"
-        >
-          <div class="ticket-main">
-            <!-- Left Cover Spine -->
-            <div class="ticket-spine">
-              <img
-                v-if="getConcertCoverUrl(concert)"
-                :src="getConcertCoverUrl(concert)!"
-                :alt="concert.title"
-                loading="lazy"
-                @error="failedConcertCoverIds[concert.id] = true"
-              />
-              <img
-                v-else-if="getConcertSpineVideoId(concert)"
-                :src="getThumbUrl(getConcertSpineVideoId(concert))"
-                :alt="concert.title"
-                loading="lazy"
-                @error="advanceThumbFallback(getConcertSpineVideoId(concert))"
-              />
-              <div
-                v-else
-                class="w-full h-full flex items-center justify-center font-editorial text-sm font-bold tracking-widest"
-                style="color: var(--ink-muted)"
-              >
-                LIVE
-              </div>
-            </div>
-
-            <!-- Main Ticket Body -->
-            <div class="ticket-body">
-              <div>
-                <div
-                  class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-code tracking-[0.16em]"
-                >
-                  <span style="color: var(--accent)">
-                    ADMIT ONE · LIVE ARCHIVE #{{ String(idx + 1).padStart(2, '0') }}
-                  </span>
-                  <span style="color: var(--ink-muted)">
-                    已收錄 {{ concert.linked_count ?? 0 }} / {{ concert.item_count ?? 0 }} 首
-                  </span>
-                </div>
-                <h3
-                  class="font-editorial text-lg sm:text-xl font-bold mt-1.5 leading-snug"
-                  style="color: var(--ink-primary)"
-                >
-                  {{ concert.title }}
-                </h3>
-              </div>
-
-              <div class="ticket-fields">
-                <div class="min-w-0">
-                  <p
-                    class="text-[10px] font-mono-code tracking-wider"
-                    style="color: var(--ink-muted)"
-                  >
-                    ARTIST / 演出
-                  </p>
-                  <p
-                    class="text-xs sm:text-sm font-semibold truncate mt-0.5"
-                    style="color: var(--ink-primary)"
-                  >
-                    {{ concert.artist || '現場演出' }}
-                  </p>
-                </div>
-
-                <div class="min-w-0">
-                  <p
-                    class="text-[10px] font-mono-code tracking-wider"
-                    style="color: var(--ink-muted)"
-                  >
-                    DATE / 日期
-                  </p>
-                  <p
-                    class="text-xs sm:text-sm font-mono-code truncate mt-0.5"
-                    style="color: var(--ink-primary)"
-                  >
-                    {{ concert.concert_date }}
-                  </p>
-                </div>
-
-                <div class="min-w-0 col-span-2 sm:col-span-1">
-                  <p
-                    class="text-[10px] font-mono-code tracking-wider"
-                    style="color: var(--ink-muted)"
-                  >
-                    VENUE / 場館
-                  </p>
-                  <p class="text-xs truncate mt-0.5" style="color: var(--ink-secondary)">
-                    {{ concert.venue || '專場演出紀錄' }}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right Perforated Stub -->
-          <div class="ticket-stub-right">
-            <div>
-              <p
-                class="text-[10px] font-mono-code tracking-[0.18em]"
-                style="color: var(--ink-muted)"
-              >
-                STUB · 副券
-              </p>
-              <p
-                class="font-editorial text-2xl font-bold leading-none mt-1"
-                style="color: var(--accent)"
-              >
-                {{ formatMonthDay(concert.concert_date) }}
-              </p>
-              <p class="text-[11px] font-mono-code mt-0.5" style="color: var(--ink-muted)">
-                {{ formatYear(concert.concert_date) }} · SETLIST
-              </p>
-            </div>
-
-            <div class="space-y-1">
-              <div class="ticket-barcode" aria-hidden="true" />
-              <div class="flex items-center justify-between text-[10px] font-mono-code">
-                <span style="color: var(--ink-muted)">
-                  {{ formatTicketSerial(concert) }}
-                </span>
-                <span style="color: var(--accent); font-weight: 600">檢視曲序 ↗</span>
-              </div>
-            </div>
-          </div>
-        </NuxtLink>
+          :concert="concert"
+          :serial-index="idx"
+          heading-tag="h3"
+        />
       </div>
 
       <!-- Empty Concerts Callout -->
@@ -854,32 +734,6 @@ const resetFilters = () => {
 }
 
 const recentConcerts = computed<ConcertRecord[]>(() => concerts.value.slice(0, 3))
-
-const failedConcertCoverIds = reactive<Record<number, boolean>>({})
-
-const getConcertCoverUrl = (concert: ConcertRecord): string | null => {
-  return !failedConcertCoverIds[concert.id] && concert.cover_image_url?.trim()
-    ? concert.cover_image_url.trim()
-    : null
-}
-
-const getConcertSpineVideoId = (concert: ConcertRecord): string | null => {
-  return concert.preview_songs?.find(s => Boolean(s.youtube_video_id))?.youtube_video_id ?? null
-}
-
-const formatMonthDay = (dateStr: string): string => {
-  const normalized = dateStr.replace(/-/g, '.')
-  return normalized.length >= 10 ? normalized.slice(5, 10) : normalized
-}
-
-const formatYear = (dateStr: string): string => {
-  return dateStr.slice(0, 4) || 'LIVE'
-}
-
-const formatTicketSerial = (concert: ConcertRecord): string => {
-  const compactDate = concert.concert_date.replace(/[-.]/g, '').slice(0, 8)
-  return `${compactDate || 'LIVE'}-${String(concert.id).padStart(2, '0')}`
-}
 
 useHead({
   title: '音帖 · 日語歌詞與現場紀錄',

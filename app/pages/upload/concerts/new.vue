@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="concert-editor-page min-h-screen"
-    style="background: var(--bg-clean); color: var(--ink-primary)"
-  >
+  <div class="concert-editor-page min-h-screen" style="color: var(--ink-primary)">
     <div class="max-w-4xl mx-auto px-4 sm:px-7 pt-8 pb-20 space-y-8">
       <!-- Header -->
       <header
@@ -19,13 +16,13 @@
             <span>返回管理工作台</span>
           </NuxtLink>
           <p
-            class="text-[11px] font-mono tracking-[0.18em] uppercase pt-1"
+            class="text-[11px] font-mono tracking-[0.14em] uppercase pt-1"
             style="color: var(--accent)"
           >
             {{ isEditMode ? `EDIT CONCERT #${editingId}` : 'NEW CONCERT SETLIST' }}
           </p>
           <h1
-            class="font-editorial text-3xl font-bold tracking-tight"
+            class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight"
             style="color: var(--ink-primary)"
           >
             {{ isEditMode ? '編輯現場演出歌單' : '新增現場演出歌單' }}
@@ -36,15 +33,14 @@
           <NuxtLink
             v-if="isEditMode && editingId"
             :to="`/concerts/${editingId}`"
-            class="px-3.5 py-2 text-xs font-mono border"
-            style="border-color: var(--rule-strong); color: var(--ink-primary)"
+            class="btn-editorial font-mono no-underline"
           >
             檢視場刊 ↗
           </NuxtLink>
           <NuxtLink
             to="/concerts"
-            class="px-3.5 py-2 text-xs font-mono border"
-            style="border-color: var(--rule); color: var(--ink-secondary)"
+            class="btn-editorial font-mono no-underline"
+            style="color: var(--ink-secondary)"
           >
             所有演出
           </NuxtLink>
@@ -62,14 +58,14 @@
       <form v-else class="space-y-8" @submit.prevent="handleSubmit">
         <!-- Concert Metadata -->
         <section
-          class="p-6 border space-y-5"
+          class="p-6 border rounded-[var(--radius-card)] space-y-5"
           style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
         >
           <div
             class="flex items-center justify-between border-b pb-3"
             style="border-color: var(--rule)"
           >
-            <h2 class="text-xs font-mono tracking-[0.16em] uppercase" style="color: var(--accent)">
+            <h2 class="text-xs font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
               01 · 演出基本資訊
             </h2>
             <span class="text-[11px]" style="color: var(--ink-muted)">標有 * 為必填</span>
@@ -172,7 +168,7 @@
 
               <div v-if="form.cover_image_url.trim()" class="mt-2.5 flex items-start gap-3">
                 <div
-                  class="h-24 w-40 border overflow-hidden flex-shrink-0 flex items-center justify-center"
+                  class="h-24 w-40 border rounded-[var(--radius-media)] overflow-hidden flex-shrink-0 flex items-center justify-center"
                   style="border-color: var(--rule-strong); background: var(--band-b)"
                 >
                   <img
@@ -185,7 +181,7 @@
                   <span
                     v-else
                     class="px-2 text-center text-[11px] leading-snug"
-                    style="color: #b83b3b"
+                    style="color: var(--danger)"
                   >
                     圖片無法載入，請確認網址是否正確
                   </span>
@@ -193,7 +189,7 @@
 
                 <button
                   type="button"
-                  class="px-2.5 py-1 text-xs border cursor-pointer"
+                  class="px-2.5 py-1 text-xs border rounded-[var(--radius-control)] cursor-pointer"
                   style="
                     border-color: var(--rule-strong);
                     color: var(--ink-secondary);
@@ -229,7 +225,7 @@
 
         <!-- Dynamic Setlist Builder -->
         <section
-          class="p-6 border space-y-5"
+          class="p-6 border rounded-[var(--radius-card)] space-y-5"
           style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
         >
           <div
@@ -238,7 +234,7 @@
           >
             <div>
               <h2
-                class="text-xs font-mono tracking-[0.16em] uppercase"
+                class="text-xs font-mono tracking-[0.14em] uppercase"
                 style="color: var(--accent)"
               >
                 02 · 曲序編排器 ({{ items.length }} 首)
@@ -249,7 +245,7 @@
             </div>
             <button
               type="button"
-              class="px-3 py-1.5 text-xs font-medium border cursor-pointer"
+              class="px-3 py-1.5 text-xs font-medium border rounded-[var(--radius-control)] cursor-pointer"
               style="
                 border-color: var(--accent);
                 color: var(--accent);
@@ -264,7 +260,7 @@
 
           <div
             v-if="items.length === 0"
-            class="py-8 text-center border text-sm"
+            class="py-8 text-center border rounded-[var(--radius-card)] text-sm"
             style="border-color: var(--rule); color: var(--ink-muted)"
           >
             尚未加入任何曲目，點擊上方「+ 新增曲目列」開始編排。
@@ -274,7 +270,7 @@
             <div
               v-for="(row, index) in items"
               :key="row._uid"
-              class="p-3.5 border space-y-3"
+              class="p-3.5 border rounded-[var(--radius-card)] space-y-3"
               style="background: var(--bg-clean); border-color: var(--rule)"
             >
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -304,7 +300,7 @@
                   <button
                     type="button"
                     :disabled="saving || index === 0"
-                    class="px-2 py-1 border cursor-pointer disabled:opacity-35"
+                    class="px-2 py-1 border rounded-[var(--radius-control)] cursor-pointer disabled:opacity-35"
                     style="border-color: var(--rule); color: var(--ink-secondary)"
                     title="上移"
                     @click="moveRow(index, -1)"
@@ -314,7 +310,7 @@
                   <button
                     type="button"
                     :disabled="saving || index === items.length - 1"
-                    class="px-2 py-1 border cursor-pointer disabled:opacity-35"
+                    class="px-2 py-1 border rounded-[var(--radius-control)] cursor-pointer disabled:opacity-35"
                     style="border-color: var(--rule); color: var(--ink-secondary)"
                     title="下移"
                     @click="moveRow(index, 1)"
@@ -324,7 +320,7 @@
                   <button
                     type="button"
                     :disabled="saving"
-                    class="px-2 py-1 border cursor-pointer"
+                    class="px-2 py-1 border rounded-[var(--radius-control)] cursor-pointer"
                     style="border-color: var(--rule); color: var(--ink-secondary)"
                     title="在此列下方插入"
                     @click="addRow(index + 1, row.section)"
@@ -334,8 +330,8 @@
                   <button
                     type="button"
                     :disabled="saving"
-                    class="px-2 py-1 border cursor-pointer"
-                    style="border-color: var(--rule); color: #b83b3b"
+                    class="px-2 py-1 border rounded-[var(--radius-control)] cursor-pointer"
+                    style="border-color: var(--rule); color: var(--danger)"
                     title="移除此列"
                     @click="removeRow(index)"
                   >
@@ -395,8 +391,8 @@
         <!-- Error / Success Messages -->
         <div
           v-if="errorMessage"
-          class="p-4 border text-sm"
-          style="border-color: #b83b3b; background: var(--band-b); color: #b83b3b"
+          class="p-4 border rounded-[var(--radius-card)] text-sm"
+          style="border-color: var(--danger); background: var(--danger-soft); color: var(--danger)"
         >
           {{ errorMessage }}
         </div>
@@ -407,15 +403,14 @@
             <button
               type="submit"
               :disabled="saving"
-              class="px-6 py-2.5 text-xs font-semibold tracking-[0.14em] uppercase border cursor-pointer disabled:opacity-50"
-              style="background: var(--accent); color: #fff; border-color: var(--accent)"
+              class="btn-editorial-accent cursor-pointer disabled:opacity-50"
             >
               {{ saving ? '儲存中…' : isEditMode ? '儲存歌單變更' : '建立演出歌單' }}
             </button>
             <NuxtLink
               :to="isEditMode && editingId ? `/concerts/${editingId}` : '/concerts'"
-              class="px-5 py-2.5 text-xs font-medium border"
-              style="border-color: var(--rule-strong); color: var(--ink-secondary)"
+              class="btn-editorial no-underline"
+              style="color: var(--ink-secondary)"
             >
               取消
             </NuxtLink>
@@ -425,8 +420,8 @@
             v-if="isEditMode && editingId"
             type="button"
             :disabled="saving"
-            class="px-4 py-2.5 text-xs font-medium border cursor-pointer disabled:opacity-50"
-            style="border-color: var(--rule-strong); color: #b83b3b; background: transparent"
+            class="px-4 py-2 text-xs font-medium border rounded-[var(--radius-control)] min-h-[36px] inline-flex items-center cursor-pointer disabled:opacity-50"
+            style="border-color: var(--rule-strong); color: var(--danger); background: transparent"
             @click="handleDelete"
           >
             刪除此演出歌單
@@ -632,19 +627,3 @@ useHead({
   title: computed(() => (isEditMode.value ? '編輯現場歌單 - 音帖' : '新增現場歌單 - 音帖')),
 })
 </script>
-
-<style scoped>
-.editorial-input {
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  background: var(--bg-clean);
-  color: var(--ink-primary);
-  border: 1px solid var(--rule-strong);
-  outline: none;
-  transition: border-color 0.15s ease;
-}
-
-.editorial-input:focus {
-  border-color: var(--accent);
-}
-</style>

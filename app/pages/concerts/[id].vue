@@ -21,7 +21,7 @@
         <NuxtLink
           v-if="concert"
           :to="`/upload/concerts/new?id=${concert.id}`"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium border transition-colors hover:opacity-85"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium border rounded-[var(--radius-control)] transition-colors hover:opacity-85"
           style="
             border-color: var(--rule-strong);
             color: var(--ink-primary);
@@ -45,10 +45,10 @@
       <!-- Error / Not Found -->
       <div
         v-else-if="error || !concert"
-        class="my-12 py-16 px-6 border text-center space-y-4"
+        class="my-12 py-16 px-6 border rounded-[var(--radius-card)] text-center space-y-4"
         style="background: var(--band-a); border-color: var(--rule)"
       >
-        <p class="text-xs font-mono tracking-[0.18em] uppercase" style="color: var(--accent)">
+        <p class="text-xs font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
           CONCERT NOT FOUND
         </p>
         <h1 class="font-editorial text-2xl font-bold" style="color: var(--ink-primary)">
@@ -60,7 +60,7 @@
         <div class="pt-2">
           <NuxtLink
             to="/concerts"
-            class="inline-block px-4 py-2 text-xs font-semibold border"
+            class="inline-block px-4 py-2 text-xs font-semibold border rounded-[var(--radius-control)]"
             style="border-color: var(--rule-strong); color: var(--ink-primary)"
           >
             返回演出列表
@@ -119,14 +119,14 @@
               class="absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-center justify-between gap-2"
             >
               <span
-                class="px-2 py-0.5 text-[10px] font-mono tracking-[0.14em] uppercase"
+                class="px-2 py-0.5 text-[11px] font-mono tracking-[0.14em] uppercase rounded-[var(--radius-control)]"
                 style="background: rgba(14, 15, 18, 0.72); color: #fff"
               >
                 CONCERT COVER · 演出主視覺
               </span>
               <NuxtLink
                 :to="`/upload/concerts/new?id=${concert.id}`"
-                class="px-3 py-1 text-xs font-medium border transition-opacity hover:opacity-90"
+                class="px-3 py-1 text-xs font-medium border rounded-[var(--radius-control)] transition-opacity hover:opacity-90"
                 style="
                   border-color: rgba(255, 255, 255, 0.45);
                   color: #fff;
@@ -141,14 +141,14 @@
           <!-- Graceful Fallback Hero when no songs with covers are linked yet -->
           <div
             v-else
-            class="mirror-fallback relative overflow-hidden border px-6 py-10 sm:py-12"
+            class="mirror-fallback relative overflow-hidden border rounded-[var(--radius-card)] px-6 py-10 sm:py-12"
             style="border-color: var(--rule); background: var(--band-b)"
           >
             <div class="mirror-fallback-glow" aria-hidden="true" />
             <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
               <div class="space-y-1.5">
                 <p
-                  class="text-[11px] font-mono tracking-[0.18em] uppercase"
+                  class="text-[11px] font-mono tracking-[0.14em] uppercase"
                   style="color: var(--accent)"
                 >
                   ARCHIVAL SETLIST · 曲序文字典藏
@@ -159,7 +159,7 @@
               </div>
               <NuxtLink
                 :to="`/upload/concerts/new?id=${concert.id}`"
-                class="px-3.5 py-2 text-xs font-medium border"
+                class="px-3.5 py-2 text-xs font-medium border rounded-[var(--radius-control)]"
                 style="
                   border-color: var(--accent);
                   color: var(--accent);
@@ -176,7 +176,7 @@
             <div class="flex items-start gap-4 sm:gap-5 max-w-3xl">
               <div
                 v-if="linkedCoverItems.length > 0 && validCoverUrl"
-                class="w-20 h-28 sm:w-24 sm:h-32 flex-shrink-0 border overflow-hidden"
+                class="w-20 h-28 sm:w-24 sm:h-32 flex-shrink-0 border rounded-[var(--radius-media)] overflow-hidden"
                 style="border-color: var(--rule-strong); background: var(--band-b)"
               >
                 <img
@@ -202,6 +202,7 @@
                 </div>
 
                 <h1
+                  lang="ja"
                   class="font-editorial text-3xl sm:text-4xl font-bold tracking-tight"
                   style="color: var(--ink-primary)"
                 >
@@ -220,7 +221,7 @@
 
             <div class="flex flex-wrap items-center gap-3 flex-shrink-0">
               <div
-                class="text-xs font-mono px-3 py-1.5 border"
+                class="text-xs font-mono px-3 py-1.5 border rounded-[var(--radius-control)]"
                 style="border-color: var(--rule); color: var(--ink-secondary)"
               >
                 已串連 {{ linkedCount }} / {{ items.length }} 首可聽
@@ -229,7 +230,7 @@
               <button
                 v-if="linkedCount > 0 && linkedCount < items.length"
                 type="button"
-                class="px-3 py-1.5 text-xs border cursor-pointer transition-colors"
+                class="px-3 py-1.5 text-xs border rounded-[var(--radius-control)] cursor-pointer transition-colors"
                 :style="{
                   borderColor: onlyLinked ? 'var(--accent)' : 'var(--rule-strong)',
                   background: onlyLinked ? 'var(--accent-soft)' : 'transparent',
@@ -247,7 +248,7 @@
         <section class="pt-8 space-y-10">
           <div
             v-if="groupedSections.length === 0"
-            class="py-12 text-center border text-sm"
+            class="py-12 text-center border rounded-[var(--radius-card)] text-sm"
             style="border-color: var(--rule); color: var(--ink-muted)"
           >
             這場演出尚未新增任何曲目。
@@ -259,7 +260,7 @@
               style="border-color: var(--rule-strong)"
             >
               <h2
-                class="text-xs font-mono tracking-[0.18em] uppercase"
+                class="text-xs font-mono tracking-[0.14em] uppercase"
                 style="color: var(--accent)"
               >
                 {{ group.section }}
@@ -311,7 +312,7 @@
                   </div>
                   <div
                     v-else
-                    class="w-16 h-9 flex items-center justify-center border text-[10px] font-mono"
+                    class="w-16 h-9 flex items-center justify-center border rounded-[var(--radius-media)] text-[11px] font-mono"
                     style="
                       border-color: var(--rule);
                       color: var(--ink-muted);
@@ -327,6 +328,7 @@
                   <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                     <NuxtLink
                       v-if="item.song_id"
+                      lang="ja"
                       :to="`/player/${item.song_id}`"
                       class="text-sm sm:text-base font-semibold hover:underline underline-offset-4 truncate"
                       style="color: var(--ink-primary)"
@@ -335,6 +337,7 @@
                     </NuxtLink>
                     <span
                       v-else
+                      lang="ja"
                       class="text-sm sm:text-base truncate"
                       style="color: var(--ink-secondary)"
                     >
@@ -351,7 +354,7 @@
                     class="text-[11px] mt-0.5 truncate"
                     style="color: var(--ink-muted)"
                   >
-                    收錄曲目：{{ item.song.title }}
+                    收錄曲目：<span lang="ja">{{ item.song.title }}</span>
                   </p>
                 </div>
 
@@ -360,7 +363,7 @@
                   <NuxtLink
                     v-if="item.song_id"
                     :to="`/player/${item.song_id}`"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-mono border transition-colors"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-mono border rounded-[var(--radius-control)] transition-colors"
                     style="
                       border-color: var(--accent);
                       color: var(--accent);
@@ -371,7 +374,7 @@
                   </NuxtLink>
                   <span
                     v-else
-                    class="inline-block px-2 py-0.5 text-[11px] font-mono border"
+                    class="inline-block px-2 py-0.5 text-[11px] font-mono border rounded-[var(--radius-control)]"
                     style="border-color: var(--rule); color: var(--ink-muted)"
                   >
                     純曲目紀錄
@@ -540,7 +543,7 @@ useHead({
   width: 100%;
   height: 236px;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: var(--radius-card);
   background: var(--band-b);
   display: flex;
   gap: 0;
@@ -567,7 +570,7 @@ useHead({
   width: 100%;
   height: 236px;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: var(--radius-card);
   background: var(--band-b);
 }
 
@@ -631,13 +634,13 @@ useHead({
   text-overflow: ellipsis;
   white-space: nowrap;
   z-index: 3;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   letter-spacing: 0.06em;
   color: #fff;
   background: rgba(14, 15, 18, 0.66);
   padding: 2px 6px;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   opacity: 0.85;
   transition:
     opacity 0.2s ease,

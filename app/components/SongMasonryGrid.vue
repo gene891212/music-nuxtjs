@@ -26,10 +26,10 @@
               class="text-sm font-semibold truncate group-hover:underline underline-offset-4"
               style="color: var(--ink-primary)"
             >
-              <span class="font-mono-code text-[11px] mr-1.5" style="color: var(--accent)">
+              <span class="font-mono text-[11px] mr-1.5" style="color: var(--accent)">
                 {{ String(item.index + 1).padStart(2, '0') }}
               </span>
-              {{ item.song.title }}
+              <span lang="ja">{{ item.song.title }}</span>
             </h3>
             <p class="text-xs truncate" style="color: var(--ink-secondary)">
               {{ formatSubtitle(item.song) }}
@@ -46,10 +46,10 @@
       v-for="(song, idx) in songs"
       :key="song.id"
       :to="`/player/${song.id}`"
-      class="group grid grid-cols-[28px_56px_1fr] sm:grid-cols-[34px_64px_1fr_auto] items-center gap-3 sm:gap-4 py-2.5 px-1.5 border-t last:border-b no-underline transition-colors hover:bg-black/[0.03] dark:hover:bg-white/[0.03]"
+      class="group hover-row grid grid-cols-[28px_56px_1fr] sm:grid-cols-[34px_64px_1fr_auto] items-center gap-3 sm:gap-4 py-2.5 px-1.5 border-t last:border-b no-underline"
       style="border-color: var(--rule)"
     >
-      <span class="font-mono-code text-xs" style="color: var(--accent)">
+      <span class="font-mono text-xs" style="color: var(--accent)">
         {{ String(idx + 1).padStart(2, '0') }}
       </span>
       <div class="art-frame w-full aspect-video">
@@ -62,6 +62,7 @@
       </div>
       <div class="min-w-0">
         <h3
+          lang="ja"
           class="text-sm font-semibold truncate group-hover:underline underline-offset-4"
           style="color: var(--ink-primary)"
         >

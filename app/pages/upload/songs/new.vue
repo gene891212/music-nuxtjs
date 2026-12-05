@@ -1,64 +1,84 @@
 <template>
-  <div class="song-editor-page min-h-screen" style="background: var(--bg-clean); color: var(--ink-primary);">
+  <div class="song-editor-page min-h-screen" style="color: var(--ink-primary)">
     <div class="max-w-3xl mx-auto px-4 sm:px-7 pt-8 pb-20 space-y-8">
       <!-- Header -->
-      <header class="pb-5 border-b flex flex-wrap items-end justify-between gap-4" style="border-color: var(--rule);">
+      <header
+        class="pb-5 border-b flex flex-wrap items-end justify-between gap-4"
+        style="border-color: var(--rule)"
+      >
         <div class="space-y-1.5">
           <NuxtLink
             to="/upload"
             class="inline-flex items-center gap-1.5 text-xs font-mono tracking-wider hover:underline underline-offset-4"
-            style="color: var(--ink-secondary);"
+            style="color: var(--ink-secondary)"
           >
             <span>←</span>
             <span>返回管理工作台</span>
           </NuxtLink>
-          <p class="text-[11px] font-mono tracking-[0.18em] uppercase pt-1" style="color: var(--accent);">
+          <p
+            class="text-[11px] font-mono tracking-[0.14em] uppercase pt-1"
+            style="color: var(--accent)"
+          >
             {{ isEditMode ? `EDIT SONG #${editingId}` : 'NEW ARCHIVE ENTRY' }}
           </p>
-          <h1 class="font-editorial text-3xl font-bold tracking-tight" style="color: var(--ink-primary);">
+          <h1
+            class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight"
+            style="color: var(--ink-primary)"
+          >
             {{ isEditMode ? '編輯歌曲資訊' : '新增歌曲' }}
           </h1>
         </div>
 
         <div v-if="isEditMode && editingId" class="flex items-center gap-2">
-          <NuxtLink
-            :to="`/player/${editingId}`"
-            class="px-3.5 py-2 text-xs font-mono border"
-            style="border-color: var(--rule-strong); color: var(--ink-primary);"
-          >
+          <NuxtLink :to="`/player/${editingId}`" class="btn-editorial font-mono no-underline">
             播放頁 ↗
           </NuxtLink>
           <NuxtLink
             :to="`/upload/lyrics/new?songId=${editingId}`"
-            class="px-3.5 py-2 text-xs font-mono border"
-            style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+            class="inline-flex items-center min-h-[36px] px-3.5 py-2 text-xs font-mono border rounded-[var(--radius-control)] no-underline"
+            style="
+              border-color: var(--accent);
+              color: var(--accent);
+              background: var(--accent-soft);
+            "
           >
             編輯歌詞版本 →
           </NuxtLink>
         </div>
       </header>
 
-      <div v-if="loadingInitial" class="py-16 text-center text-sm font-mono" style="color: var(--ink-muted);">
+      <div
+        v-if="loadingInitial"
+        class="py-16 text-center text-sm font-mono"
+        style="color: var(--ink-muted)"
+      >
         載入歌曲資料中…
       </div>
 
       <form v-else class="space-y-7" @submit.prevent="handleSubmit">
         <!-- YouTube URL Auto-Detect & Cover Aspect Preview -->
         <section
-          class="p-6 border space-y-5"
-          style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule);"
+          class="p-6 border rounded-[var(--radius-card)] space-y-5"
+          style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
         >
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color: var(--rule);">
-            <h2 class="text-xs font-mono tracking-[0.16em] uppercase" style="color: var(--accent);">
+          <div
+            class="flex flex-wrap items-center justify-between gap-2 border-b pb-3"
+            style="border-color: var(--rule)"
+          >
+            <h2 class="text-xs font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
               01 · YouTube 影片與封面比例
             </h2>
-            <span v-if="extractedVideoId" class="text-xs font-mono" style="color: var(--accent);">
+            <span v-if="extractedVideoId" class="text-xs font-mono" style="color: var(--accent)">
               ID: {{ extractedVideoId }}
             </span>
           </div>
 
           <div class="space-y-2">
-            <label for="youtube-url" class="block text-xs font-medium" style="color: var(--ink-secondary);">
+            <label
+              for="youtube-url"
+              class="block text-xs font-medium"
+              style="color: var(--ink-secondary)"
+            >
               YouTube URL 或 11 碼影片 ID
             </label>
             <div class="flex flex-col sm:flex-row gap-2">
@@ -73,14 +93,18 @@
               <button
                 type="button"
                 :disabled="loading || detectingMeta || !extractedVideoId"
-                class="px-4 py-2 text-xs font-medium border cursor-pointer disabled:opacity-45 whitespace-nowrap"
-                style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+                class="px-4 py-2 text-xs font-medium border rounded-[var(--radius-control)] cursor-pointer disabled:opacity-45 whitespace-nowrap"
+                style="
+                  border-color: var(--accent);
+                  color: var(--accent);
+                  background: var(--accent-soft);
+                "
                 @click="detectFromYouTube(true)"
               >
                 {{ detectingMeta ? '偵測中…' : '自動偵測標題與封面' }}
               </button>
             </div>
-            <p v-if="metaNotice" class="text-xs" style="color: var(--ink-secondary);">
+            <p v-if="metaNotice" class="text-xs" style="color: var(--ink-secondary)">
               {{ metaNotice }}
             </p>
           </div>
@@ -91,7 +115,9 @@
               <div
                 v-if="extractedVideoId"
                 class="art-frame overflow-hidden"
-                :class="form.cover_aspect === '1:1' ? 'aspect-square max-w-[176px]' : 'aspect-video'"
+                :class="
+                  form.cover_aspect === '1:1' ? 'aspect-square max-w-[176px]' : 'aspect-video'
+                "
               >
                 <img
                   :src="getYouTubeThumbnail(extractedVideoId, 'hq')"
@@ -102,37 +128,44 @@
               <div
                 v-else
                 class="art-frame aspect-video flex items-center justify-center text-xs font-mono"
-                style="color: var(--ink-muted);"
+                style="color: var(--ink-muted)"
               >
                 輸入連結以預覽封面
               </div>
             </div>
 
             <div class="space-y-3">
-              <p class="text-xs font-medium" style="color: var(--ink-secondary);">
+              <p class="text-xs font-medium" style="color: var(--ink-secondary)">
                 封面裁切比例（Topic 頻道專輯音軌通常為 1:1，MV / Live 為 16:9）
               </p>
-              <div class="inline-flex border p-0.5" style="border-color: var(--rule-strong); background: var(--bg-clean);">
+              <div
+                class="inline-flex border rounded-[var(--radius-control)] p-0.5"
+                style="border-color: var(--rule-strong); background: var(--bg-clean)"
+                role="group"
+                aria-label="封面裁切比例"
+              >
                 <button
                   type="button"
-                  class="px-3 py-1.5 text-xs font-mono cursor-pointer transition-colors"
+                  class="px-3 py-1.5 text-xs font-mono rounded-[var(--radius-control)] cursor-pointer transition-colors"
                   :style="
                     form.cover_aspect === '16:9'
-                      ? 'background: var(--accent); color: #fff;'
+                      ? 'background: var(--accent); color: var(--on-accent);'
                       : 'background: transparent; color: var(--ink-secondary);'
                   "
+                  :aria-pressed="form.cover_aspect === '16:9'"
                   @click="form.cover_aspect = '16:9'"
                 >
                   16:9 MV / Live
                 </button>
                 <button
                   type="button"
-                  class="px-3 py-1.5 text-xs font-mono cursor-pointer transition-colors"
+                  class="px-3 py-1.5 text-xs font-mono rounded-[var(--radius-control)] cursor-pointer transition-colors"
                   :style="
                     form.cover_aspect === '1:1'
-                      ? 'background: var(--accent); color: #fff;'
+                      ? 'background: var(--accent); color: var(--on-accent);'
                       : 'background: transparent; color: var(--ink-secondary);'
                   "
+                  :aria-pressed="form.cover_aspect === '1:1'"
                   @click="form.cover_aspect = '1:1'"
                 >
                   1:1 Topic
@@ -144,20 +177,27 @@
 
         <!-- Song Core Metadata -->
         <section
-          class="p-6 border space-y-5"
-          style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule);"
+          class="p-6 border rounded-[var(--radius-card)] space-y-5"
+          style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
         >
-          <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--rule);">
-            <h2 class="text-xs font-mono tracking-[0.16em] uppercase" style="color: var(--accent);">
+          <div
+            class="flex items-center justify-between border-b pb-3"
+            style="border-color: var(--rule)"
+          >
+            <h2 class="text-xs font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
               02 · 曲目基本資料
             </h2>
-            <span class="text-[11px]" style="color: var(--ink-muted);">標有 * 為必填</span>
+            <span class="text-[11px]" style="color: var(--ink-muted)">標有 * 為必填</span>
           </div>
 
           <div class="space-y-4">
             <!-- Title + Ruby Preview -->
             <div>
-              <label for="title" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+              <label
+                for="title"
+                class="block text-xs font-medium mb-1.5"
+                style="color: var(--ink-secondary)"
+              >
                 標題 *
               </label>
               <input
@@ -169,16 +209,18 @@
                 class="editorial-input w-full"
                 :disabled="loading"
               />
-              <p class="mt-1.5 text-xs" style="color: var(--ink-muted);">
+              <p class="mt-1.5 text-xs" style="color: var(--ink-muted)">
                 支援行內注音語法 <code>{漢字|かな}</code>，儲存時會自動分離純文字標題與注音標記。
               </p>
               <div
                 v-if="hasInlineRuby"
-                class="mt-2 px-3 py-2 border text-sm"
-                style="border-color: var(--rule); background: var(--bg-clean);"
+                class="mt-2 px-3 py-2 border rounded-[var(--radius-card)] text-sm"
+                style="border-color: var(--rule); background: var(--bg-clean)"
               >
-                <span class="text-[11px] font-mono mr-2" style="color: var(--ink-muted);">注音預覽：</span>
-                <span class="font-editorial font-semibold">
+                <span class="text-[11px] font-mono mr-2" style="color: var(--ink-muted)"
+                  >注音預覽：</span
+                >
+                <span lang="ja" class="font-editorial font-semibold">
                   <template v-for="(part, idx) in rubyPreviewParts" :key="idx">
                     <ruby v-if="part.type === 'ruby'">
                       <rb>{{ part.content }}</rb>
@@ -192,7 +234,11 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="artist" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                <label
+                  for="artist"
+                  class="block text-xs font-medium mb-1.5"
+                  style="color: var(--ink-secondary)"
+                >
                   演唱藝人
                 </label>
                 <input
@@ -206,7 +252,11 @@
               </div>
 
               <div>
-                <label for="album" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                <label
+                  for="album"
+                  class="block text-xs font-medium mb-1.5"
+                  style="color: var(--ink-secondary)"
+                >
                   專輯 / 收錄作品
                 </label>
                 <input
@@ -220,7 +270,11 @@
               </div>
 
               <div>
-                <label for="composer" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                <label
+                  for="composer"
+                  class="block text-xs font-medium mb-1.5"
+                  style="color: var(--ink-secondary)"
+                >
                   作曲
                 </label>
                 <input
@@ -234,7 +288,11 @@
               </div>
 
               <div>
-                <label for="lyricist" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                <label
+                  for="lyricist"
+                  class="block text-xs font-medium mb-1.5"
+                  style="color: var(--ink-secondary)"
+                >
                   作詞
                 </label>
                 <input
@@ -248,7 +306,11 @@
               </div>
 
               <div>
-                <label for="arranger" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                <label
+                  for="arranger"
+                  class="block text-xs font-medium mb-1.5"
+                  style="color: var(--ink-secondary)"
+                >
                   編曲
                 </label>
                 <input
@@ -262,7 +324,11 @@
               </div>
 
               <div>
-                <label for="language" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                <label
+                  for="language"
+                  class="block text-xs font-medium mb-1.5"
+                  style="color: var(--ink-secondary)"
+                >
                   預設語言 *
                 </label>
                 <select
@@ -282,7 +348,11 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="parent-song" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                <label
+                  for="parent-song"
+                  class="block text-xs font-medium mb-1.5"
+                  style="color: var(--ink-secondary)"
+                >
                   關聯原曲（Cover / Acoustic / Live 變體）
                 </label>
                 <select
@@ -299,7 +369,11 @@
               </div>
 
               <div>
-                <label for="offset-ms" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                <label
+                  for="offset-ms"
+                  class="block text-xs font-medium mb-1.5"
+                  style="color: var(--ink-secondary)"
+                >
                   全域時間軸偏移（毫秒 ms）
                 </label>
                 <input
@@ -315,7 +389,11 @@
             </div>
 
             <div>
-              <label for="aliases" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+              <label
+                for="aliases"
+                class="block text-xs font-medium mb-1.5"
+                style="color: var(--ink-secondary)"
+              >
                 搜尋別名 / 譯名 / 羅馬拼音（以逗號分隔）
               </label>
               <input
@@ -326,7 +404,7 @@
                 class="editorial-input w-full"
                 :disabled="loading"
               />
-              <p class="mt-1.5 text-xs" style="color: var(--ink-muted);">
+              <p class="mt-1.5 text-xs" style="color: var(--ink-muted)">
                 純假名或含 <code>{漢字|かな}</code> 標題會於建立時自動產生羅馬拼音加入搜尋索引。
               </p>
             </div>
@@ -336,32 +414,36 @@
         <!-- Error / Success Banners -->
         <div
           v-if="errorMessage"
-          class="p-4 border text-sm"
-          style="border-color: #b83b3b; background: var(--band-b); color: #b83b3b;"
+          class="p-4 border rounded-[var(--radius-card)] text-sm"
+          style="border-color: var(--danger); background: var(--danger-soft); color: var(--danger)"
         >
           {{ errorMessage }}
         </div>
 
         <div
           v-if="savedSong"
-          class="p-4 border space-y-3"
-          style="border-color: var(--accent); background: var(--accent-soft);"
+          class="p-4 border rounded-[var(--radius-card)] space-y-3"
+          style="border-color: var(--accent); background: var(--accent-soft)"
         >
-          <p class="text-sm font-medium" style="color: var(--accent);">
+          <p class="text-sm font-medium" style="color: var(--accent)">
             {{ successMessage }}
           </p>
           <div class="flex flex-wrap items-center gap-2.5">
             <NuxtLink
               :to="`/upload/lyrics/new?songId=${savedSong.id}`"
-              class="px-3.5 py-2 text-xs font-semibold border"
-              style="background: var(--accent); color: #fff; border-color: var(--accent);"
+              class="inline-flex items-center min-h-[36px] px-3.5 py-2 text-xs font-semibold border rounded-[var(--radius-control)] no-underline"
+              style="
+                background: var(--accent);
+                color: var(--on-accent);
+                border-color: var(--accent);
+              "
             >
               前往編輯歌詞版本 →
             </NuxtLink>
             <NuxtLink
               :to="`/player/${savedSong.id}`"
-              class="px-3.5 py-2 text-xs font-medium border"
-              style="border-color: var(--accent); color: var(--accent); background: var(--bg-clean);"
+              class="inline-flex items-center min-h-[36px] px-3.5 py-2 text-xs font-medium border rounded-[var(--radius-control)] no-underline"
+              style="border-color: var(--accent); color: var(--accent); background: var(--bg-clean)"
             >
               進入雙語播放器 ↗
             </NuxtLink>
@@ -373,15 +455,14 @@
           <button
             type="submit"
             :disabled="loading"
-            class="px-6 py-2.5 text-xs font-semibold tracking-[0.14em] uppercase border cursor-pointer disabled:opacity-50"
-            style="background: var(--accent); color: #fff; border-color: var(--accent);"
+            class="btn-editorial-accent cursor-pointer disabled:opacity-50"
           >
             {{ loading ? '儲存中…' : isEditMode ? '儲存歌曲變更' : '建立歌曲並前往編輯歌詞' }}
           </button>
           <NuxtLink
             to="/upload"
-            class="px-5 py-2.5 text-xs font-medium border"
-            style="border-color: var(--rule-strong); color: var(--ink-secondary);"
+            class="btn-editorial no-underline"
+            style="color: var(--ink-secondary)"
           >
             返回管理台
           </NuxtLink>
@@ -441,9 +522,7 @@ const successMessage = ref('')
 const savedSong = ref<SongRecord | null>(null)
 let redirectTimer: ReturnType<typeof setTimeout> | null = null
 
-const parentCandidates = computed(() =>
-  existingSongs.value.filter(s => s.id !== editingId.value)
-)
+const parentCandidates = computed(() => existingSongs.value.filter(s => s.id !== editingId.value))
 
 const hasInlineRuby = computed(() => /\{[^{}|]+\|[^{}|]+\}/.test(form.title))
 const rubyPreviewParts = computed(() => parseInlineRuby(form.title))
@@ -470,7 +549,8 @@ const detectFromYouTube = async (overwriteFields = false) => {
     }
     metaNotice.value = `已偵測：${meta.is_topic ? 'Topic 頻道 (1:1 封面)' : '一般影片 / MV (16:9 封面)'}${meta.author_name ? ` · ${meta.author_name}` : ''}`
   } catch (err) {
-    metaNotice.value = err instanceof Error ? `無法自動偵測：${err.message}` : '無法自動偵測影片資訊'
+    metaNotice.value =
+      err instanceof Error ? `無法自動偵測：${err.message}` : '無法自動偵測影片資訊'
   } finally {
     detectingMeta.value = false
   }
@@ -585,30 +665,3 @@ useHead({
   title: computed(() => (isEditMode.value ? '編輯歌曲 - 音帖' : '新增歌曲 - 音帖')),
 })
 </script>
-
-<style scoped>
-.editorial-input {
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  background: var(--bg-clean);
-  color: var(--ink-primary);
-  border: 1px solid var(--rule-strong);
-  outline: none;
-  transition: border-color 0.15s ease;
-}
-
-.editorial-input:focus {
-  border-color: var(--accent);
-}
-
-ruby {
-  ruby-position: over;
-  ruby-align: center;
-}
-
-rt {
-  font-size: 0.56em;
-  line-height: 1.1;
-  color: var(--ink-secondary);
-}
-</style>

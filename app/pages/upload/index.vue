@@ -1,29 +1,38 @@
 <template>
-  <div class="upload-hub min-h-screen" style="background: var(--bg-clean); color: var(--ink-primary);">
+  <div class="upload-hub min-h-screen" style="color: var(--ink-primary)">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-7 pt-8 pb-20 space-y-10">
       <!-- Header -->
-      <header class="pb-6 border-b flex flex-wrap items-end justify-between gap-4" style="border-color: var(--rule);">
+      <header
+        class="pb-6 border-b flex flex-wrap items-end justify-between gap-4"
+        style="border-color: var(--rule)"
+      >
         <div class="space-y-2">
           <NuxtLink
             to="/"
             class="inline-flex items-center gap-1.5 text-xs font-mono tracking-wider hover:underline underline-offset-4"
-            style="color: var(--ink-secondary);"
+            style="color: var(--ink-secondary)"
           >
             <span>←</span>
             <span>返回首頁</span>
           </NuxtLink>
-          <p class="text-[11px] font-mono tracking-[0.18em] uppercase pt-1" style="color: var(--accent);">
+          <p
+            class="text-[11px] font-mono tracking-[0.14em] uppercase pt-1"
+            style="color: var(--accent)"
+          >
             STUDIO · ARCHIVE MANAGEMENT
           </p>
-          <h1 class="font-editorial text-3xl sm:text-4xl font-bold tracking-tight" style="color: var(--ink-primary);">
+          <h1
+            class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight"
+            style="color: var(--ink-primary)"
+          >
             音帖管理工作台
           </h1>
-          <p class="text-sm" style="color: var(--ink-secondary);">
+          <p class="text-sm" style="color: var(--ink-secondary)">
             管理曲庫作品、多版本雙語歌詞、現場歌單票券與管理員認證金鑰。
           </p>
         </div>
 
-        <div class="flex items-center gap-2 text-xs font-mono" style="color: var(--ink-muted);">
+        <div class="flex items-center gap-2 text-xs font-mono" style="color: var(--ink-muted)">
           <span>{{ songs.length }} 首歌曲</span>
           <span>·</span>
           <span>{{ concerts.length }} 場演出</span>
@@ -32,17 +41,20 @@
 
       <!-- Admin Password Panel -->
       <section
-        class="p-5 sm:p-6 border space-y-4"
-        style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule-strong);"
+        class="p-5 sm:p-6 border rounded-[var(--radius-card)] space-y-4"
+        style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule-strong)"
       >
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2.5">
-              <h2 class="text-sm font-semibold tracking-wider uppercase" style="color: var(--ink-primary);">
+              <h2
+                class="text-sm font-semibold tracking-wider uppercase"
+                style="color: var(--ink-primary)"
+              >
                 管理員金鑰 (x-admin-password)
               </h2>
               <span
-                class="px-2 py-0.5 text-[11px] font-mono border"
+                class="px-2 py-0.5 text-[11px] font-mono border rounded-[var(--radius-control)]"
                 :style="
                   adminPassword
                     ? 'border-color: var(--accent); background: var(--accent-soft); color: var(--accent);'
@@ -52,8 +64,9 @@
                 {{ adminPassword ? '✓ 已設定金鑰' : '尚未設定金鑰' }}
               </span>
             </div>
-            <p class="text-xs mt-1" style="color: var(--ink-secondary);">
-              若伺服器有設定 <code>NUXT_ADMIN_PASSWORD</code>，所有新增、編輯與刪除 API 皆會自動帶入此金鑰。
+            <p class="text-xs mt-1" style="color: var(--ink-secondary)">
+              若伺服器有設定 <code>NUXT_ADMIN_PASSWORD</code>，所有新增、編輯與刪除 API
+              皆會自動帶入此金鑰。
             </p>
           </div>
         </div>
@@ -70,31 +83,27 @@
             <button
               type="button"
               class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-mono cursor-pointer bg-transparent border-0"
-              style="color: var(--ink-muted);"
+              style="color: var(--ink-muted)"
               @click="showPassword = !showPassword"
             >
               {{ showPassword ? '隱藏' : '顯示' }}
             </button>
           </div>
-          <button
-            type="submit"
-            class="px-4 py-2 text-xs font-semibold tracking-wider uppercase border cursor-pointer"
-            style="background: var(--accent); color: #fff; border-color: var(--accent);"
-          >
+          <button type="submit" class="btn-editorial-accent cursor-pointer whitespace-nowrap">
             儲存金鑰
           </button>
           <button
             v-if="adminPassword"
             type="button"
-            class="px-4 py-2 text-xs font-medium border cursor-pointer"
-            style="border-color: var(--rule-strong); color: var(--ink-secondary); background: transparent;"
+            class="btn-editorial cursor-pointer whitespace-nowrap"
+            style="color: var(--ink-secondary)"
             @click="handleClearPassword"
           >
             清除
           </button>
         </form>
 
-        <p v-if="passwordNotice" class="text-xs font-mono" style="color: var(--accent);">
+        <p v-if="passwordNotice" class="text-xs font-mono" style="color: var(--accent)">
           {{ passwordNotice }}
         </p>
       </section>
@@ -108,19 +117,25 @@
           class="action-card group p-5 border flex flex-col justify-between gap-5 no-underline"
         >
           <div class="space-y-2.5">
-            <div class="flex items-center justify-between text-[11px] font-mono" style="color: var(--accent);">
+            <div
+              class="flex items-center justify-between text-[11px] font-mono"
+              style="color: var(--accent)"
+            >
               <span>{{ card.code }}</span>
               <span>↗</span>
             </div>
-            <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary);">
+            <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary)">
               {{ card.title }}
             </h2>
-            <p class="text-xs leading-relaxed" style="color: var(--ink-secondary);">
+            <p class="text-xs leading-relaxed" style="color: var(--ink-secondary)">
               {{ card.description }}
             </p>
           </div>
 
-          <div class="pt-3 border-t text-xs font-mono" style="border-color: var(--rule); color: var(--ink-primary);">
+          <div
+            class="pt-3 border-t text-xs font-mono"
+            style="border-color: var(--rule); color: var(--ink-primary)"
+          >
             {{ card.cta }} →
           </div>
         </NuxtLink>
@@ -129,10 +144,10 @@
       <!-- Global Action Feedback -->
       <div
         v-if="feedbackMessage"
-        class="p-3.5 border text-xs flex items-center justify-between gap-3"
+        class="p-3.5 border rounded-[var(--radius-card)] text-xs flex items-center justify-between gap-3"
         :style="
           feedbackIsError
-            ? 'border-color: var(--rule-strong); background: var(--band-b); color: #b83b3b;'
+            ? 'border-color: var(--danger); background: var(--danger-soft); color: var(--danger);'
             : 'border-color: var(--accent); background: var(--accent-soft); color: var(--accent);'
         "
       >
@@ -140,7 +155,7 @@
         <button
           type="button"
           class="bg-transparent border-0 text-xs cursor-pointer"
-          style="color: inherit;"
+          style="color: inherit"
           @click="feedbackMessage = ''"
         >
           ✕
@@ -149,12 +164,15 @@
 
       <!-- Existing Songs List -->
       <section class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b" style="border-color: var(--rule-strong);">
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b"
+          style="border-color: var(--rule-strong)"
+        >
           <div class="flex items-baseline gap-3">
-            <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary);">
+            <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary)">
               歌曲資料庫
             </h2>
-            <span class="text-xs font-mono" style="color: var(--ink-muted);">
+            <span class="text-xs font-mono" style="color: var(--ink-muted)">
               {{ filteredSongs.length }} / {{ songs.length }}
             </span>
           </div>
@@ -164,35 +182,44 @@
               v-model="songSearch"
               type="search"
               placeholder="篩選歌名或歌手…"
-              class="editorial-input h-8 text-xs w-52 sm:w-64"
+              aria-label="篩選歌曲資料庫"
+              class="editorial-input min-h-[38px] text-base sm:text-xs w-52 sm:w-64"
             />
             <NuxtLink
               to="/upload/songs/new"
-              class="px-3 py-1.5 text-xs font-medium border whitespace-nowrap"
-              style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+              class="inline-flex items-center min-h-[36px] px-3 py-1.5 text-xs font-medium border rounded-[var(--radius-control)] no-underline whitespace-nowrap"
+              style="
+                border-color: var(--accent);
+                color: var(--accent);
+                background: var(--accent-soft);
+              "
             >
               + 新增歌曲
             </NuxtLink>
           </div>
         </div>
 
-        <div v-if="loadingLists" class="py-10 text-center text-xs font-mono" style="color: var(--ink-muted);">
+        <div
+          v-if="loadingLists"
+          class="py-10 text-center text-xs font-mono"
+          style="color: var(--ink-muted)"
+        >
           載入歌曲清單中…
         </div>
 
         <div
           v-else-if="filteredSongs.length === 0"
-          class="py-10 text-center border text-sm"
-          style="border-color: var(--rule); color: var(--ink-muted);"
+          class="py-10 text-center border rounded-[var(--radius-card)] text-sm"
+          style="border-color: var(--rule); color: var(--ink-muted)"
         >
           尚無符合條件的歌曲。
         </div>
 
-        <div v-else class="divide-y border-t border-b" style="border-color: var(--rule);">
+        <div v-else class="divide-y border-t border-b" style="border-color: var(--rule)">
           <div
             v-for="song in filteredSongs"
             :key="song.id"
-            class="py-3 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-black/[0.02] dark:hover:bg-white/[0.02]"
+            class="hover-row py-3 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
             <div class="flex items-center gap-3.5 min-w-0">
               <div
@@ -208,8 +235,8 @@
                 />
                 <div
                   v-else
-                  class="w-full h-full flex items-center justify-center text-[10px] font-mono"
-                  style="color: var(--ink-muted);"
+                  class="w-full h-full flex items-center justify-center text-[11px] font-mono"
+                  style="color: var(--ink-muted)"
                 >
                   NO YT
                 </div>
@@ -217,14 +244,21 @@
 
               <div class="min-w-0">
                 <div class="flex flex-wrap items-baseline gap-x-2">
-                  <span class="font-medium text-sm truncate" style="color: var(--ink-primary);">
+                  <span
+                    lang="ja"
+                    class="font-medium text-sm truncate"
+                    style="color: var(--ink-primary)"
+                  >
                     {{ song.title }}
                   </span>
-                  <span class="text-xs truncate" style="color: var(--ink-secondary);">
+                  <span class="text-xs truncate" style="color: var(--ink-secondary)">
                     {{ song.artist || '未知藝人' }}
                   </span>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 mt-0.5 text-[11px] font-mono" style="color: var(--ink-muted);">
+                <div
+                  class="flex flex-wrap items-center gap-2 mt-0.5 text-[11px] font-mono"
+                  style="color: var(--ink-muted)"
+                >
                   <span>#{{ song.id }}</span>
                   <span>·</span>
                   <span>{{ song.cover_aspect }}</span>
@@ -239,30 +273,34 @@
             <div class="flex flex-wrap items-center gap-1.5 flex-shrink-0 text-xs">
               <NuxtLink
                 :to="`/player/${song.id}`"
-                class="px-2.5 py-1 border"
-                style="border-color: var(--rule); color: var(--ink-primary);"
+                class="px-2.5 py-1 border rounded-[var(--radius-control)] no-underline"
+                style="border-color: var(--rule); color: var(--ink-primary)"
               >
                 播放
               </NuxtLink>
               <NuxtLink
                 :to="`/upload/songs/new?id=${song.id}`"
-                class="px-2.5 py-1 border"
-                style="border-color: var(--rule); color: var(--ink-secondary);"
+                class="px-2.5 py-1 border rounded-[var(--radius-control)] no-underline"
+                style="border-color: var(--rule); color: var(--ink-secondary)"
               >
                 編輯
               </NuxtLink>
               <NuxtLink
                 :to="`/upload/lyrics/new?songId=${song.id}`"
-                class="px-2.5 py-1 border"
-                style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+                class="px-2.5 py-1 border rounded-[var(--radius-control)] no-underline"
+                style="
+                  border-color: var(--accent);
+                  color: var(--accent);
+                  background: var(--accent-soft);
+                "
               >
                 歌詞
               </NuxtLink>
               <button
                 type="button"
                 :disabled="deletingSongId === song.id"
-                class="px-2.5 py-1 border cursor-pointer disabled:opacity-50"
-                style="border-color: var(--rule); color: #b83b3b; background: transparent;"
+                class="px-2.5 py-1 border rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
+                style="border-color: var(--rule); color: var(--danger); background: transparent"
                 @click="handleDeleteSong(song)"
               >
                 {{ deletingSongId === song.id ? '刪除中' : '刪除' }}
@@ -274,20 +312,27 @@
 
       <!-- Existing Concerts List -->
       <section class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b" style="border-color: var(--rule-strong);">
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b"
+          style="border-color: var(--rule-strong)"
+        >
           <div class="flex items-baseline gap-3">
-            <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary);">
+            <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary)">
               現場歌單紀錄
             </h2>
-            <span class="text-xs font-mono" style="color: var(--ink-muted);">
+            <span class="text-xs font-mono" style="color: var(--ink-muted)">
               {{ concerts.length }} 場
             </span>
           </div>
 
           <NuxtLink
             to="/upload/concerts/new"
-            class="px-3 py-1.5 text-xs font-medium border whitespace-nowrap"
-            style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+            class="inline-flex items-center min-h-[36px] px-3 py-1.5 text-xs font-medium border rounded-[var(--radius-control)] no-underline whitespace-nowrap"
+            style="
+              border-color: var(--accent);
+              color: var(--accent);
+              background: var(--accent-soft);
+            "
           >
             + 新增演出歌單
           </NuxtLink>
@@ -295,30 +340,39 @@
 
         <div
           v-if="!loadingLists && concerts.length === 0"
-          class="py-10 text-center border text-sm"
-          style="border-color: var(--rule); color: var(--ink-muted);"
+          class="py-10 text-center border rounded-[var(--radius-card)] text-sm"
+          style="border-color: var(--rule); color: var(--ink-muted)"
         >
           尚未建立任何現場歌單。
         </div>
 
-        <div v-else class="divide-y border-t border-b" style="border-color: var(--rule);">
+        <div v-else class="divide-y border-t border-b" style="border-color: var(--rule)">
           <div
             v-for="concert in concerts"
             :key="concert.id"
-            class="py-3 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            class="hover-row py-3 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
             <div class="min-w-0 space-y-0.5">
-              <div class="flex flex-wrap items-center gap-2 text-xs font-mono" style="color: var(--accent);">
+              <div
+                class="flex flex-wrap items-center gap-2 text-xs font-mono"
+                style="color: var(--accent)"
+              >
                 <span>{{ concert.concert_date }}</span>
-                <span v-if="concert.artist" style="color: var(--ink-secondary);">· {{ concert.artist }}</span>
-                <span style="color: var(--ink-muted);">
+                <span v-if="concert.artist" style="color: var(--ink-secondary)"
+                  >· {{ concert.artist }}</span
+                >
+                <span style="color: var(--ink-muted)">
                   · {{ concert.item_count ?? 0 }} 首 ({{ concert.linked_count ?? 0 }} 首可聽)
                 </span>
               </div>
-              <p class="font-editorial text-base font-bold truncate" style="color: var(--ink-primary);">
+              <p
+                lang="ja"
+                class="font-editorial text-base font-bold truncate"
+                style="color: var(--ink-primary)"
+              >
                 {{ concert.title }}
               </p>
-              <p v-if="concert.venue" class="text-xs truncate" style="color: var(--ink-muted);">
+              <p v-if="concert.venue" class="text-xs truncate" style="color: var(--ink-muted)">
                 {{ concert.venue }}
               </p>
             </div>
@@ -326,23 +380,27 @@
             <div class="flex flex-wrap items-center gap-1.5 flex-shrink-0 text-xs">
               <NuxtLink
                 :to="`/concerts/${concert.id}`"
-                class="px-2.5 py-1 border"
-                style="border-color: var(--rule); color: var(--ink-primary);"
+                class="px-2.5 py-1 border rounded-[var(--radius-control)] no-underline"
+                style="border-color: var(--rule); color: var(--ink-primary)"
               >
                 場刊
               </NuxtLink>
               <NuxtLink
                 :to="`/upload/concerts/new?id=${concert.id}`"
-                class="px-2.5 py-1 border"
-                style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+                class="px-2.5 py-1 border rounded-[var(--radius-control)] no-underline"
+                style="
+                  border-color: var(--accent);
+                  color: var(--accent);
+                  background: var(--accent-soft);
+                "
               >
                 編輯
               </NuxtLink>
               <button
                 type="button"
                 :disabled="deletingConcertId === concert.id"
-                class="px-2.5 py-1 border cursor-pointer disabled:opacity-50"
-                style="border-color: var(--rule); color: #b83b3b; background: transparent;"
+                class="px-2.5 py-1 border rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
+                style="border-color: var(--rule); color: var(--danger); background: transparent"
                 @click="handleDeleteConcert(concert)"
               >
                 {{ deletingConcertId === concert.id ? '刪除中' : '刪除' }}
@@ -490,23 +548,10 @@ useHead({
 </script>
 
 <style scoped>
-.editorial-input {
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  background: var(--bg-clean);
-  color: var(--ink-primary);
-  border: 1px solid var(--rule-strong);
-  outline: none;
-  transition: border-color 0.15s ease;
-}
-
-.editorial-input:focus {
-  border-color: var(--accent);
-}
-
 .action-card {
   background: var(--bg-elevated, var(--band-a));
   border-color: var(--rule);
+  border-radius: var(--radius-card);
   transition:
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.2s ease,

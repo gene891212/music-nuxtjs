@@ -1,21 +1,30 @@
 <template>
-  <div class="lyrics-editor-page min-h-screen" style="background: var(--bg-clean); color: var(--ink-primary);">
+  <div class="lyrics-editor-page min-h-screen" style="color: var(--ink-primary)">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 pt-6 pb-16 space-y-6">
       <!-- Top Bar -->
-      <header class="pb-4 border-b flex flex-wrap items-end justify-between gap-4" style="border-color: var(--rule);">
+      <header
+        class="pb-4 border-b flex flex-wrap items-end justify-between gap-4"
+        style="border-color: var(--rule)"
+      >
         <div class="space-y-1">
           <NuxtLink
             to="/upload"
             class="inline-flex items-center gap-1.5 text-xs font-mono tracking-wider hover:underline underline-offset-4"
-            style="color: var(--ink-secondary);"
+            style="color: var(--ink-secondary)"
           >
             <span>←</span>
             <span>返回管理工作台</span>
           </NuxtLink>
-          <p class="text-[11px] font-mono tracking-[0.18em] uppercase pt-1" style="color: var(--accent);">
+          <p
+            class="text-[11px] font-mono tracking-[0.14em] uppercase pt-1"
+            style="color: var(--accent)"
+          >
             MULTI-VERSION LYRIC EDITOR
           </p>
-          <h1 class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight" style="color: var(--ink-primary);">
+          <h1
+            class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight"
+            style="color: var(--ink-primary)"
+          >
             多版本雙語歌詞編輯器
           </h1>
         </div>
@@ -23,22 +32,26 @@
         <div v-if="selectedSongId" class="flex flex-wrap items-center gap-2 text-xs">
           <NuxtLink
             :to="`/upload/songs/new?id=${selectedSongId}`"
-            class="px-3 py-1.5 border"
-            style="border-color: var(--rule); color: var(--ink-secondary);"
+            class="inline-flex items-center min-h-[34px] px-3 py-1.5 border rounded-[var(--radius-control)] no-underline"
+            style="border-color: var(--rule); color: var(--ink-secondary)"
           >
             編輯歌曲資料
           </NuxtLink>
           <NuxtLink
             :to="`/upload/translations/new?songId=${selectedSongId}`"
-            class="px-3 py-1.5 border"
-            style="border-color: var(--rule); color: var(--ink-secondary);"
+            class="inline-flex items-center min-h-[34px] px-3 py-1.5 border rounded-[var(--radius-control)] no-underline"
+            style="border-color: var(--rule); color: var(--ink-secondary)"
           >
             版本標題速管
           </NuxtLink>
           <NuxtLink
             :to="`/player/${selectedSongId}`"
-            class="px-3.5 py-1.5 font-mono border"
-            style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+            class="inline-flex items-center min-h-[34px] px-3.5 py-1.5 font-mono border rounded-[var(--radius-control)] no-underline"
+            style="
+              border-color: var(--accent);
+              color: var(--accent);
+              background: var(--accent-soft);
+            "
           >
             前往播放頁 ↗
           </NuxtLink>
@@ -46,15 +59,21 @@
       </header>
 
       <!-- Two-Column Workspace -->
-      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.78fr)] gap-6 items-start">
+      <div
+        class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.78fr)] gap-6 items-start"
+      >
         <!-- Left Panel: Song, Versions, Metadata & Line Editor -->
         <div class="space-y-6">
           <!-- Song Selector -->
           <section
-            class="p-5 border space-y-3"
-            style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule);"
+            class="p-5 border rounded-[var(--radius-card)] space-y-3"
+            style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
           >
-            <label for="song-select" class="block text-xs font-mono tracking-wider uppercase" style="color: var(--accent);">
+            <label
+              for="song-select"
+              class="block text-xs font-mono tracking-wider uppercase"
+              style="color: var(--accent)"
+            >
               選擇歌曲 *
             </label>
             <div class="flex gap-2">
@@ -72,8 +91,12 @@
               </select>
               <NuxtLink
                 to="/upload/songs/new"
-                class="px-4 py-2 text-xs font-medium border whitespace-nowrap inline-flex items-center"
-                style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+                class="px-4 py-2 text-xs font-medium border rounded-[var(--radius-control)] no-underline whitespace-nowrap inline-flex items-center"
+                style="
+                  border-color: var(--accent);
+                  color: var(--accent);
+                  background: var(--accent-soft);
+                "
               >
                 + 新增歌曲
               </NuxtLink>
@@ -83,72 +106,84 @@
           <template v-if="selectedSong">
             <!-- Existing Versions List -->
             <section
-              class="p-5 border space-y-3"
-              style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule);"
+              class="p-5 border rounded-[var(--radius-card)] space-y-3"
+              style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
             >
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-xs font-mono tracking-[0.16em] uppercase" style="color: var(--accent);">
+                <h2
+                  class="text-xs font-mono tracking-[0.14em] uppercase"
+                  style="color: var(--accent)"
+                >
                   現有歌詞版本 ({{ existingVersions.length }})
                 </h2>
                 <button
                   type="button"
-                  class="px-3 py-1.5 text-xs font-medium border cursor-pointer"
+                  class="px-3 py-1.5 text-xs font-medium border rounded-[var(--radius-control)] cursor-pointer"
                   :style="
                     editingVersionId === null
-                      ? 'border-color: var(--accent); background: var(--accent); color: #fff;'
+                      ? 'border-color: var(--accent); background: var(--accent); color: var(--on-accent);'
                       : 'border-color: var(--accent); background: var(--accent-soft); color: var(--accent);'
                   "
+                  :aria-pressed="editingVersionId === null"
                   @click="startNewVersion()"
                 >
                   + 新增版本
                 </button>
               </div>
 
-              <div v-if="existingVersions.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div
+                v-if="existingVersions.length > 0"
+                class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+              >
                 <button
                   v-for="version in existingVersions"
                   :key="version.id"
                   type="button"
-                  class="text-left p-3 border transition-colors cursor-pointer space-y-1.5"
+                  class="text-left p-3 border rounded-[var(--radius-card)] transition-colors cursor-pointer space-y-1.5"
                   :style="
                     editingVersionId === version.id
                       ? 'border-color: var(--accent); background: var(--accent-soft);'
                       : 'border-color: var(--rule); background: var(--bg-clean);'
                   "
+                  :aria-pressed="editingVersionId === version.id"
                   @click="selectVersionForEdit(version)"
                 >
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span
-                        class="px-1.5 py-0.5 text-[10px] font-mono border"
-                        style="border-color: var(--rule-strong); color: var(--ink-primary);"
+                        class="px-1.5 py-0.5 text-[11px] font-mono border rounded-[var(--radius-control)]"
+                        style="border-color: var(--rule-strong); color: var(--ink-primary)"
                       >
                         {{ version.language_code }}
                       </span>
                       <span
                         v-if="version.is_default"
-                        class="px-1.5 py-0.5 text-[10px] font-mono"
-                        style="background: var(--accent); color: #fff;"
+                        class="px-1.5 py-0.5 text-[11px] font-mono rounded-[var(--radius-control)]"
+                        style="background: var(--accent); color: var(--on-accent)"
                       >
                         預設
                       </span>
                       <span
                         v-if="version.license_status"
-                        class="px-1.5 py-0.5 text-[10px] font-mono border"
-                        style="border-color: var(--rule); color: var(--ink-secondary);"
+                        class="px-1.5 py-0.5 text-[11px] font-mono border rounded-[var(--radius-control)]"
+                        style="border-color: var(--rule); color: var(--ink-secondary)"
                       >
                         {{ getLicenseLabel(version.license_status) }}
                       </span>
                     </div>
-                    <span class="text-[11px] font-mono" style="color: var(--ink-muted);">
+                    <span class="text-[11px] font-mono" style="color: var(--ink-muted)">
                       {{ version.line_count }} 句
                     </span>
                   </div>
 
-                  <p class="text-sm font-semibold truncate" style="color: var(--ink-primary);">
+                  <p class="text-sm font-semibold truncate" style="color: var(--ink-primary)">
                     {{ version.label || getLanguageName(version.language_code) }}
                   </p>
-                  <p v-if="version.translated_title" class="text-xs truncate" style="color: var(--ink-secondary);">
+                  <p
+                    v-if="version.translated_title"
+                    class="text-xs truncate"
+                    style="color: var(--ink-secondary)"
+                  >
                     譯題：{{ version.translated_title }}
                   </p>
                 </button>
@@ -157,10 +192,10 @@
               <!-- Copy Draft Helper when creating a new version -->
               <div
                 v-if="editingVersionId === null && existingVersions.length > 0"
-                class="p-3 border space-y-2"
-                style="border-color: var(--rule-strong); background: var(--band-b);"
+                class="p-3 border rounded-[var(--radius-card)] space-y-2"
+                style="border-color: var(--rule-strong); background: var(--band-b)"
               >
-                <p class="text-xs font-medium" style="color: var(--ink-secondary);">
+                <p class="text-xs font-medium" style="color: var(--ink-secondary)">
                   複製現有版本原文與時間軸作為底稿
                 </p>
                 <div class="flex flex-col sm:flex-row gap-2">
@@ -175,8 +210,12 @@
                   </select>
                   <button
                     type="button"
-                    class="px-3 py-1.5 text-xs font-medium border cursor-pointer whitespace-nowrap"
-                    style="border-color: var(--accent); color: var(--accent); background: var(--bg-clean);"
+                    class="px-3 py-1.5 text-xs font-medium border rounded-[var(--radius-control)] cursor-pointer whitespace-nowrap"
+                    style="
+                      border-color: var(--accent);
+                      color: var(--accent);
+                      background: var(--bg-clean);
+                    "
                     :disabled="loading || !copySourceVersionId"
                     @click="copyDraftFromVersion"
                   >
@@ -188,11 +227,17 @@
 
             <!-- Version Metadata -->
             <section
-              class="p-5 border space-y-4"
-              style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule);"
+              class="p-5 border rounded-[var(--radius-card)] space-y-4"
+              style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
             >
-              <div class="flex items-center justify-between border-b pb-2.5" style="border-color: var(--rule);">
-                <h2 class="text-xs font-mono tracking-[0.16em] uppercase" style="color: var(--accent);">
+              <div
+                class="flex items-center justify-between border-b pb-2.5"
+                style="border-color: var(--rule)"
+              >
+                <h2
+                  class="text-xs font-mono tracking-[0.14em] uppercase"
+                  style="color: var(--accent)"
+                >
                   {{ editingVersionId === null ? '新增版本設定' : `編輯版本 #${editingVersionId}` }}
                 </h2>
                 <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none">
@@ -202,13 +247,17 @@
                     class="h-4 w-4 accent-[var(--accent)]"
                     :disabled="loading"
                   />
-                  <span style="color: var(--ink-primary);">設為預設版本</span>
+                  <span style="color: var(--ink-primary)">設為預設版本</span>
                 </label>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label for="version-lang" class="block text-xs font-medium mb-1" style="color: var(--ink-secondary);">
+                  <label
+                    for="version-lang"
+                    class="block text-xs font-medium mb-1"
+                    style="color: var(--ink-secondary)"
+                  >
                     語言代碼 *
                   </label>
                   <select
@@ -224,7 +273,11 @@
                 </div>
 
                 <div>
-                  <label for="version-label" class="block text-xs font-medium mb-1" style="color: var(--ink-secondary);">
+                  <label
+                    for="version-label"
+                    class="block text-xs font-medium mb-1"
+                    style="color: var(--ink-secondary)"
+                  >
                     版本標籤
                   </label>
                   <input
@@ -238,7 +291,11 @@
                 </div>
 
                 <div>
-                  <label for="version-license" class="block text-xs font-medium mb-1" style="color: var(--ink-secondary);">
+                  <label
+                    for="version-license"
+                    class="block text-xs font-medium mb-1"
+                    style="color: var(--ink-secondary)"
+                  >
                     授權狀態
                   </label>
                   <select
@@ -256,7 +313,11 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
                 <div class="sm:col-span-2">
-                  <label for="translated-title" class="block text-xs font-medium mb-1" style="color: var(--ink-secondary);">
+                  <label
+                    for="translated-title"
+                    class="block text-xs font-medium mb-1"
+                    style="color: var(--ink-secondary)"
+                  >
                     版本譯名（選填）
                   </label>
                   <input
@@ -270,7 +331,11 @@
                 </div>
 
                 <div>
-                  <label for="version-translator" class="block text-xs font-medium mb-1" style="color: var(--ink-secondary);">
+                  <label
+                    for="version-translator"
+                    class="block text-xs font-medium mb-1"
+                    style="color: var(--ink-secondary)"
+                  >
                     譯者
                   </label>
                   <input
@@ -284,7 +349,11 @@
                 </div>
 
                 <div>
-                  <label for="version-sort" class="block text-xs font-medium mb-1" style="color: var(--ink-secondary);">
+                  <label
+                    for="version-sort"
+                    class="block text-xs font-medium mb-1"
+                    style="color: var(--ink-secondary)"
+                  >
                     排序權重
                   </label>
                   <input
@@ -299,7 +368,11 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label for="version-source" class="block text-xs font-medium mb-1" style="color: var(--ink-secondary);">
+                  <label
+                    for="version-source"
+                    class="block text-xs font-medium mb-1"
+                    style="color: var(--ink-secondary)"
+                  >
                     來源 / 連結
                   </label>
                   <input
@@ -312,7 +385,11 @@
                   />
                 </div>
                 <div>
-                  <label for="version-note" class="block text-xs font-medium mb-1" style="color: var(--ink-secondary);">
+                  <label
+                    for="version-note"
+                    class="block text-xs font-medium mb-1"
+                    style="color: var(--ink-secondary)"
+                  >
                     版本備註
                   </label>
                   <input
@@ -329,44 +406,58 @@
 
             <!-- Bilingual Line Editor (Quick Import / Line-by-Line Table) -->
             <section
-              class="p-5 border space-y-4"
-              style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule);"
+              class="p-5 border rounded-[var(--radius-card)] space-y-4"
+              style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
             >
-              <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3" style="border-color: var(--rule);">
-                <div class="inline-flex border p-0.5" style="border-color: var(--rule-strong); background: var(--bg-clean);">
+              <div
+                class="flex flex-wrap items-center justify-between gap-3 border-b pb-3"
+                style="border-color: var(--rule)"
+              >
+                <div
+                  class="inline-flex border rounded-[var(--radius-control)] p-0.5"
+                  style="border-color: var(--rule-strong); background: var(--bg-clean)"
+                  role="group"
+                  aria-label="歌詞編輯模式"
+                >
                   <button
                     type="button"
-                    class="px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors"
+                    class="px-3 py-1.5 text-xs font-medium rounded-[var(--radius-control)] cursor-pointer transition-colors"
                     :style="
                       editorMode === 'quick'
-                        ? 'background: var(--accent); color: #fff;'
+                        ? 'background: var(--accent); color: var(--on-accent);'
                         : 'background: transparent; color: var(--ink-secondary);'
                     "
+                    :aria-pressed="editorMode === 'quick'"
                     @click="switchEditorMode('quick')"
                   >
                     快速文字匯入模式
                   </button>
                   <button
                     type="button"
-                    class="px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors"
+                    class="px-3 py-1.5 text-xs font-medium rounded-[var(--radius-control)] cursor-pointer transition-colors"
                     :style="
                       editorMode === 'table'
-                        ? 'background: var(--accent); color: #fff;'
+                        ? 'background: var(--accent); color: var(--on-accent);'
                         : 'background: transparent; color: var(--ink-secondary);'
                     "
+                    :aria-pressed="editorMode === 'table'"
                     @click="switchEditorMode('table')"
                   >
                     逐句雙語細修表 ({{ editorLines.length }})
                   </button>
                 </div>
 
-                <div class="flex items-center gap-2 text-xs font-mono" style="color: var(--ink-muted);">
+                <div
+                  class="flex items-center gap-2 text-xs font-mono"
+                  style="color: var(--ink-muted)"
+                >
                   <span>共 {{ editorLines.length }} 句</span>
                   <button
                     v-if="editorMode === 'quick'"
                     type="button"
-                    class="px-2.5 py-1 border cursor-pointer"
-                    style="border-color: var(--rule); color: var(--ink-secondary);"
+                    class="px-2.5 py-1 border rounded-[var(--radius-control)] cursor-pointer"
+                    style="border-color: var(--rule); color: var(--ink-secondary)"
+                    :aria-pressed="showExportPreview"
                     @click="showExportPreview = !showExportPreview"
                   >
                     {{ showExportPreview ? '隱藏匯出預覽' : 'LRC / JSON 匯出' }}
@@ -378,10 +469,14 @@
               <div v-if="editorMode === 'quick'" class="space-y-4">
                 <div>
                   <div class="flex items-center justify-between mb-1.5">
-                    <label for="original-textarea" class="text-xs font-medium" style="color: var(--ink-secondary);">
+                    <label
+                      for="original-textarea"
+                      class="text-xs font-medium"
+                      style="color: var(--ink-secondary)"
+                    >
                       原文歌詞（支援 LRC / SRT / 純文字、{漢字|かな}）
                     </label>
-                    <span class="text-[11px] font-mono" style="color: var(--ink-muted);">
+                    <span class="text-[11px] font-mono" style="color: var(--ink-muted)">
                       parseAuto 即時解析
                     </span>
                   </div>
@@ -397,7 +492,11 @@
                 </div>
 
                 <div>
-                  <label for="translation-textarea" class="block text-xs font-medium mb-1.5" style="color: var(--ink-secondary);">
+                  <label
+                    for="translation-textarea"
+                    class="block text-xs font-medium mb-1.5"
+                    style="color: var(--ink-secondary)"
+                  >
                     貼上對應翻譯（選填：支援 LRC / SRT 時間軸、逐行對應或空行分段）
                   </label>
                   <textarea
@@ -414,23 +513,36 @@
                 <!-- LRC / JSON Export Preview -->
                 <div
                   v-if="showExportPreview"
-                  class="p-3.5 border space-y-2.5"
-                  style="border-color: var(--rule-strong); background: var(--bg-clean);"
+                  class="p-3.5 border rounded-[var(--radius-card)] space-y-2.5"
+                  style="border-color: var(--rule-strong); background: var(--bg-clean)"
                 >
                   <div class="flex items-center justify-between gap-2">
-                    <div class="inline-flex border p-0.5 text-xs" style="border-color: var(--rule);">
+                    <div
+                      class="inline-flex border rounded-[var(--radius-control)] p-0.5 text-xs"
+                      style="border-color: var(--rule)"
+                    >
                       <button
                         type="button"
-                        class="px-2.5 py-1 cursor-pointer"
-                        :style="exportFormat === 'lrc' ? 'background: var(--accent-soft); color: var(--accent);' : 'color: var(--ink-muted);'"
+                        class="px-2.5 py-1 rounded-[var(--radius-control)] cursor-pointer"
+                        :style="
+                          exportFormat === 'lrc'
+                            ? 'background: var(--accent-soft); color: var(--accent);'
+                            : 'color: var(--ink-muted);'
+                        "
+                        :aria-pressed="exportFormat === 'lrc'"
                         @click="exportFormat = 'lrc'"
                       >
                         LRC
                       </button>
                       <button
                         type="button"
-                        class="px-2.5 py-1 cursor-pointer"
-                        :style="exportFormat === 'json' ? 'background: var(--accent-soft); color: var(--accent);' : 'color: var(--ink-muted);'"
+                        class="px-2.5 py-1 rounded-[var(--radius-control)] cursor-pointer"
+                        :style="
+                          exportFormat === 'json'
+                            ? 'background: var(--accent-soft); color: var(--accent);'
+                            : 'color: var(--ink-muted);'
+                        "
+                        :aria-pressed="exportFormat === 'json'"
                         @click="exportFormat = 'json'"
                       >
                         JSON
@@ -438,28 +550,41 @@
                     </div>
                     <button
                       type="button"
-                      class="px-2.5 py-1 text-xs font-mono border cursor-pointer"
-                      style="border-color: var(--rule); color: var(--ink-primary);"
+                      class="px-2.5 py-1 text-xs font-mono border rounded-[var(--radius-control)] cursor-pointer"
+                      style="border-color: var(--rule); color: var(--ink-primary)"
                       @click="copyExportText"
                     >
                       {{ copiedExport ? '✓ 已複製' : '複製內容' }}
                     </button>
                   </div>
                   <pre
-                    class="max-h-48 overflow-auto text-[11px] font-mono p-2.5 border whitespace-pre-wrap"
-                    style="border-color: var(--rule); background: var(--band-b); color: var(--ink-secondary);"
-                  >{{ exportedText }}</pre>
+                    class="max-h-48 overflow-auto text-[11px] font-mono p-2.5 border rounded-[var(--radius-control)] whitespace-pre-wrap"
+                    style="
+                      border-color: var(--rule);
+                      background: var(--band-b);
+                      color: var(--ink-secondary);
+                    "
+                    >{{ exportedText }}</pre
+                  >
                 </div>
               </div>
 
               <!-- Mode B: Line-by-Line Bilingual Table -->
               <div v-else class="space-y-3">
-                <div v-if="editorLines.length === 0" class="py-8 text-center border text-sm space-y-3" style="border-color: var(--rule); color: var(--ink-muted);">
+                <div
+                  v-if="editorLines.length === 0"
+                  class="py-8 text-center border rounded-[var(--radius-card)] text-sm space-y-3"
+                  style="border-color: var(--rule); color: var(--ink-muted)"
+                >
                   <p>目前尚無歌詞句。</p>
                   <button
                     type="button"
-                    class="px-3.5 py-1.5 text-xs font-medium border cursor-pointer"
-                    style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+                    class="px-3.5 py-1.5 text-xs font-medium border rounded-[var(--radius-control)] cursor-pointer"
+                    style="
+                      border-color: var(--accent);
+                      color: var(--accent);
+                      background: var(--accent-soft);
+                    "
                     @click="insertLineAt(0)"
                   >
                     + 新增第一句
@@ -469,9 +594,10 @@
                 <div
                   v-for="(line, index) in editorLines"
                   :key="index"
-                  class="p-3 border space-y-2.5"
+                  class="p-3 border rounded-[var(--radius-card)] space-y-2.5"
                   :style="{
-                    background: highlightedLineIndex === index ? 'var(--accent-soft)' : 'var(--bg-clean)',
+                    background:
+                      highlightedLineIndex === index ? 'var(--accent-soft)' : 'var(--bg-clean)',
                     borderColor: highlightedLineIndex === index ? 'var(--accent)' : 'var(--rule)',
                   }"
                 >
@@ -480,8 +606,8 @@
                     <div class="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
-                        class="font-mono text-xs font-semibold px-2 py-0.5 border cursor-pointer"
-                        style="border-color: var(--rule); color: var(--accent);"
+                        class="font-mono text-xs font-semibold px-2 py-0.5 border rounded-[var(--radius-control)] cursor-pointer"
+                        style="border-color: var(--rule); color: var(--accent)"
                         :title="line.start_ms != null ? '點擊跳轉至此句時間' : '尚未設定時間'"
                         @click="seekToLine(index)"
                       >
@@ -490,29 +616,45 @@
                       </button>
 
                       <div class="flex items-center gap-1.5 text-xs font-mono">
-                        <label class="text-[10px]" style="color: var(--ink-muted);">開始</label>
+                        <label class="text-[11px]" style="color: var(--ink-muted)">開始</label>
                         <input
                           :value="formatEditableMs(line.start_ms)"
                           type="text"
                           placeholder="00:00.00"
                           class="editorial-input w-24 py-1 px-2 text-xs font-mono"
-                          @change="onTimeFieldChange(index, 'start_ms', ($event.target as HTMLInputElement).value)"
+                          @change="
+                            onTimeFieldChange(
+                              index,
+                              'start_ms',
+                              ($event.target as HTMLInputElement).value
+                            )
+                          "
                         />
-                        <label class="text-[10px] pl-1" style="color: var(--ink-muted);">結束</label>
+                        <label class="text-[11px] pl-1" style="color: var(--ink-muted)">結束</label>
                         <input
                           :value="formatEditableMs(line.end_ms)"
                           type="text"
                           placeholder="選填"
                           class="editorial-input w-24 py-1 px-2 text-xs font-mono"
-                          @change="onTimeFieldChange(index, 'end_ms', ($event.target as HTMLInputElement).value)"
+                          @change="
+                            onTimeFieldChange(
+                              index,
+                              'end_ms',
+                              ($event.target as HTMLInputElement).value
+                            )
+                          "
                         />
                       </div>
 
                       <button
                         v-if="youtubePlayerRef"
                         type="button"
-                        class="px-2 py-1 text-[11px] font-mono border cursor-pointer"
-                        style="border-color: var(--accent); color: var(--accent); background: var(--accent-soft);"
+                        class="px-2 py-1 text-[11px] font-mono border rounded-[var(--radius-control)] cursor-pointer"
+                        style="
+                          border-color: var(--accent);
+                          color: var(--accent);
+                          background: var(--accent-soft);
+                        "
                         @click="stampCurrentTime(index)"
                       >
                         套用目前播放時間 ({{ formatTime(currentTime) }})
@@ -522,8 +664,8 @@
                     <div class="flex items-center gap-1 text-[11px]">
                       <button
                         type="button"
-                        class="px-2 py-1 border cursor-pointer"
-                        style="border-color: var(--rule); color: var(--ink-secondary);"
+                        class="px-2 py-1 border rounded-[var(--radius-control)] cursor-pointer"
+                        style="border-color: var(--rule); color: var(--ink-secondary)"
                         title="上方插入"
                         @click="insertLineAt(index)"
                       >
@@ -531,8 +673,8 @@
                       </button>
                       <button
                         type="button"
-                        class="px-2 py-1 border cursor-pointer"
-                        style="border-color: var(--rule); color: var(--ink-secondary);"
+                        class="px-2 py-1 border rounded-[var(--radius-control)] cursor-pointer"
+                        style="border-color: var(--rule); color: var(--ink-secondary)"
                         title="下方插入"
                         @click="insertLineAt(index + 1)"
                       >
@@ -540,8 +682,8 @@
                       </button>
                       <button
                         type="button"
-                        class="px-2 py-1 border cursor-pointer"
-                        style="border-color: var(--rule); color: #b83b3b;"
+                        class="px-2 py-1 border rounded-[var(--radius-control)] cursor-pointer"
+                        style="border-color: var(--rule); color: var(--danger)"
                         title="刪除此句"
                         @click="removeLineAt(index)"
                       >
@@ -553,7 +695,10 @@
                   <!-- Bilingual Inputs -->
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     <div>
-                      <label class="block text-[10px] font-mono mb-1" style="color: var(--ink-muted);">
+                      <label
+                        class="block text-[11px] font-mono mb-1"
+                        style="color: var(--ink-muted)"
+                      >
                         原文 (支援 {漢字|かな})
                       </label>
                       <textarea
@@ -564,7 +709,10 @@
                       />
                     </div>
                     <div>
-                      <label class="block text-[10px] font-mono mb-1" style="color: var(--ink-muted);">
+                      <label
+                        class="block text-[11px] font-mono mb-1"
+                        style="color: var(--ink-muted)"
+                      >
                         翻譯（選填，純原文可留空）
                       </label>
                       <textarea
@@ -572,7 +720,13 @@
                         rows="2"
                         placeholder="對應翻譯…"
                         class="editorial-input w-full text-sm"
-                        @input="setLineOptionalField(index, 'translation', ($event.target as HTMLTextAreaElement).value)"
+                        @input="
+                          setLineOptionalField(
+                            index,
+                            'translation',
+                            ($event.target as HTMLTextAreaElement).value
+                          )
+                        "
                       />
                     </div>
                   </div>
@@ -583,7 +737,13 @@
                       type="text"
                       placeholder="單句譯註 / 備註（選填）"
                       class="editorial-input w-full py-1 text-xs"
-                      @input="setLineOptionalField(index, 'note', ($event.target as HTMLInputElement).value)"
+                      @input="
+                        setLineOptionalField(
+                          index,
+                          'note',
+                          ($event.target as HTMLInputElement).value
+                        )
+                      "
                     />
                   </div>
                 </div>
@@ -591,8 +751,8 @@
                 <div class="pt-1">
                   <button
                     type="button"
-                    class="w-full py-2 text-xs font-medium border border-dashed cursor-pointer"
-                    style="border-color: var(--rule-strong); color: var(--accent);"
+                    class="w-full py-2 text-xs font-medium border border-dashed rounded-[var(--radius-control)] cursor-pointer"
+                    style="border-color: var(--rule-strong); color: var(--accent)"
                     @click="insertLineAt(editorLines.length)"
                   >
                     + 新增空白句
@@ -604,16 +764,24 @@
             <!-- Messages -->
             <div
               v-if="errorMessage"
-              class="p-3.5 border text-sm"
-              style="border-color: #b83b3b; background: var(--band-b); color: #b83b3b;"
+              class="p-3.5 border rounded-[var(--radius-card)] text-sm"
+              style="
+                border-color: var(--danger);
+                background: var(--danger-soft);
+                color: var(--danger);
+              "
             >
               {{ errorMessage }}
             </div>
 
             <div
               v-if="successMessage"
-              class="p-3.5 border text-sm flex flex-wrap items-center justify-between gap-2"
-              style="border-color: var(--accent); background: var(--accent-soft); color: var(--accent);"
+              class="p-3.5 border rounded-[var(--radius-card)] text-sm flex flex-wrap items-center justify-between gap-2"
+              style="
+                border-color: var(--accent);
+                background: var(--accent-soft);
+                color: var(--accent);
+              "
             >
               <span>{{ successMessage }}</span>
               <NuxtLink :to="`/player/${selectedSongId}`" class="font-mono text-xs underline">
@@ -626,19 +794,28 @@
               <button
                 type="button"
                 :disabled="loading || editorLines.length === 0"
-                class="flex-1 min-w-[200px] px-5 py-2.5 text-xs font-semibold tracking-[0.14em] uppercase border cursor-pointer disabled:opacity-45"
-                style="background: var(--accent); color: #fff; border-color: var(--accent);"
+                class="btn-editorial-accent flex-1 min-w-[200px] cursor-pointer disabled:opacity-45"
                 @click="handleSubmit"
               >
-                {{ loading ? '儲存中…' : editingVersionId === null ? '新增此歌詞版本' : '儲存版本變更' }}
+                {{
+                  loading
+                    ? '儲存中…'
+                    : editingVersionId === null
+                      ? '新增此歌詞版本'
+                      : '儲存版本變更'
+                }}
               </button>
 
               <button
                 v-if="editingVersionId !== null"
                 type="button"
                 :disabled="loading"
-                class="px-4 py-2.5 text-xs font-medium border cursor-pointer disabled:opacity-45"
-                style="border-color: var(--rule-strong); color: #b83b3b; background: transparent;"
+                class="px-4 py-2 text-xs font-medium border rounded-[var(--radius-control)] min-h-[36px] inline-flex items-center cursor-pointer disabled:opacity-45"
+                style="
+                  border-color: var(--rule-strong);
+                  color: var(--danger);
+                  background: transparent;
+                "
                 @click="handleDeleteVersion"
               >
                 刪除此版本
@@ -651,8 +828,8 @@
         <aside class="lg:sticky lg:top-6 space-y-4">
           <div
             v-if="selectedSong"
-            class="border overflow-hidden"
-            style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule);"
+            class="border rounded-[var(--radius-card)] overflow-hidden"
+            style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
           >
             <!-- YouTube Video -->
             <div class="w-full aspect-video bg-black">
@@ -667,7 +844,7 @@
               <div
                 v-else
                 class="w-full h-full flex items-center justify-center text-xs font-mono"
-                style="background: var(--band-b); color: var(--ink-muted);"
+                style="background: var(--band-b); color: var(--ink-muted)"
               >
                 此歌曲尚未設定 YouTube 影片
               </div>
@@ -676,22 +853,33 @@
             <!-- Playback Status Bar -->
             <div
               class="px-4 py-2.5 border-t border-b flex items-center justify-between text-xs font-mono"
-              style="border-color: var(--rule); background: var(--band-b); color: var(--ink-secondary);"
+              style="
+                border-color: var(--rule);
+                background: var(--band-b);
+                color: var(--ink-secondary);
+              "
             >
-              <span>{{ selectedSong.title }}</span>
-              <span style="color: var(--accent);">
+              <span lang="ja">{{ selectedSong.title }}</span>
+              <span style="color: var(--accent)">
                 {{ youtubePlayerRef ? `⏱ ${formatTime(currentTime)}` : 'PLAYER STANDBY' }}
               </span>
             </div>
 
             <!-- Synced Preview List -->
             <div class="p-4 max-h-[54vh] overflow-y-auto space-y-2">
-              <div class="flex items-center justify-between text-xs font-mono pb-1" style="color: var(--ink-muted);">
+              <div
+                class="flex items-center justify-between text-xs font-mono pb-1"
+                style="color: var(--ink-muted)"
+              >
                 <span>即時雙語預覽（點擊句行跳轉）</span>
                 <span>{{ editorLines.length }} 句</span>
               </div>
 
-              <div v-if="editorLines.length === 0" class="py-10 text-center text-xs" style="color: var(--ink-muted);">
+              <div
+                v-if="editorLines.length === 0"
+                class="py-10 text-center text-xs"
+                style="color: var(--ink-muted)"
+              >
                 輸入或匯入歌詞後可在此預覽與點擊對時
               </div>
 
@@ -699,16 +887,19 @@
                 v-for="(cue, index) in editorLines"
                 :key="index"
                 type="button"
-                class="w-full text-left p-2.5 border flex gap-3 items-start cursor-pointer transition-colors"
+                class="w-full text-left p-2.5 border rounded-[var(--radius-control)] flex gap-3 items-start cursor-pointer transition-colors"
                 :style="{
                   borderColor: highlightedLineIndex === index ? 'var(--accent)' : 'var(--rule)',
-                  background: highlightedLineIndex === index ? 'var(--accent-soft)' : 'var(--bg-clean)',
+                  background:
+                    highlightedLineIndex === index ? 'var(--accent-soft)' : 'var(--bg-clean)',
                 }"
                 @click="seekToLine(index)"
               >
                 <span
                   class="flex-shrink-0 w-14 text-[11px] font-mono pt-0.5"
-                  :style="{ color: highlightedLineIndex === index ? 'var(--accent)' : 'var(--ink-muted)' }"
+                  :style="{
+                    color: highlightedLineIndex === index ? 'var(--accent)' : 'var(--ink-muted)',
+                  }"
                 >
                   {{ cue.start_ms != null ? formatTime(cue.start_ms) : `#${index + 1}` }}
                 </span>
@@ -716,10 +907,14 @@
                 <div class="flex-1 min-w-0 space-y-0.5">
                   <div
                     v-if="cue.text"
+                    lang="ja"
                     class="text-sm font-medium whitespace-pre-line"
-                    style="color: var(--ink-primary);"
+                    style="color: var(--ink-primary)"
                   >
-                    <template v-for="(part, partIndex) in parseInlineRuby(cue.text, cue.ruby)" :key="partIndex">
+                    <template
+                      v-for="(part, partIndex) in parseInlineRuby(cue.text, cue.ruby)"
+                      :key="partIndex"
+                    >
                       <ruby v-if="part.type === 'ruby'">
                         <rb>{{ part.content }}</rb>
                         <rt>{{ part.rt }}</rt>
@@ -730,15 +925,11 @@
                   <div
                     v-if="cue.translation"
                     class="text-xs whitespace-pre-line"
-                    style="color: var(--ink-secondary);"
+                    style="color: var(--ink-secondary)"
                   >
                     {{ cue.translation }}
                   </div>
-                  <div
-                    v-if="cue.note"
-                    class="text-[11px] italic"
-                    style="color: var(--ink-muted);"
-                  >
+                  <div v-if="cue.note" class="text-[11px] italic" style="color: var(--ink-muted)">
                     註：{{ cue.note }}
                   </div>
                 </div>
@@ -748,8 +939,8 @@
 
           <div
             v-else
-            class="p-10 border text-center text-sm"
-            style="background: var(--band-a); border-color: var(--rule); color: var(--ink-muted);"
+            class="p-10 border rounded-[var(--radius-card)] text-center text-sm"
+            style="background: var(--band-a); border-color: var(--rule); color: var(--ink-muted)"
           >
             請先於左側選擇一首歌曲，即可啟用 YouTube 對時播放器與版本管理。
           </div>
@@ -760,11 +951,7 @@
 </template>
 
 <script setup lang="ts">
-import type {
-  LicenseStatus,
-  LyricVersionRecord,
-  SongListRecord,
-} from '~/composables/useDatabase'
+import type { LicenseStatus, LyricVersionRecord, SongListRecord } from '~/composables/useDatabase'
 import type { LyricsLine } from '~/types'
 import { ALL_LANGUAGES, getLanguageName } from '~/utils/languages'
 import { convertRubyOffsetsToInline, parseAuto, parseInlineRuby } from '~/utils/lyrics'
@@ -1250,7 +1437,8 @@ const onSongSelected = async (preferredVersionId?: number | null) => {
   try {
     await reloadSongVersions(preferredVersionId)
   } catch (err) {
-    errorMessage.value = err instanceof Error ? `載入既有歌詞失敗：${err.message}` : '載入既有歌詞失敗'
+    errorMessage.value =
+      err instanceof Error ? `載入既有歌詞失敗：${err.message}` : '載入既有歌詞失敗'
   }
 }
 
@@ -1295,7 +1483,9 @@ const handleSubmit = async () => {
       translated_title: form.translated_title.trim() || null,
       license_status: form.license_status,
       is_default: form.is_default,
-      sort_order: Number.isFinite(Number(form.sort_order)) ? Math.trunc(Number(form.sort_order)) : 0,
+      sort_order: Number.isFinite(Number(form.sort_order))
+        ? Math.trunc(Number(form.sort_order))
+        : 0,
       lines: sanitizedLines,
       source: form.source.trim() || null,
       translator: form.translator.trim() || null,
@@ -1363,30 +1553,3 @@ useHead({
   title: '多版本歌詞編輯器 - 音帖',
 })
 </script>
-
-<style scoped>
-.editorial-input {
-  padding: 0.45rem 0.7rem;
-  font-size: 0.875rem;
-  background: var(--bg-clean);
-  color: var(--ink-primary);
-  border: 1px solid var(--rule-strong);
-  outline: none;
-  transition: border-color 0.15s ease;
-}
-
-.editorial-input:focus {
-  border-color: var(--accent);
-}
-
-ruby {
-  ruby-position: over;
-  ruby-align: center;
-}
-
-rt {
-  font-size: 0.58em;
-  line-height: 1.1;
-  color: var(--ink-secondary);
-}
-</style>

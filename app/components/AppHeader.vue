@@ -29,12 +29,13 @@
         @submit.prevent="handleSearchSubmit"
       >
         <div
-          class="relative flex items-center border-b transition-colors"
+          class="search-line relative flex items-center border-b transition-colors"
           style="border-color: var(--rule-strong)"
         >
           <Search
             class="w-3.5 h-3.5 mr-2 flex-shrink-0 pointer-events-none"
             style="color: var(--ink-muted)"
+            aria-hidden="true"
           />
           <input
             v-model="searchQuery"
@@ -52,7 +53,7 @@
             aria-label="清除搜尋"
             @click="clearSearch"
           >
-            <X class="w-3.5 h-3.5" />
+            <X class="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       </form>
@@ -99,7 +100,9 @@
         <button
           type="button"
           class="md:hidden inline-flex items-center justify-center min-w-[36px] min-h-[36px] w-9 h-9 rounded-[2px] border-0 bg-transparent cursor-pointer transition-opacity hover:opacity-75"
-          :style="{ color: mobileSearchOpen || searchQuery ? 'var(--accent)' : 'var(--ink-primary)' }"
+          :style="{
+            color: mobileSearchOpen || searchQuery ? 'var(--accent)' : 'var(--ink-primary)',
+          }"
           aria-label="搜尋曲目"
           :aria-expanded="mobileSearchOpen"
           @click="toggleMobileSearch"
@@ -133,29 +136,33 @@
       role="search"
       @submit.prevent="handleSearchSubmit"
     >
-      <div class="relative flex items-center border-b" style="border-color: var(--rule-strong)">
+      <div
+        class="search-line relative flex items-center border-b"
+        style="border-color: var(--rule-strong)"
+      >
         <Search
           class="w-3.5 h-3.5 mr-2 flex-shrink-0 pointer-events-none"
           style="color: var(--ink-muted)"
+          aria-hidden="true"
         />
         <input
           ref="mobileInputRef"
           v-model="searchQuery"
           type="search"
           placeholder="搜尋歌名、譯名、別名或歌手…"
-          class="w-full h-9 bg-transparent text-sm outline-none border-0 focus:ring-0 px-0"
+          class="w-full h-10 bg-transparent text-base outline-none border-0 focus:ring-0 px-0"
           style="color: var(--ink-primary)"
           aria-label="手機版搜尋曲目"
         />
         <button
           v-if="searchQuery"
           type="button"
-          class="p-1 bg-transparent border-0 cursor-pointer flex items-center justify-center"
+          class="p-1.5 bg-transparent border-0 cursor-pointer flex items-center justify-center"
           style="color: var(--ink-muted)"
           aria-label="清除搜尋"
           @click="clearSearch"
         >
-          <X class="w-3.5 h-3.5" />
+          <X class="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>
     </form>
