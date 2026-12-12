@@ -105,10 +105,10 @@
   }
 
   rt {
-    font-size: 0.6em;
-    line-height: 1.15;
-    color: var(--ink-secondary);
-    font-weight: 400;
+    font-size: 0.7em;
+    line-height: 1.25;
+    opacity: 0.75;
+    white-space: nowrap;
     user-select: none;
   }
 
