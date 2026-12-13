@@ -1,91 +1,101 @@
 <template>
-  <!-- Shortest-Column Balanced Waterfall Masonry -->
-  <div v-if="mode === 'masonry'" class="flex items-start gap-4 sm:gap-5 pt-1">
-    <div
-      v-for="(col, colIdx) in columns"
-      :key="colIdx"
-      class="flex-1 min-w-0 flex flex-col gap-6 sm:gap-7"
-    >
-      <article v-for="item in col" :key="item.song.id" class="group">
-        <NuxtLink :to="`/player/${item.song.id}`" class="block no-underline">
-          <div
-            class="art-frame w-full"
-            :class="item.song.cover_aspect === '1:1' ? 'aspect-square' : 'aspect-video'"
-          >
-            <img
-              :src="getThumbUrl(item.song.youtube_video_id)"
-              :alt="item.song.title"
-              loading="lazy"
-              class="group-hover:scale-[1.03]"
-              @error="advanceThumbFallback(item.song.youtube_video_id)"
-            />
-          </div>
-
-          <div class="pt-2.5 space-y-0.5 min-w-0">
-            <h3
-              class="text-sm font-semibold truncate group-hover:underline underline-offset-4"
-              style="color: var(--ink-primary)"
-            >
-              <span class="font-mono text-[11px] mr-1.5" style="color: var(--accent)">
-                {{ String(item.index + 1).padStart(2, '0') }}
-              </span>
-              <span lang="ja">{{ item.song.title }}</span>
-            </h3>
-            <p class="text-xs truncate" style="color: var(--ink-secondary)">
-              {{ formatSubtitle(item.song) }}
-            </p>
-          </div>
-        </NuxtLink>
-      </article>
-    </div>
-  </div>
-
-  <!-- Dense Editorial Index Rows -->
-  <div v-else class="pt-1">
-    <NuxtLink
-      v-for="(song, idx) in songs"
-      :key="song.id"
-      :to="`/player/${song.id}`"
-      class="group hover-row grid grid-cols-[28px_56px_1fr] sm:grid-cols-[34px_64px_1fr_auto] items-center gap-3 sm:gap-4 py-2.5 px-1.5 border-t last:border-b no-underline"
-      style="border-color: var(--rule)"
-    >
-      <span class="font-mono text-xs" style="color: var(--accent)">
-        {{ String(idx + 1).padStart(2, '0') }}
-      </span>
-      <div class="art-frame w-full aspect-video">
-        <img
-          :src="getThumbUrl(song.youtube_video_id)"
-          :alt="song.title"
-          loading="lazy"
-          @error="advanceThumbFallback(song.youtube_video_id)"
-        />
-      </div>
-      <div class="min-w-0">
-        <h3
-          lang="ja"
-          class="text-sm font-semibold truncate group-hover:underline underline-offset-4"
-          style="color: var(--ink-primary)"
-        >
-          {{ song.title }}
-        </h3>
-        <p class="text-xs truncate" style="color: var(--ink-secondary)">
-          {{ formatSubtitle(song) }}
-        </p>
-      </div>
+  <div ref="rootRef">
+    <!-- Shortest-Column Balanced Waterfall Masonry -->
+    <div v-if="mode === 'masonry'" class="masonry-grid flex items-start pt-1">
       <div
-        v-if="song.album_title"
-        class="hidden sm:block text-[11px] truncate max-w-[180px]"
-        style="color: var(--ink-muted)"
+        v-for="(col, colIdx) in columns"
+        :key="colIdx"
+        class="masonry-col flex-1 min-w-0 flex flex-col"
       >
-        {{ song.album_title }}
+        <article v-for="item in col" :key="item.song.id" class="group w-full min-w-0">
+          <NuxtLink :to="`/player/${item.song.id}`" class="block no-underline">
+            <div
+              class="art-frame w-full"
+              :class="item.song.cover_aspect === '1:1' ? 'aspect-square' : 'aspect-video'"
+            >
+              <img
+                :src="getThumbUrl(item.song.youtube_video_id)"
+                :data-yt-thumb="item.song.youtube_video_id || undefined"
+                :alt="item.song.title"
+                loading="lazy"
+                class="group-hover:scale-[1.05]"
+                @load="handleThumbLoad($event, item.song.youtube_video_id)"
+                @error="advanceThumbFallback(item.song.youtube_video_id, $event)"
+              />
+            </div>
+
+            <div class="pt-2 space-y-0.5 min-w-0">
+              <h3
+                class="text-sm font-semibold truncate group-hover:underline underline-offset-4"
+                style="color: var(--ink-primary)"
+              >
+                <span class="font-mono text-[11px] mr-1.5" style="color: var(--accent)">
+                  {{ String(item.index + 1).padStart(2, '0') }}
+                </span>
+                <span lang="ja">{{ item.song.title }}</span>
+              </h3>
+              <p class="text-xs truncate" style="color: var(--ink-secondary)">
+                {{ formatSubtitle(item.song) }}
+              </p>
+            </div>
+          </NuxtLink>
+        </article>
       </div>
-    </NuxtLink>
+    </div>
+
+    <!-- Dense Editorial Index Rows -->
+    <div v-else class="pt-1">
+      <NuxtLink
+        v-for="(song, idx) in songs"
+        :key="song.id"
+        :to="`/player/${song.id}`"
+        class="song-list-row group hover-row no-underline"
+      >
+        <span class="song-list-idx font-mono text-xs" style="color: var(--accent)">
+          {{ String(idx + 1).padStart(2, '0') }}
+        </span>
+        <div class="art-frame w-full aspect-video">
+          <img
+            :src="getThumbUrl(song.youtube_video_id)"
+            :data-yt-thumb="song.youtube_video_id || undefined"
+            :alt="song.title"
+            loading="lazy"
+            class="group-hover:scale-[1.05]"
+            @load="handleThumbLoad($event, song.youtube_video_id)"
+            @error="advanceThumbFallback(song.youtube_video_id, $event)"
+          />
+        </div>
+        <div class="min-w-0">
+          <h3
+            lang="ja"
+            class="text-sm font-semibold truncate group-hover:underline underline-offset-4"
+            style="color: var(--ink-primary)"
+          >
+            {{ song.title }}
+          </h3>
+          <p class="text-xs truncate" style="color: var(--ink-secondary)">
+            <span :lang="song.artist ? 'ja' : undefined">{{ song.artist || '未知歌手' }}</span>
+            <template v-if="getFirstTranslation(song)">
+              <span class="opacity-55 mx-1" aria-hidden="true">·</span>
+              <span>{{ getFirstTranslation(song) }}</span>
+            </template>
+          </p>
+        </div>
+        <div
+          v-if="song.album_title"
+          lang="ja"
+          class="hidden sm:block text-[11px] truncate max-w-[180px]"
+          style="color: var(--ink-muted)"
+        >
+          {{ song.album_title }}
+        </div>
+      </NuxtLink>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { SongListRecord } from '~/composables/useDatabase'
-import { getYouTubeThumbnail, getYouTubeThumbnailFallbacks } from '~/utils/youtube'
 
 interface ColumnEntry {
   song: SongListRecord
@@ -102,24 +112,10 @@ const props = withDefaults(
   }
 )
 
-const columnCount = ref(4)
-const fallbackStageByVideoId = reactive<Record<string, number>>({})
-
-const getThumbUrl = (videoId: string | null | undefined): string => {
-  if (!videoId) return getYouTubeThumbnail(null)
-  const fallbacks = getYouTubeThumbnailFallbacks(videoId)
-  const stage = fallbackStageByVideoId[videoId] ?? 0
-  return fallbacks[stage] ?? getYouTubeThumbnail(null)
-}
-
-const advanceThumbFallback = (videoId: string | null | undefined) => {
-  if (!videoId) return
-  const current = fallbackStageByVideoId[videoId] ?? 0
-  const maxStage = getYouTubeThumbnailFallbacks(videoId).length
-  if (current < maxStage) {
-    fallbackStageByVideoId[videoId] = current + 1
-  }
-}
+const rootRef = ref<HTMLElement | null>(null)
+const columnCount = ref(5)
+const { getThumbUrl, advanceThumbFallback, handleThumbLoad, repairBrokenThumbnails } =
+  useYouTubeThumbnail()
 
 const getFirstTranslation = (song: SongListRecord): string => {
   const values = Object.values(song.translated_titles || {})
@@ -154,12 +150,15 @@ const columns = computed<ColumnEntry[][]>(() => {
   return cols
 })
 
+let mqXl: MediaQueryList | null = null
 let mqLg: MediaQueryList | null = null
 let mqSm: MediaQueryList | null = null
 
 const syncColumnCount = () => {
   if (typeof window === 'undefined') return
-  if (window.matchMedia('(min-width: 1024px)').matches) {
+  if (window.matchMedia('(min-width: 1280px)').matches) {
+    columnCount.value = 5
+  } else if (window.matchMedia('(min-width: 1024px)').matches) {
     columnCount.value = 4
   } else if (window.matchMedia('(min-width: 640px)').matches) {
     columnCount.value = 3
@@ -170,14 +169,62 @@ const syncColumnCount = () => {
 
 onMounted(() => {
   syncColumnCount()
+  mqXl = window.matchMedia('(min-width: 1280px)')
   mqLg = window.matchMedia('(min-width: 1024px)')
   mqSm = window.matchMedia('(min-width: 640px)')
+  mqXl.addEventListener('change', syncColumnCount)
   mqLg.addEventListener('change', syncColumnCount)
   mqSm.addEventListener('change', syncColumnCount)
+  repairBrokenThumbnails(rootRef.value)
+})
+
+watch([() => props.songs, () => props.mode], () => {
+  nextTick(() => repairBrokenThumbnails(rootRef.value))
 })
 
 onBeforeUnmount(() => {
+  mqXl?.removeEventListener('change', syncColumnCount)
   mqLg?.removeEventListener('change', syncColumnCount)
   mqSm?.removeEventListener('change', syncColumnCount)
 })
 </script>
+
+<style scoped>
+.masonry-grid {
+  --masonry-gap: clamp(12px, 1.8vw, 20px);
+  gap: var(--masonry-gap);
+}
+
+.masonry-col {
+  gap: var(--masonry-gap);
+}
+
+/* List mode: Mobile (no index, 72px thumb) + Desktop (34px + 72px + 1fr + auto) */
+.song-list-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px;
+  border-top: 1px solid var(--rule);
+}
+
+.song-list-row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.song-list-idx {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .song-list-row {
+    grid-template-columns: 34px 72px minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+
+  .song-list-idx {
+    display: block;
+  }
+}
+</style>

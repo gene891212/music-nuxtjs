@@ -4,7 +4,7 @@
     style="background-color: var(--bg-bar); border-color: var(--rule)"
   >
     <div
-      class="max-w-[1320px] mx-auto px-3.5 sm:px-7 h-[57px] flex items-center justify-between md:grid md:grid-cols-[180px_1fr_auto] gap-3 sm:gap-5"
+      class="max-w-[1320px] mx-auto px-4 sm:px-7 h-[57px] flex items-center justify-between md:grid md:grid-cols-[180px_1fr_auto] gap-3 sm:gap-5"
     >
       <NuxtLink
         to="/"
@@ -41,7 +41,7 @@
             v-model="searchQuery"
             type="search"
             placeholder="搜尋歌名、譯名、別名或歌手…"
-            class="w-full h-9 bg-transparent text-sm outline-none border-0 focus:ring-0 px-0"
+            class="header-search-input w-full h-9 bg-transparent text-sm outline-none border-0 focus:ring-0 px-0"
             style="color: var(--ink-primary)"
             aria-label="搜尋歌名、譯名、別名或歌手"
           />
@@ -131,7 +131,7 @@
     <!-- Mobile Collapsible Search Bar -->
     <form
       v-if="mobileSearchOpen"
-      class="md:hidden px-3.5 pb-2.5 pt-1 border-t"
+      class="md:hidden px-4 pb-2.5 pt-1 border-t"
       style="border-color: var(--rule)"
       role="search"
       @submit.prevent="handleSearchSubmit"
@@ -150,7 +150,7 @@
           v-model="searchQuery"
           type="search"
           placeholder="搜尋歌名、譯名、別名或歌手…"
-          class="w-full h-10 bg-transparent text-base outline-none border-0 focus:ring-0 px-0"
+          class="header-search-input w-full h-10 bg-transparent text-base outline-none border-0 focus:ring-0 px-0"
           style="color: var(--ink-primary)"
           aria-label="手機版搜尋曲目"
         />
@@ -204,3 +204,11 @@ const handleSearchSubmit = () => {
   }
 }
 </script>
+
+<style scoped>
+.header-search-input::-webkit-search-cancel-button,
+.header-search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+</style>
