@@ -5,9 +5,6 @@
       <header class="pb-7 border-b" style="border-color: var(--rule)">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div class="space-y-2 max-w-2xl">
-            <p class="text-xs font-mono tracking-[0.16em] uppercase" style="color: var(--accent)">
-              LIVE SETLISTS · 現場歌單典藏
-            </p>
             <h1
               class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight"
               style="color: var(--ink-primary)"
@@ -107,9 +104,6 @@
         class="my-12 py-16 px-6 border rounded-[var(--radius-card)] text-center space-y-4"
         style="background: var(--band-a); border-color: var(--rule)"
       >
-        <p class="text-xs font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
-          NO TICKETS FOUND
-        </p>
         <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary)">
           {{ totalCount === 0 ? '尚未建立任何現場演出歌單' : '找不到符合篩選條件的演出' }}
         </h2>

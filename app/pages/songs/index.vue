@@ -6,9 +6,6 @@
       style="border-color: var(--rule)"
     >
       <div class="space-y-1.5">
-        <p class="text-xs font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
-          SONG CATALOG
-        </p>
         <h1
           class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight"
           style="color: var(--ink-primary)"
@@ -59,99 +56,21 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2 flex-wrap">
         <span class="text-xs font-mono" style="color: var(--ink-muted)">版型：</span>
-        <div
-          class="inline-flex rounded-[2px] p-0.5 border"
-          style="border-color: var(--rule-strong); background-color: var(--band-b)"
-          role="group"
-          aria-label="曲庫版型"
-        >
-          <button
-            type="button"
-            class="min-h-[32px] px-3 py-1 text-xs rounded-[2px] border-0 cursor-pointer transition-colors"
-            :style="{
-              backgroundColor: layoutMode === 'masonry' ? 'var(--bg-elevated)' : 'transparent',
-              color: layoutMode === 'masonry' ? 'var(--ink-primary)' : 'var(--ink-muted)',
-              fontWeight: layoutMode === 'masonry' ? 600 : 400,
-            }"
-            :aria-pressed="layoutMode === 'masonry'"
-            @click="layoutMode = 'masonry'"
-          >
-            瀑布流
-          </button>
-          <button
-            type="button"
-            class="min-h-[32px] px-3 py-1 text-xs rounded-[2px] border-0 cursor-pointer transition-colors"
-            :style="{
-              backgroundColor: layoutMode === 'list' ? 'var(--bg-elevated)' : 'transparent',
-              color: layoutMode === 'list' ? 'var(--ink-primary)' : 'var(--ink-muted)',
-              fontWeight: layoutMode === 'list' ? 600 : 400,
-            }"
-            :aria-pressed="layoutMode === 'list'"
-            @click="layoutMode = 'list'"
-          >
-            清單
-          </button>
-        </div>
+        <UiSegmentedControl v-model="layoutMode" :options="layoutOptions" label="曲庫版型" />
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
         <span class="text-xs font-mono" style="color: var(--ink-muted)">排序：</span>
-        <div
-          class="inline-flex rounded-[2px] p-0.5 border"
-          style="border-color: var(--rule-strong); background-color: var(--band-b)"
-          role="group"
-          aria-label="曲庫排序方式"
-        >
-          <button
-            v-for="opt in sortOptions"
-            :key="opt.value"
-            type="button"
-            class="min-h-[32px] px-3 py-1 text-xs rounded-[2px] border-0 cursor-pointer transition-colors"
-            :style="{
-              backgroundColor: sortBy === opt.value ? 'var(--bg-elevated)' : 'transparent',
-              color: sortBy === opt.value ? 'var(--ink-primary)' : 'var(--ink-muted)',
-              fontWeight: sortBy === opt.value ? 600 : 400,
-            }"
-            :aria-pressed="sortBy === opt.value"
-            @click="sortBy = opt.value"
-          >
-            {{ opt.label }}
-          </button>
-        </div>
+        <UiSegmentedControl v-model="sortBy" :options="sortOptions" label="曲庫排序方式" />
       </div>
     </div>
 
-    <!-- Artist Filter Chips -->
-    <div
-      v-if="artistOptions.length > 0"
-      class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
-      role="group"
-      aria-label="歌手篩選"
-    >
-      <button
-        type="button"
-        class="chip-editorial"
-        :class="{ 'is-active': selectedArtist === 'ALL' }"
-        :aria-pressed="selectedArtist === 'ALL'"
-        @click="selectedArtist = 'ALL'"
-      >
-        全部歌手
-        <span class="ml-1 font-mono opacity-75">({{ baseSongs.length }})</span>
-      </button>
-
-      <button
-        v-for="artist in artistOptions"
-        :key="artist.name"
-        type="button"
-        class="chip-editorial"
-        :class="{ 'is-active': selectedArtist === artist.name }"
-        :aria-pressed="selectedArtist === artist.name"
-        @click="selectedArtist = artist.name"
-      >
-        {{ artist.name }}
-        <span class="ml-1 font-mono opacity-75">({{ artist.count }})</span>
-      </button>
-    </div>
+    <!-- Artist Filter Bar -->
+    <ArtistFilterBar
+      v-model="selectedArtist"
+      :artists="artistOptions"
+      :total-count="baseSongs.length"
+    />
 
     <!-- Balanced Waterfall Masonry / Index List -->
     <SongMasonryGrid v-if="filteredSongs.length > 0" :songs="filteredSongs" :mode="layoutMode" />
@@ -183,10 +102,16 @@
 </template>
 
 <script setup lang="ts">
-import { Plus } from 'lucide-vue-next'
+import { LayoutGrid, List, Plus } from 'lucide-vue-next'
 import type { SongListRecord } from '~/composables/useDatabase'
 
 type SortKey = 'newest' | 'title'
+type LayoutMode = 'masonry' | 'list'
+
+const layoutOptions = [
+  { value: 'masonry', label: '瀑布流', icon: LayoutGrid },
+  { value: 'list', label: '清單', icon: List },
+] as const
 
 const sortOptions: Array<{ value: SortKey; label: string }> = [
   { value: 'newest', label: '最新' },
@@ -203,7 +128,7 @@ const allSongs = computed<SongListRecord[]>(() => songsData.value ?? [])
 const serverSearchResults = ref<SongListRecord[] | null>(null)
 const selectedArtist = ref('ALL')
 const sortBy = ref<SortKey>('newest')
-const layoutMode = ref<'masonry' | 'list'>('masonry')
+const layoutMode = ref<LayoutMode>('masonry')
 
 watch(
   () => route.query.q,

@@ -15,14 +15,8 @@
             <span>←</span>
             <span>返回管理工作台</span>
           </NuxtLink>
-          <p
-            class="text-[11px] font-mono tracking-[0.14em] uppercase pt-1"
-            style="color: var(--accent)"
-          >
-            LYRIC VERSIONS & ALIASES
-          </p>
           <h1
-            class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight"
+            class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight pt-1"
             style="color: var(--ink-primary)"
           >
             版本標題與授權速管

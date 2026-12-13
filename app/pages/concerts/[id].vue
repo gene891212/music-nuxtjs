@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="pageRootRef"
     class="concert-stage-page min-h-screen"
     style="background: var(--bg-clean); color: var(--ink-primary)"
   >
@@ -48,9 +49,6 @@
         class="my-12 py-16 px-6 border rounded-[var(--radius-card)] text-center space-y-4"
         style="background: var(--band-a); border-color: var(--rule)"
       >
-        <p class="text-xs font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
-          CONCERT NOT FOUND
-        </p>
         <h1 class="font-editorial text-2xl font-bold" style="color: var(--ink-primary)">
           找不到這場演出紀錄
         </h1>
@@ -93,9 +91,11 @@
               @blur="activeSongId = null"
             >
               <img
-                :src="getYouTubeThumbnail(entry.song!.youtube_video_id, 'maxres')"
+                :src="getThumbUrl(entry.song!.youtube_video_id)"
+                :data-yt-thumb="entry.song!.youtube_video_id || undefined"
                 :alt="entry.display_title"
-                @error="handleThumbError($event, entry.song!.youtube_video_id)"
+                @load="handleThumbLoad($event, entry.song!.youtube_video_id)"
+                @error="advanceThumbFallback(entry.song!.youtube_video_id, $event)"
               />
             </NuxtLink>
           </div>
@@ -147,12 +147,6 @@
             <div class="mirror-fallback-glow" aria-hidden="true" />
             <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
               <div class="space-y-1.5">
-                <p
-                  class="text-[11px] font-mono tracking-[0.14em] uppercase"
-                  style="color: var(--accent)"
-                >
-                  ARCHIVAL SETLIST · 曲序文字典藏
-                </p>
                 <p class="text-sm" style="color: var(--ink-secondary)">
                   本場尚未串連具 YouTube 封面的曲庫作品，目前以純曲序典藏模式呈現。
                 </p>
@@ -303,11 +297,13 @@
                     "
                   >
                     <img
-                      :src="getYouTubeThumbnail(item.song.youtube_video_id, 'maxres')"
+                      :src="getThumbUrl(item.song.youtube_video_id)"
+                      :data-yt-thumb="item.song.youtube_video_id || undefined"
                       :alt="item.display_title"
                       loading="lazy"
                       class="w-full h-full object-cover block"
-                      @error="handleThumbError($event, item.song.youtube_video_id)"
+                      @load="handleThumbLoad($event, item.song.youtube_video_id)"
+                      @error="advanceThumbFallback(item.song.youtube_video_id, $event)"
                     />
                   </div>
                   <div
@@ -391,7 +387,6 @@
 
 <script setup lang="ts">
 import type { ConcertItemRecord } from '~/composables/useDatabase'
-import { getYouTubeThumbnail } from '~/utils/youtube'
 
 const route = useRoute()
 const { getConcertById } = useDatabase()
@@ -406,9 +401,12 @@ const {
   watch: [concertId],
 })
 
+const pageRootRef = ref<HTMLElement | null>(null)
 const activeSongId = ref<number | null>(null)
 const onlyLinked = ref(false)
 const coverLoadFailed = ref(false)
+const { getThumbUrl, advanceThumbFallback, handleThumbLoad, repairBrokenThumbnails } =
+  useYouTubeThumbnail()
 
 watch([concertId, () => concert.value?.cover_image_url], () => {
   coverLoadFailed.value = false
@@ -521,14 +519,13 @@ const getSlitStyle = (idx: number) => {
   }
 }
 
-const handleThumbError = (event: Event, videoId: string | null) => {
-  const img = event.target as HTMLImageElement | null
-  if (!img || !videoId) return
-  const fallback = getYouTubeThumbnail(videoId, 'default')
-  if (img.src !== fallback) {
-    img.src = fallback
-  }
-}
+onMounted(() => {
+  repairBrokenThumbnails(pageRootRef.value)
+})
+
+watch(concert, () => {
+  nextTick(() => repairBrokenThumbnails(pageRootRef.value))
+})
 
 useHead({
   title: computed(() =>

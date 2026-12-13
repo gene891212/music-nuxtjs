@@ -2,66 +2,81 @@
   <main class="max-w-[1320px] mx-auto px-4 sm:px-7 pb-16 sm:pb-24">
     <!-- Hero Section: Blue Period Multi-Angle Mirror Collage -->
     <section
-      v-if="!heroCollapsed"
+      v-if="!isSearching"
       class="grid grid-cols-1 lg:grid-cols-[1.18fr_1fr] gap-8 lg:gap-12 items-center py-8 sm:py-11 border-b"
       style="border-color: var(--rule)"
       aria-label="焦點曲目"
     >
-      <!-- Left: Mirror Artwork Frame -->
+      <!-- Left: Mirror Artwork Frame (Fixed 16:9 Stage) -->
       <div>
         <div
           v-if="heroSong && heroCoverSrc"
-          class="lenticular-box cursor-pointer"
-          :class="
-            heroSong.cover_aspect === '1:1' ? 'aspect-square max-w-[380px] mx-auto' : 'aspect-video'
-          "
-          :style="{ '--px': mirrorPointerX }"
-          tabindex="0"
-          role="link"
-          :aria-label="`開啟播放器：${heroSong.title}`"
-          @click="navigateTo(`/player/${heroSong.id}`)"
-          @keydown.enter.prevent="navigateTo(`/player/${heroSong.id}`)"
-          @keydown.space.prevent="navigateTo(`/player/${heroSong.id}`)"
-          @pointermove="handleHeroPointerMove"
-          @pointerleave="handleHeroPointerLeave"
+          ref="heroFrameRef"
+          class="hero-stage"
+          @touchstart.passive="handleHeroTouchStart"
+          @touchmove.passive="handleHeroTouchMove"
+          @touchend.passive="handleHeroTouchEnd"
+          @touchcancel.passive="resetHeroTouch"
         >
-          <template v-for="(strip, idx) in heroMirrorStrips" :key="`${heroSong.id}-${idx}`">
-            <div
-              class="mirror-window"
-              aria-hidden="true"
-              :style="{
-                '--l': `${strip.l}%`,
-                '--r': `${strip.r}%`,
-              }"
-            >
-              <img
-                :src="heroCoverSrc"
-                alt=""
+          <div
+            class="lenticular-box cursor-pointer"
+            :class="[
+              heroSong.cover_aspect === '1:1' ? 'hero-mirror-square' : 'hero-mirror-wide',
+              { 'is-touch-reveal': isHeroTouchRevealing },
+            ]"
+            :style="{ '--px': mirrorPointerX }"
+            tabindex="0"
+            role="link"
+            :aria-label="`開啟播放器：${heroSong.title}`"
+            @click="handleHeroOpen"
+            @contextmenu="handleHeroContextMenu"
+            @keydown.enter.prevent="handleHeroOpen"
+            @keydown.space.prevent="handleHeroOpen"
+            @keydown.left.prevent="prevHeroSong"
+            @keydown.right.prevent="nextHeroSong"
+            @pointermove="handleHeroPointerMove"
+            @pointerleave="handleHeroPointerLeave"
+          >
+            <template v-for="(strip, idx) in heroMirrorStrips" :key="`${heroSong.id}-${idx}`">
+              <div
+                class="mirror-window"
                 aria-hidden="true"
                 :style="{
-                  '--tx': `${strip.dx}%`,
-                  '--ty': `${strip.dy}%`,
-                  '--sc': strip.sc,
-                  '--br': strip.br,
-                  '--ct': strip.ct,
-                  '--sat': strip.sat,
-                  '--tilt': strip.tilt,
+                  '--l': `${strip.l}%`,
+                  '--r': `${strip.r}%`,
                 }"
-                @error="advanceThumbFallback(heroSong.youtube_video_id)"
+              >
+                <img
+                  :src="heroCoverSrc"
+                  :data-yt-thumb="heroSong.youtube_video_id || undefined"
+                  alt=""
+                  aria-hidden="true"
+                  :style="{
+                    '--tx': `${strip.dx}%`,
+                    '--ty': `${strip.dy}%`,
+                    '--sc': strip.sc,
+                    '--br': strip.br,
+                    '--ct': strip.ct,
+                    '--sat': strip.sat,
+                    '--tilt': strip.tilt,
+                  }"
+                  @load="handleThumbLoad($event, heroSong.youtube_video_id)"
+                  @error="advanceThumbFallback(heroSong.youtube_video_id, $event)"
+                />
+              </div>
+              <div
+                class="mirror-sheen"
+                aria-hidden="true"
+                :style="{
+                  '--l': `${strip.l}%`,
+                  '--w': `${strip.w}%`,
+                  '--sheen-v': strip.sheenV,
+                  '--sheen-h': strip.sheenH,
+                  '--sheen-op': 1,
+                }"
               />
-            </div>
-            <div
-              class="mirror-sheen"
-              aria-hidden="true"
-              :style="{
-                '--l': `${strip.l}%`,
-                '--w': `${strip.w}%`,
-                '--sheen-v': strip.sheenV,
-                '--sheen-h': strip.sheenH,
-                '--sheen-op': 1,
-              }"
-            />
-          </template>
+            </template>
+          </div>
         </div>
 
         <!-- Tonal Editorial Placeholder when fewer songs / no cover -->
@@ -90,60 +105,66 @@
           </p>
         </div>
 
-        <!-- Clean Hero Dots + Hover Hint -->
+        <!-- Hero Pagination & Prev/Next Controls -->
         <div
           v-if="heroPool.length > 0"
-          class="mt-3 flex items-center justify-between text-[11px] font-mono"
+          class="mt-3 flex items-center justify-center gap-1 text-[11px] font-mono"
           style="color: var(--ink-muted)"
         >
-          <div class="flex items-center gap-1">
-            <button
-              v-for="(item, idx) in heroPool"
-              :key="item.id"
-              type="button"
-              class="min-h-[32px] px-2 py-1 bg-transparent border-0 cursor-pointer transition-colors"
-              :style="{
-                color: idx === heroIndex ? 'var(--accent)' : 'var(--ink-muted)',
-                fontWeight: idx === heroIndex ? 700 : 400,
-                borderBottom:
-                  idx === heroIndex ? '1.5px solid var(--accent)' : '1.5px solid transparent',
-              }"
-              :aria-label="`切換精選曲目 ${idx + 1}`"
-              :aria-pressed="idx === heroIndex"
-              @click="heroIndex = idx"
-            >
-              {{ String(idx + 1).padStart(2, '0') }}
-            </button>
-          </div>
+          <button
+            v-if="heroPool.length > 1"
+            type="button"
+            class="hero-nav-btn"
+            aria-label="上一首精選曲目"
+            title="上一首精選"
+            @click="prevHeroSong"
+          >
+            <ChevronLeft class="w-4 h-4" aria-hidden="true" />
+          </button>
+
+          <button
+            v-for="(item, idx) in heroPool"
+            :key="item.id"
+            type="button"
+            class="hero-dot-btn"
+            :class="{ 'is-active': idx === heroIndex }"
+            :aria-label="`切換精選曲目 ${idx + 1}`"
+            :aria-pressed="idx === heroIndex"
+            @click="heroIndex = idx"
+          >
+            {{ String(idx + 1).padStart(2, '0') }}
+          </button>
+
+          <button
+            v-if="heroPool.length > 1"
+            type="button"
+            class="hero-nav-btn"
+            aria-label="下一首精選曲目"
+            title="下一首精選"
+            @click="nextHeroSong"
+          >
+            <ChevronRight class="w-4 h-4" aria-hidden="true" />
+          </button>
         </div>
       </div>
 
       <!-- Right: Featured Track Editorial Focus -->
-      <div v-if="heroSong" class="space-y-4">
-        <div class="flex items-center justify-between gap-3 text-xs font-mono tracking-[0.14em]">
-          <div class="flex items-center gap-2.5" style="color: var(--accent)">
-            <span>
-              {{ String(heroIndex + 1).padStart(2, '0') }} /
-              {{ String(heroPool.length).padStart(2, '0') }}
-            </span>
-            <span class="h-px w-6" style="background-color: var(--rule-strong)" />
-            <span style="color: var(--ink-secondary)">{{ heroSong.artist || '未知歌手' }}</span>
-          </div>
-
-          <button
-            type="button"
-            class="min-h-[32px] bg-transparent border-0 p-0 text-[11px] underline underline-offset-4 cursor-pointer"
-            style="color: var(--ink-muted)"
-            @click="heroCollapsed = true"
-          >
-            收合首屏
-          </button>
+      <div v-if="heroSong" class="hero-info space-y-4">
+        <div class="flex items-center gap-2.5 text-xs">
+          <span class="font-mono tracking-[0.14em]" style="color: var(--accent)">
+            {{ String(heroIndex + 1).padStart(2, '0') }} /
+            {{ String(heroPool.length).padStart(2, '0') }}
+          </span>
+          <span class="h-px w-6" style="background-color: var(--rule-strong)" />
+          <span :lang="heroSong.artist ? 'ja' : undefined" style="color: var(--ink-secondary)">
+            {{ heroSong.artist || '未知歌手' }}
+          </span>
         </div>
 
         <div>
           <h1
             lang="ja"
-            class="font-editorial text-3xl sm:text-4xl font-bold tracking-tight leading-snug"
+            class="font-editorial text-3xl sm:text-4xl font-bold tracking-tight leading-snug line-clamp-2"
             style="color: var(--ink-primary)"
           >
             {{ heroSong.title }}
@@ -157,26 +178,17 @@
           </p>
         </div>
 
-        <p
-          class="font-editorial font-normal text-base sm:text-lg pl-3.5 border-l-2 leading-relaxed"
-          style="border-color: var(--accent); color: var(--ink-secondary)"
-        >
-          {{ heroCreditLine }}
-        </p>
+        <dl v-if="heroCredits.length > 0" class="hero-credits">
+          <div v-for="item in heroCredits" :key="item.label" class="hero-credit-pair">
+            <dt>{{ item.label }}</dt>
+            <dd lang="ja">{{ item.value }}</dd>
+          </div>
+        </dl>
 
-        <div class="pt-1 flex items-center gap-5">
+        <div class="pt-1 flex items-center">
           <NuxtLink :to="`/player/${heroSong.id}`" class="btn-editorial-primary no-underline">
             播放與歌詞 ↗
           </NuxtLink>
-          <button
-            v-if="heroPool.length > 1"
-            type="button"
-            class="min-h-[36px] bg-transparent border-0 p-0 text-xs tracking-wider underline underline-offset-4 cursor-pointer"
-            style="color: var(--ink-secondary)"
-            @click="nextHeroSong"
-          >
-            下一首精選
-          </button>
         </div>
       </div>
 
@@ -200,83 +212,23 @@
       </div>
     </section>
 
-    <!-- Collapsed Hero Restore Strip -->
-    <div
-      v-else
-      class="py-3 border-b flex items-center justify-between text-xs"
-      style="border-color: var(--rule)"
-    >
-      <span style="color: var(--ink-secondary)">
-        {{
-          searchQuery.trim()
-            ? `正在搜尋「${searchQuery.trim()}」（已收合焦點首屏）`
-            : '已收合焦點首屏'
-        }}
-      </span>
-      <button
-        type="button"
-        class="bg-transparent border-0 p-0 underline underline-offset-4 cursor-pointer"
-        style="color: var(--accent)"
-        @click="heroCollapsed = false"
-      >
-        顯示焦點首屏
-      </button>
-    </div>
-
     <!-- Curated Songs Grid -->
     <section class="py-8 sm:py-10 space-y-5" aria-label="精選曲庫">
       <div
         class="flex flex-wrap items-end justify-between gap-3 border-b pb-3"
         style="border-color: var(--rule)"
       >
-        <div class="space-y-1">
-          <p class="text-[11px] font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
-            Curated Songs
-          </p>
-          <div class="flex items-baseline gap-3">
-            <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary)">
-              精選曲目
-            </h2>
-            <span class="text-xs font-mono" style="color: var(--ink-muted)">
-              {{ filteredSongs.length }} 首
-            </span>
-          </div>
+        <div class="flex items-baseline gap-3">
+          <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary)">
+            精選曲目
+          </h2>
+          <span class="text-xs font-mono" style="color: var(--ink-muted)">
+            {{ filteredSongs.length }} 首
+          </span>
         </div>
 
         <div class="flex items-center gap-3 self-start sm:self-auto">
-          <div
-            class="inline-flex rounded-[2px] p-0.5 border"
-            style="border-color: var(--rule-strong); background-color: var(--band-b)"
-            role="group"
-            aria-label="曲庫版型切換"
-          >
-            <button
-              type="button"
-              class="min-h-[30px] px-2.5 py-0.5 text-xs rounded-[2px] border-0 cursor-pointer transition-colors"
-              :style="{
-                backgroundColor: layoutMode === 'masonry' ? 'var(--bg-elevated)' : 'transparent',
-                color: layoutMode === 'masonry' ? 'var(--ink-primary)' : 'var(--ink-muted)',
-                fontWeight: layoutMode === 'masonry' ? 600 : 400,
-              }"
-              :aria-pressed="layoutMode === 'masonry'"
-              @click="layoutMode = 'masonry'"
-            >
-              瀑布流
-            </button>
-            <button
-              type="button"
-              class="min-h-[30px] px-2.5 py-0.5 text-xs rounded-[2px] border-0 cursor-pointer transition-colors"
-              :style="{
-                backgroundColor: layoutMode === 'list' ? 'var(--bg-elevated)' : 'transparent',
-                color: layoutMode === 'list' ? 'var(--ink-primary)' : 'var(--ink-muted)',
-                fontWeight: layoutMode === 'list' ? 600 : 400,
-              }"
-              :aria-pressed="layoutMode === 'list'"
-              @click="layoutMode = 'list'"
-            >
-              清單
-            </button>
-          </div>
+          <UiSegmentedControl v-model="layoutMode" :options="layoutOptions" label="曲庫版型切換" />
 
           <NuxtLink
             to="/songs"
@@ -288,44 +240,25 @@
         </div>
       </div>
 
-      <!-- Artist Filter Chips -->
-      <div
-        v-if="artistOptions.length > 0"
-        class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
-        role="group"
-        aria-label="歌手篩選"
-      >
-        <button
-          type="button"
-          class="chip-editorial"
-          :class="{ 'is-active': selectedArtist === 'ALL' }"
-          :aria-pressed="selectedArtist === 'ALL'"
-          @click="selectedArtist = 'ALL'"
-        >
-          全部歌手
-          <span class="ml-1 font-mono opacity-75">({{ songs.length }})</span>
-        </button>
-
-        <button
-          v-for="artist in artistOptions"
-          :key="artist.name"
-          type="button"
-          class="chip-editorial"
-          :class="{ 'is-active': selectedArtist === artist.name }"
-          :aria-pressed="selectedArtist === artist.name"
-          @click="selectedArtist = artist.name"
-        >
-          {{ artist.name }}
-          <span class="ml-1 font-mono opacity-75">({{ artist.count }})</span>
-        </button>
-      </div>
+      <!-- Artist Filter Bar -->
+      <ArtistFilterBar
+        v-model="selectedArtist"
+        :artists="artistOptions"
+        :total-count="songs.length"
+      />
 
       <!-- Balanced Waterfall Masonry / Index List -->
-      <SongMasonryGrid
-        v-if="displayedSongs.length > 0"
-        :songs="displayedSongs"
-        :mode="layoutMode"
-      />
+      <div v-if="displayedSongs.length > 0" class="space-y-6">
+        <SongMasonryGrid :songs="displayedSongs" :mode="layoutMode" />
+
+        <div v-if="remainingSongsCount > 0" class="pt-2 flex justify-center">
+          <button type="button" class="load-more-btn" @click="loadMoreSongs">
+            <span>載入更多</span>
+            <span class="load-more-sep" aria-hidden="true">·</span>
+            <span class="load-more-count font-mono">還有 {{ remainingSongsCount }} 首</span>
+          </button>
+        </div>
+      </div>
 
       <!-- Empty Search / Catalog State -->
       <div v-else class="py-12 text-center border-b space-y-3" style="border-color: var(--rule)">
@@ -358,18 +291,13 @@
         class="flex flex-wrap items-end justify-between gap-3 border-b pb-3"
         style="border-color: var(--rule)"
       >
-        <div class="space-y-1">
-          <p class="text-[11px] font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
-            Live Setlists
-          </p>
-          <div class="flex items-baseline gap-3">
-            <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary)">
-              現場歌單
-            </h2>
-            <span class="text-xs font-mono" style="color: var(--ink-muted)">
-              {{ concerts.length }} 場專場紀錄
-            </span>
-          </div>
+        <div class="flex items-baseline gap-3">
+          <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary)">
+            現場歌單
+          </h2>
+          <span class="text-xs font-mono" style="color: var(--ink-muted)">
+            {{ concerts.length }} 場專場紀錄
+          </span>
         </div>
 
         <NuxtLink
@@ -414,8 +342,8 @@
 </template>
 
 <script setup lang="ts">
+import { ChevronLeft, ChevronRight, LayoutGrid, List } from 'lucide-vue-next'
 import type { ConcertRecord, SongListRecord } from '~/composables/useDatabase'
-import { getYouTubeThumbnail, getYouTubeThumbnailFallbacks } from '~/utils/youtube'
 
 interface MirrorStrip {
   l: number
@@ -442,35 +370,19 @@ const songs = computed<SongListRecord[]>(() => homeData.value?.[0] ?? [])
 const concerts = computed<ConcertRecord[]>(() => homeData.value?.[1] ?? [])
 
 const { searchQuery } = useSongSearch()
+const layoutOptions = [
+  { value: 'masonry', label: '瀑布流', icon: LayoutGrid },
+  { value: 'list', label: '清單', icon: List },
+] as const
 const layoutMode = ref<'masonry' | 'list'>('masonry')
 const selectedArtist = ref('ALL')
 const heroIndex = ref(0)
-const heroCollapsed = ref(false)
 const mirrorPointerX = ref('0')
+const isSearching = computed(() => searchQuery.value.trim().length > 0)
 
-watch(searchQuery, q => {
-  if (q.trim().length > 0) {
-    heroCollapsed.value = true
-  }
-})
-
-const fallbackStageByVideoId = reactive<Record<string, number>>({})
-
-const getThumbUrl = (videoId: string | null | undefined): string => {
-  if (!videoId) return getYouTubeThumbnail(null)
-  const fallbacks = getYouTubeThumbnailFallbacks(videoId)
-  const stage = fallbackStageByVideoId[videoId] ?? 0
-  return fallbacks[stage] ?? getYouTubeThumbnail(null)
-}
-
-const advanceThumbFallback = (videoId: string | null | undefined) => {
-  if (!videoId) return
-  const current = fallbackStageByVideoId[videoId] ?? 0
-  const maxStage = getYouTubeThumbnailFallbacks(videoId).length
-  if (current < maxStage) {
-    fallbackStageByVideoId[videoId] = current + 1
-  }
-}
+const heroFrameRef = ref<HTMLElement | null>(null)
+const { getThumbUrl, advanceThumbFallback, handleThumbLoad, repairBrokenThumbnails } =
+  useYouTubeThumbnail()
 
 const getFirstTranslation = (song: SongListRecord): string => {
   const values = Object.values(song.translated_titles || {})
@@ -494,12 +406,131 @@ const heroCoverSrc = computed<string>(() => {
   return vid ? getThumbUrl(vid) : ''
 })
 
+onMounted(() => {
+  repairBrokenThumbnails(heroFrameRef.value)
+})
+
+const prevHeroSong = () => {
+  if (heroPool.value.length <= 1) return
+  heroIndex.value = (heroIndex.value - 1 + heroPool.value.length) % heroPool.value.length
+}
+
 const nextHeroSong = () => {
   if (heroPool.value.length <= 1) return
   heroIndex.value = (heroIndex.value + 1) % heroPool.value.length
 }
 
+const HERO_HOLD_DELAY_MS = 180
+const HERO_HOLD_MOVE_TOLERANCE_PX = 10
+const isHeroTouchRevealing = ref(false)
+let heroHoldTimer: ReturnType<typeof setTimeout> | null = null
+let heroTouchStartX = 0
+let heroTouchStartY = 0
+let heroTouchLastX = 0
+let heroTouchLastY = 0
+let isTrackingHeroTouch = false
+let suppressHeroClickUntil = 0
+
+const clearHeroHoldTimer = () => {
+  if (heroHoldTimer) {
+    clearTimeout(heroHoldTimer)
+    heroHoldTimer = null
+  }
+}
+
+watch(heroSong, () => {
+  mirrorPointerX.value = '0'
+  clearHeroHoldTimer()
+  isHeroTouchRevealing.value = false
+  nextTick(() => repairBrokenThumbnails(heroFrameRef.value))
+})
+
+onBeforeUnmount(() => {
+  clearHeroHoldTimer()
+})
+
+const endHeroTouchReveal = () => {
+  clearHeroHoldTimer()
+  if (isHeroTouchRevealing.value) {
+    isHeroTouchRevealing.value = false
+    suppressHeroClickUntil = Date.now() + 400
+  }
+}
+
+const resetHeroTouch = () => {
+  isTrackingHeroTouch = false
+  endHeroTouchReveal()
+}
+
+const handleHeroTouchStart = (event: TouchEvent) => {
+  if (event.touches.length !== 1) {
+    resetHeroTouch()
+    return
+  }
+  const touch = event.touches[0]!
+  heroTouchStartX = touch.clientX
+  heroTouchStartY = touch.clientY
+  heroTouchLastX = touch.clientX
+  heroTouchLastY = touch.clientY
+  isTrackingHeroTouch = true
+  clearHeroHoldTimer()
+  heroHoldTimer = setTimeout(() => {
+    heroHoldTimer = null
+    if (isTrackingHeroTouch) {
+      isHeroTouchRevealing.value = true
+      suppressHeroClickUntil = Date.now() + 400
+    }
+  }, HERO_HOLD_DELAY_MS)
+}
+
+const handleHeroTouchMove = (event: TouchEvent) => {
+  if (!isTrackingHeroTouch || event.touches.length !== 1) return
+  const touch = event.touches[0]!
+  heroTouchLastX = touch.clientX
+  heroTouchLastY = touch.clientY
+  const dist = Math.hypot(heroTouchLastX - heroTouchStartX, heroTouchLastY - heroTouchStartY)
+  if (dist > HERO_HOLD_MOVE_TOLERANCE_PX) {
+    clearHeroHoldTimer()
+  }
+}
+
+const handleHeroTouchEnd = () => {
+  if (!isTrackingHeroTouch) return
+  isTrackingHeroTouch = false
+  const wasRevealing = isHeroTouchRevealing.value
+  endHeroTouchReveal()
+  if (wasRevealing || heroPool.value.length <= 1) return
+
+  const dx = heroTouchLastX - heroTouchStartX
+  const dy = heroTouchLastY - heroTouchStartY
+  if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+    suppressHeroClickUntil = Date.now() + 350
+    const activeEl = document.activeElement as HTMLElement | null
+    if (activeEl && heroFrameRef.value?.contains(activeEl)) {
+      activeEl.blur()
+    }
+    if (dx < 0) {
+      nextHeroSong()
+    } else {
+      prevHeroSong()
+    }
+  }
+}
+
+const handleHeroContextMenu = (event: MouseEvent) => {
+  if (isTrackingHeroTouch || isHeroTouchRevealing.value) {
+    event.preventDefault()
+  }
+}
+
+const handleHeroOpen = () => {
+  if (Date.now() < suppressHeroClickUntil) return
+  if (!heroSong.value) return
+  navigateTo(`/player/${heroSong.value.id}`)
+}
+
 const handleHeroPointerMove = (event: PointerEvent) => {
+  if (event.pointerType === 'touch') return
   const target = event.currentTarget as HTMLElement | null
   if (!target) return
   const rect = target.getBoundingClientRect()
@@ -675,14 +706,14 @@ const generateOrganicMirrorStrips = (seed: number): MirrorStrip[] => {
   })
 }
 
-const heroCreditLine = computed<string>(() => {
+const heroCredits = computed<Array<{ label: string; value: string }>>(() => {
   const s = heroSong.value
-  if (!s) return ''
-  const parts: string[] = []
-  if (s.album_title) parts.push(s.album_title)
-  if (s.composer) parts.push(`作曲 ${s.composer}`)
-  if (s.lyricist) parts.push(`作詞 ${s.lyricist}`)
-  return parts.length > 0 ? parts.join(' · ') : '雙語時間軸歌詞手帖'
+  if (!s) return []
+  const items: Array<{ label: string; value: string }> = []
+  if (s.album_title) items.push({ label: '專輯', value: s.album_title })
+  if (s.composer) items.push({ label: '作曲', value: s.composer })
+  if (s.lyricist) items.push({ label: '作詞', value: s.lyricist })
+  return items
 })
 
 const heroMirrorStrips = computed<MirrorStrip[]>(() => {
@@ -726,11 +757,27 @@ const filteredSongs = computed<SongListRecord[]>(() => {
   })
 })
 
-const displayedSongs = computed(() => filteredSongs.value.slice(0, 12))
+const INITIAL_SONGS_COUNT = 30
+const LOAD_MORE_STEP = 30
+const visibleCount = ref(INITIAL_SONGS_COUNT)
+
+const displayedSongs = computed(() => filteredSongs.value.slice(0, visibleCount.value))
+const remainingSongsCount = computed(() =>
+  Math.max(0, filteredSongs.value.length - displayedSongs.value.length)
+)
+
+const loadMoreSongs = () => {
+  visibleCount.value += LOAD_MORE_STEP
+}
+
+watch([searchQuery, selectedArtist], () => {
+  visibleCount.value = INITIAL_SONGS_COUNT
+})
 
 const resetFilters = () => {
   searchQuery.value = ''
   selectedArtist.value = 'ALL'
+  visibleCount.value = INITIAL_SONGS_COUNT
 }
 
 const recentConcerts = computed<ConcertRecord[]>(() => concerts.value.slice(0, 3))
@@ -739,3 +786,191 @@ useHead({
   title: '音帖 · 日語歌詞與現場紀錄',
 })
 </script>
+
+<style scoped>
+.hero-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y;
+}
+
+@media (min-width: 640px) {
+  .hero-stage {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+.hero-mirror-wide {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.hero-mirror-square {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+}
+
+.hero-nav-btn {
+  min-inline-size: 32px;
+  min-block-size: 32px;
+  border-radius: var(--radius-control);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.hero-dot-btn {
+  min-block-size: 32px;
+  min-inline-size: 32px;
+  padding: 4px 8px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px solid transparent;
+  color: var(--ink-muted);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.hero-dot-btn.is-active {
+  color: var(--accent);
+  font-weight: 700;
+  border-bottom-color: var(--accent);
+}
+
+.hero-credits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 18px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.hero-credit-pair {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hero-credit-pair dt {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.hero-credit-pair dd {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+@media (max-width: 1023px) {
+  .hero-info {
+    min-block-size: 196px;
+  }
+}
+
+.load-more-btn {
+  min-block-size: 36px;
+  min-inline-size: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--rule-strong);
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.load-more-sep {
+  color: var(--ink-muted);
+  opacity: 0.65;
+  user-select: none;
+}
+
+.load-more-count {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-nav-btn:hover {
+    background: var(--hover-surface);
+    color: var(--ink-primary);
+  }
+
+  .hero-dot-btn:hover:not(.is-active) {
+    color: var(--ink-primary);
+  }
+
+  .load-more-btn:hover {
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-nav-btn {
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      transform 0.12s ease;
+  }
+
+  .hero-nav-btn:active {
+    transform: scale(0.94);
+  }
+
+  .hero-dot-btn {
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .load-more-btn {
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease,
+      transform 0.12s ease;
+  }
+
+  .load-more-btn:active {
+    transform: scale(0.96);
+  }
+}
+
+@media (pointer: coarse) {
+  .hero-nav-btn {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+
+  .hero-dot-btn {
+    min-block-size: 44px;
+    min-inline-size: 40px;
+  }
+
+  .load-more-btn {
+    min-block-size: 44px;
+  }
+}
+</style>

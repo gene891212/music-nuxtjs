@@ -15,14 +15,8 @@
             <span>←</span>
             <span>返回首頁</span>
           </NuxtLink>
-          <p
-            class="text-[11px] font-mono tracking-[0.14em] uppercase pt-1"
-            style="color: var(--accent)"
-          >
-            STUDIO · ARCHIVE MANAGEMENT
-          </p>
           <h1
-            class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight"
+            class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight pt-1"
             style="color: var(--ink-primary)"
           >
             音帖管理工作台
