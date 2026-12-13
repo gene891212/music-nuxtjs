@@ -16,6 +16,8 @@ export default defineEventHandler(async () => {
   const itemRows = await db
     .select({
       concert_id: schema.concert_items.concert_id,
+      sort_order: schema.concert_items.sort_order,
+      section: schema.concert_items.section,
       song_id: schema.concert_items.song_id,
       song_title: schema.songs.title,
       youtube_video_id: schema.songs.youtube_video_id,
@@ -36,6 +38,8 @@ export default defineEventHandler(async () => {
         title: string
         youtube_video_id: string | null
         cover_aspect: '16:9' | '1:1'
+        sort_order: number
+        section: string | null
       }>
       seenSongIds: Set<number>
     }
@@ -55,7 +59,7 @@ export default defineEventHandler(async () => {
         row.song_title &&
         row.youtube_video_id &&
         !stats.seenSongIds.has(row.song_id) &&
-        stats.preview_songs.length < 4
+        stats.preview_songs.length < 10
       ) {
         stats.seenSongIds.add(row.song_id)
         stats.preview_songs.push({
@@ -63,6 +67,8 @@ export default defineEventHandler(async () => {
           title: stripInlineRuby(row.song_title),
           youtube_video_id: row.youtube_video_id,
           cover_aspect: row.cover_aspect ?? '16:9',
+          sort_order: row.sort_order,
+          section: row.section ?? null,
         })
       }
     }

@@ -115,6 +115,8 @@ export interface ConcertLinkedSong {
   artist?: string | null
   youtube_video_id: string | null
   cover_aspect: CoverAspect
+  sort_order?: number
+  section?: string | null
 }
 
 export interface ConcertItemRecord {
