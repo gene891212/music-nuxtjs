@@ -2,9 +2,9 @@
   <div class="concerts-page min-h-screen" style="color: var(--ink-primary)">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-7 pt-8 pb-20">
       <!-- Editorial Header -->
-      <header class="pb-7 border-b" style="border-color: var(--rule)">
+      <header class="pb-8 border-b" style="border-color: var(--rule)">
         <div class="flex flex-wrap items-end justify-between gap-4">
-          <div class="space-y-2 max-w-2xl">
+          <div class="space-y-2 max-w-3xl">
             <h1
               class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight"
               style="color: var(--ink-primary)"
@@ -12,68 +12,47 @@
               現場演出紀念票券
             </h1>
             <p class="text-sm leading-relaxed" style="color: var(--ink-secondary)">
-              收錄巡演與專場的完整演出曲序。點擊任意票券進入當場鏡面記憶牆，已串連曲庫的作品可直接開啟雙語播放器。
+              收錄專場與巡演曲序，點擊票券進入鏡面記憶牆與雙語播放器。
             </p>
           </div>
 
           <div class="flex items-center gap-3">
             <NuxtLink to="/upload/concerts/new" class="btn-editorial-primary no-underline">
-              <span>+</span>
+              <Plus class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
               <span>新增演出歌單</span>
             </NuxtLink>
           </div>
         </div>
 
         <!-- Search & Artist Filter -->
-        <div class="mt-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="mt-6 space-y-4">
           <div
             class="search-line relative flex items-center border-b max-w-md w-full"
             style="border-color: var(--rule-strong)"
           >
-            <svg
-              class="w-4 h-4 mr-2.5 flex-shrink-0"
+            <Search
+              class="w-4 h-4 mr-2 flex-shrink-0 pointer-events-none"
+              :stroke-width="1.5"
               style="color: var(--ink-muted)"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              viewBox="0 0 24 24"
               aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
+            />
             <input
               v-model="searchQuery"
               type="search"
-              placeholder="篩選現場歌單：巡演名稱、歌手、場館或日期…"
+              placeholder="搜尋巡演、歌手或場館"
               class="w-full h-10 bg-transparent text-base sm:text-sm outline-none border-0 focus:ring-0 px-0"
               style="color: var(--ink-primary)"
               aria-label="篩選現場歌單"
             />
           </div>
 
-          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="演出歌手篩選">
-            <button
-              type="button"
-              class="chip-editorial"
-              :class="{ 'is-active': selectedArtist === 'ALL' }"
-              :aria-pressed="selectedArtist === 'ALL'"
-              @click="selectedArtist = 'ALL'"
-            >
-              全部演出 ({{ totalCount }})
-            </button>
-            <button
-              v-for="artist in artists"
-              :key="artist"
-              type="button"
-              class="chip-editorial"
-              :class="{ 'is-active': selectedArtist === artist }"
-              :aria-pressed="selectedArtist === artist"
-              @click="selectedArtist = artist"
-            >
-              {{ artist }}
-            </button>
-          </div>
+          <ArtistFilterBar
+            v-model="selectedArtist"
+            :artists="artistOptions"
+            :total-count="totalCount"
+            all-label="全部演出"
+            label="演出歌手篩選"
+          />
         </div>
       </header>
 
@@ -124,7 +103,8 @@
             顯示全部演出
           </button>
           <NuxtLink to="/upload/concerts/new" class="btn-editorial-primary no-underline">
-            + 新增演出歌單
+            <Plus class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
+            <span>新增演出歌單</span>
           </NuxtLink>
         </div>
       </div>
@@ -135,8 +115,13 @@
           class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
           style="color: var(--ink-muted)"
         >
-          <span>SHOWING {{ filteredConcerts.length }} OF {{ totalCount }} CONCERTS</span>
-          <span class="hidden sm:inline">CLICK TICKET TO ENTER MEMORY STAGE</span>
+          <span>
+            {{
+              filteredConcerts.length === totalCount
+                ? `共 ${totalCount} 場演出`
+                : `篩選 ${filteredConcerts.length} / ${totalCount} 場演出`
+            }}
+          </span>
         </div>
 
         <div class="grid grid-cols-1 gap-5">
@@ -154,6 +139,8 @@
 </template>
 
 <script setup lang="ts">
+import { Plus, Search } from 'lucide-vue-next'
+
 const { getConcerts } = useDatabase()
 
 const {
@@ -169,14 +156,14 @@ const selectedArtist = ref('ALL')
 const concertList = computed(() => concerts.value ?? [])
 const totalCount = computed(() => concertList.value.length)
 
-const artists = computed(() => {
-  const set = new Set<string>()
+const artistOptions = computed(() => {
+  const counts = new Map<string, number>()
   for (const c of concertList.value) {
-    if (c.artist?.trim()) {
-      set.add(c.artist.trim())
-    }
+    const name = c.artist?.trim()
+    if (!name) continue
+    counts.set(name, (counts.get(name) ?? 0) + 1)
   }
-  return Array.from(set)
+  return Array.from(counts.entries()).map(([name, count]) => ({ name, count }))
 })
 
 const filteredConcerts = computed(() => {

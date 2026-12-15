@@ -7,30 +7,25 @@
     <div class="max-w-[1320px] mx-auto px-4 sm:px-7 pt-7 pb-20">
       <!-- Top Breadcrumb & Actions -->
       <div
-        class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b"
+        class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b"
         style="border-color: var(--rule)"
       >
         <NuxtLink
           to="/concerts"
-          class="inline-flex items-center gap-2 text-xs font-mono tracking-wider hover:underline underline-offset-4"
+          class="inline-flex items-center gap-2 text-xs no-underline hover:underline underline-offset-4"
           style="color: var(--ink-secondary)"
         >
-          <span>←</span>
+          <span aria-hidden="true">←</span>
           <span>返回現場歌單典藏</span>
         </NuxtLink>
 
         <NuxtLink
           v-if="concert"
           :to="`/upload/concerts/new?id=${concert.id}`"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium border rounded-[var(--radius-control)] transition-colors hover:opacity-85"
-          style="
-            border-color: var(--rule-strong);
-            color: var(--ink-primary);
-            background: var(--bg-elevated, var(--band-a));
-          "
+          class="btn-editorial no-underline"
         >
           <span>編輯歌單</span>
-          <span style="color: var(--accent)">↗</span>
+          <span style="color: var(--accent)" aria-hidden="true">↗</span>
         </NuxtLink>
       </div>
 
@@ -83,9 +78,10 @@
               :to="`/player/${entry.song_id}`"
               class="stage-slit"
               :class="{ 'is-highlighted': activeSongId === entry.song_id }"
+              :data-num="String(entry.sort_order).padStart(2, '0')"
               :data-order="`#${String(entry.sort_order).padStart(2, '0')} ${entry.display_title}`"
               :style="getSlitStyle(idx)"
-              :title="`${entry.display_title} — 點擊前往雙語播放器`"
+              :title="`${entry.display_title} — 前往雙語播放器`"
               @pointerenter="activeSongId = entry.song_id"
               @focus="activeSongId = entry.song_id"
               @blur="activeSongId = null"
@@ -119,14 +115,14 @@
               class="absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-center justify-between gap-2"
             >
               <span
-                class="px-2 py-0.5 text-[11px] font-mono tracking-[0.14em] uppercase rounded-[var(--radius-control)]"
+                class="px-2 py-0.5 text-xs rounded-[var(--radius-control)]"
                 style="background: rgba(14, 15, 18, 0.72); color: #fff"
               >
-                CONCERT COVER · 演出主視覺
+                演出主視覺
               </span>
               <NuxtLink
                 :to="`/upload/concerts/new?id=${concert.id}`"
-                class="px-3 py-1 text-xs font-medium border rounded-[var(--radius-control)] transition-opacity hover:opacity-90"
+                class="px-3 py-1 text-xs font-medium border rounded-[var(--radius-control)] no-underline transition-opacity hover:opacity-90"
                 style="
                   border-color: rgba(255, 255, 255, 0.45);
                   color: #fff;
@@ -144,7 +140,12 @@
             class="mirror-fallback relative overflow-hidden border rounded-[var(--radius-card)] px-6 py-10 sm:py-12"
             style="border-color: var(--rule); background: var(--band-b)"
           >
-            <div class="mirror-fallback-glow" aria-hidden="true" />
+            <div class="mirror-fallback-bars" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
             <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
               <div class="space-y-1.5">
                 <p class="text-sm" style="color: var(--ink-secondary)">
@@ -153,12 +154,7 @@
               </div>
               <NuxtLink
                 :to="`/upload/concerts/new?id=${concert.id}`"
-                class="px-3.5 py-2 text-xs font-medium border rounded-[var(--radius-control)]"
-                style="
-                  border-color: var(--accent);
-                  color: var(--accent);
-                  background: var(--accent-soft);
-                "
+                class="btn-editorial no-underline"
               >
                 串連曲庫作品 →
               </NuxtLink>
@@ -214,25 +210,20 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-3 flex-shrink-0">
-              <div
-                class="text-xs font-mono px-3 py-1.5 border rounded-[var(--radius-control)]"
-                style="border-color: var(--rule); color: var(--ink-secondary)"
-              >
-                已串連 {{ linkedCount }} / {{ items.length }} 首可聽
-              </div>
+              <span class="text-xs font-mono" style="color: var(--ink-muted)">
+                已串連 {{ linkedCount }} / {{ items.length }} 首
+              </span>
 
               <button
                 v-if="linkedCount > 0 && linkedCount < items.length"
                 type="button"
-                class="px-3 py-1.5 text-xs border rounded-[var(--radius-control)] cursor-pointer transition-colors"
-                :style="{
-                  borderColor: onlyLinked ? 'var(--accent)' : 'var(--rule-strong)',
-                  background: onlyLinked ? 'var(--accent-soft)' : 'transparent',
-                  color: onlyLinked ? 'var(--accent)' : 'var(--ink-secondary)',
-                }"
+                class="chip-editorial"
+                :class="{ 'is-active': onlyLinked }"
+                :aria-pressed="onlyLinked"
                 @click="onlyLinked = !onlyLinked"
               >
-                {{ onlyLinked ? '✓ 僅顯示可聽曲目' : '顯示完整演出曲序' }}
+                <Check v-if="onlyLinked" class="w-3.5 h-3.5" :stroke-width="1.5" aria-hidden="true" />
+                <span>{{ onlyLinked ? '僅顯示可聽曲目' : '篩選可聽曲目' }}</span>
               </button>
             </div>
           </div>
@@ -253,14 +244,11 @@
               class="flex items-baseline justify-between gap-2 pb-2 border-b"
               style="border-color: var(--rule-strong)"
             >
-              <h2
-                class="text-xs font-mono tracking-[0.14em] uppercase"
-                style="color: var(--accent)"
-              >
+              <h2 class="text-xs font-mono font-medium" style="color: var(--accent)">
                 {{ group.section }}
               </h2>
               <span class="text-xs font-mono" style="color: var(--ink-muted)">
-                {{ group.items.length }} TRACKS
+                {{ group.items.length }} 首
               </span>
             </div>
 
@@ -287,14 +275,11 @@
                   {{ String(item.sort_order).padStart(2, '0') }}
                 </span>
 
-                <!-- Thumbnail -->
-                <div class="flex items-center justify-center">
+                <!-- Thumbnail (uniform 16:9 slot aligned across all rows) -->
+                <div class="flex items-center">
                   <div
                     v-if="item.song?.youtube_video_id"
-                    class="art-frame overflow-hidden"
-                    :class="
-                      item.song.cover_aspect === '1:1' ? 'w-10 aspect-square' : 'w-16 aspect-video'
-                    "
+                    class="art-frame w-16 h-9 overflow-hidden flex-shrink-0"
                   >
                     <img
                       :src="getThumbUrl(item.song.youtube_video_id)"
@@ -308,7 +293,7 @@
                   </div>
                   <div
                     v-else
-                    class="w-16 h-9 flex items-center justify-center border rounded-[var(--radius-media)] text-[11px] font-mono"
+                    class="w-16 h-9 flex items-center justify-center border rounded-[var(--radius-media)] text-xs font-mono flex-shrink-0"
                     style="
                       border-color: var(--rule);
                       color: var(--ink-muted);
@@ -321,12 +306,12 @@
 
                 <!-- Title & Note -->
                 <div class="min-w-0">
-                  <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                  <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                     <NuxtLink
                       v-if="item.song_id"
                       lang="ja"
                       :to="`/player/${item.song_id}`"
-                      class="text-sm sm:text-base font-semibold hover:underline underline-offset-4 truncate"
+                      class="text-sm sm:text-base font-medium no-underline hover:underline underline-offset-4 truncate"
                       style="color: var(--ink-primary)"
                     >
                       {{ item.display_title }}
@@ -347,32 +332,24 @@
 
                   <p
                     v-if="item.song && item.song.title !== item.display_title"
-                    class="text-[11px] mt-0.5 truncate"
+                    class="text-xs mt-0.5 truncate"
                     style="color: var(--ink-muted)"
                   >
                     收錄曲目：<span lang="ja">{{ item.song.title }}</span>
                   </p>
                 </div>
 
-                <!-- Action / Archival Status -->
+                <!-- Action / Archival Status (quiet at rest; accent on hover/sync) -->
                 <div class="flex-shrink-0 text-right">
                   <NuxtLink
                     v-if="item.song_id"
                     :to="`/player/${item.song_id}`"
-                    class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-mono border rounded-[var(--radius-control)] transition-colors"
-                    style="
-                      border-color: var(--accent);
-                      color: var(--accent);
-                      background: var(--accent-soft);
-                    "
+                    class="setlist-play-link no-underline"
                   >
-                    <span>進入播放器 ↗</span>
+                    <span>播放</span>
+                    <span aria-hidden="true">↗</span>
                   </NuxtLink>
-                  <span
-                    v-else
-                    class="inline-block px-2 py-0.5 text-[11px] font-mono border rounded-[var(--radius-control)]"
-                    style="border-color: var(--rule); color: var(--ink-muted)"
-                  >
+                  <span v-else class="text-xs" style="color: var(--ink-muted)">
                     純曲目紀錄
                   </span>
                 </div>
@@ -386,6 +363,7 @@
 </template>
 
 <script setup lang="ts">
+import { Check } from 'lucide-vue-next'
 import type { ConcertItemRecord } from '~/composables/useDatabase'
 
 const route = useRoute()
@@ -621,27 +599,27 @@ useHead({
 }
 
 .stage-slit::before {
-  content: attr(data-order);
+  content: attr(data-num);
   position: absolute;
   bottom: 8px;
-  left: 8px;
-  right: 8px;
-  max-width: max-content;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 8px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   z-index: 3;
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.06em;
-  color: #fff;
-  background: rgba(14, 15, 18, 0.66);
-  padding: 2px 6px;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  padding: 2px 4px;
   border-radius: var(--radius-control);
-  opacity: 0.85;
+  opacity: 0.78;
   transition:
-    opacity 0.2s ease,
-    background-color 0.2s ease;
+    opacity 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out);
 }
 
 .mirror-stage.has-active .stage-slit:not(.is-highlighted) {
@@ -649,7 +627,7 @@ useHead({
 }
 
 .mirror-stage .stage-slit.is-highlighted {
-  flex-grow: 1.9 !important;
+  flex-grow: 2.2 !important;
   opacity: 1;
   z-index: 2;
 }
@@ -664,36 +642,80 @@ useHead({
 }
 
 .mirror-stage .stage-slit.is-highlighted::before {
+  content: attr(data-order);
+  left: 8px;
+  right: 8px;
+  transform: none;
+  max-width: calc(100% - 16px);
+  padding: 3px 6px;
+  color: var(--on-accent);
+  text-shadow: none;
   background: var(--accent);
   opacity: 1;
 }
 
-.mirror-fallback-glow {
+.mirror-fallback-bars {
   position: absolute;
   inset: 0;
+  display: grid;
+  grid-template-columns: 18% 12% 24% 1fr;
   pointer-events: none;
-  background: radial-gradient(ellipse 65% 80% at 22% 40%, var(--accent-soft), transparent 70%);
+  opacity: 0.55;
+}
+
+.mirror-fallback-bars span:nth-child(1) {
+  background: var(--band-c);
+}
+
+.mirror-fallback-bars span:nth-child(2) {
+  background: transparent;
+}
+
+.mirror-fallback-bars span:nth-child(3) {
+  background: var(--band-a);
+}
+
+.mirror-fallback-bars span:nth-child(4) {
+  background: transparent;
 }
 
 .setlist-row {
   display: grid;
   grid-template-columns: 28px 64px 1fr auto;
-  gap: 14px;
+  gap: 16px;
   align-items: center;
-  padding: 11px 8px;
-  transition: background-color 0.15s ease;
+  padding: 12px 8px;
+  transition: background-color 0.16s var(--ease-out);
 }
 
 .setlist-row.is-linked:hover,
 .setlist-row.is-synced {
-  background-color: var(--accent-soft);
+  background-color: var(--hover-surface);
+}
+
+.setlist-play-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  border-radius: var(--radius-control);
+  transition: color 0.16s var(--ease-out);
+}
+
+.setlist-row.is-linked:hover .setlist-play-link,
+.setlist-row.is-synced .setlist-play-link,
+.setlist-play-link:hover {
+  color: var(--accent);
 }
 
 @media (max-width: 600px) {
   .setlist-row {
-    grid-template-columns: 24px 52px 1fr auto;
-    gap: 10px;
-    padding: 10px 4px;
+    grid-template-columns: 24px 56px 1fr auto;
+    gap: 12px;
+    padding: 12px 4px;
   }
 }
 </style>

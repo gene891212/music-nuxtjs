@@ -3,7 +3,7 @@
     <!-- Hero Section: Blue Period Multi-Angle Mirror Collage -->
     <section
       v-if="!isSearching"
-      class="grid grid-cols-1 lg:grid-cols-[1.18fr_1fr] gap-8 lg:gap-12 items-center py-8 sm:py-11 border-b"
+      class="grid grid-cols-1 lg:grid-cols-[1.18fr_1fr] gap-8 lg:gap-12 items-center py-8 sm:py-12 border-b"
       style="border-color: var(--rule)"
       aria-label="焦點曲目"
     >
@@ -88,27 +88,33 @@
             class="grid grid-cols-5 gap-1.5 w-full max-w-[240px] mb-4 opacity-70"
             aria-hidden="true"
           >
-            <div class="h-16 rounded-[1px]" style="background: var(--band-c)" />
-            <div class="h-20 -mt-2 rounded-[1px]" style="background: var(--accent-soft)" />
-            <div class="h-16 rounded-[1px]" style="background: var(--accent)" />
-            <div class="h-18 mt-1 rounded-[1px]" style="background: var(--band-c)" />
-            <div class="h-14 mt-2 rounded-[1px]" style="background: var(--rule-strong)" />
+            <div class="h-16 rounded-[var(--radius-control)]" style="background: var(--band-c)" />
+            <div
+              class="h-20 -mt-2 rounded-[var(--radius-control)]"
+              style="background: var(--accent-soft)"
+            />
+            <div class="h-16 rounded-[var(--radius-control)]" style="background: var(--accent)" />
+            <div
+              class="h-20 mt-1 rounded-[var(--radius-control)]"
+              style="background: var(--band-c)"
+            />
+            <div
+              class="h-14 mt-2 rounded-[var(--radius-control)]"
+              style="background: var(--rule-strong)"
+            />
           </div>
-          <p
-            class="font-editorial text-lg font-bold tracking-wider"
-            style="color: var(--ink-primary)"
-          >
-            音帖 · 曲庫尚未建立封面
+          <p class="font-editorial text-lg font-bold" style="color: var(--ink-primary)">
+            尚未收錄焦點封面
           </p>
           <p class="text-xs mt-1" style="color: var(--ink-secondary)">
-            新增歌曲與 YouTube 連結後，這裡將呈現《藍色時期》多角度鏡面視覺
+            新增歌曲與 YouTube 連結後，焦點曲目會顯示在這裡。
           </p>
         </div>
 
         <!-- Hero Pagination & Prev/Next Controls -->
         <div
           v-if="heroPool.length > 0"
-          class="mt-3 flex items-center justify-center gap-1 text-[11px] font-mono"
+          class="mt-4 flex items-center justify-center gap-1 text-xs font-mono"
           style="color: var(--ink-muted)"
         >
           <button
@@ -119,7 +125,7 @@
             title="上一首精選"
             @click="prevHeroSong"
           >
-            <ChevronLeft class="w-4 h-4" aria-hidden="true" />
+            <ChevronLeft class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
           </button>
 
           <button
@@ -143,15 +149,15 @@
             title="下一首精選"
             @click="nextHeroSong"
           >
-            <ChevronRight class="w-4 h-4" aria-hidden="true" />
+            <ChevronRight class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       <!-- Right: Featured Track Editorial Focus -->
-      <div v-if="heroSong" class="hero-info space-y-4">
-        <div class="flex items-center gap-2.5 text-xs">
-          <span class="font-mono tracking-[0.14em]" style="color: var(--accent)">
+      <div v-if="heroSong" class="space-y-4">
+        <div class="flex items-center gap-2 text-xs">
+          <span class="font-mono" style="color: var(--accent)">
             {{ String(heroIndex + 1).padStart(2, '0') }} /
             {{ String(heroPool.length).padStart(2, '0') }}
           </span>
@@ -212,8 +218,71 @@
       </div>
     </section>
 
+    <!-- Live Setlists Section (Method 05 Commemorative Tickets) -->
+    <section v-if="!isSearching" class="py-8 sm:py-10 space-y-5" aria-label="現場巡演歌單">
+      <div
+        class="flex flex-wrap items-end justify-between gap-3 border-b pb-3"
+        style="border-color: var(--rule)"
+      >
+        <div class="flex items-baseline gap-3">
+          <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary)">
+            現場歌單
+          </h2>
+          <span class="text-xs font-mono" style="color: var(--ink-muted)">
+            {{ concerts.length }} 場專場紀錄
+          </span>
+        </div>
+      </div>
+
+      <!-- Up to 5 recent commemorative tickets -->
+      <div v-if="recentConcerts.length > 0" class="space-y-6">
+        <div class="space-y-4">
+          <ConcertTicketCard
+            v-for="(concert, idx) in recentConcerts"
+            :key="concert.id"
+            :concert="concert"
+            :serial-index="idx"
+            heading-tag="h3"
+          />
+        </div>
+
+        <div class="pt-1 flex justify-center">
+          <NuxtLink to="/concerts" class="load-more-btn no-underline">
+            <span>查看全部</span>
+            <template v-if="remainingConcertsCount > 0">
+              <span class="load-more-sep" aria-hidden="true">·</span>
+              <span class="load-more-count font-mono">還有 {{ remainingConcertsCount }} 場</span>
+            </template>
+          </NuxtLink>
+        </div>
+      </div>
+
+      <!-- Empty Concerts Callout -->
+      <div
+        v-else
+        class="surface-card px-6 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
+        <div class="space-y-1">
+          <p class="font-editorial text-base font-bold" style="color: var(--ink-primary)">
+            尚未登錄現場巡演歌單
+          </p>
+          <p class="text-xs" style="color: var(--ink-secondary)">
+            建立專場 Setlist 後，這裡會以紀念票券形式展示曲序並串連曲庫中的雙語播放器。
+          </p>
+        </div>
+        <NuxtLink to="/upload/concerts/new" class="btn-editorial no-underline flex-shrink-0">
+          新增現場歌單
+        </NuxtLink>
+      </div>
+    </section>
+
     <!-- Curated Songs Grid -->
-    <section class="py-8 sm:py-10 space-y-5" aria-label="精選曲庫">
+    <section
+      class="pt-8 sm:pt-10 space-y-5"
+      :class="{ 'border-t': !isSearching }"
+      :style="!isSearching ? { borderColor: 'var(--rule-strong)' } : undefined"
+      aria-label="精選曲庫"
+    >
       <div
         class="flex flex-wrap items-end justify-between gap-3 border-b pb-3"
         style="border-color: var(--rule)"
@@ -278,64 +347,6 @@
             前往新增第一首歌曲
           </NuxtLink>
         </div>
-      </div>
-    </section>
-
-    <!-- Live Setlists Section (Method 05 Commemorative Tickets) -->
-    <section
-      class="pt-8 sm:pt-10 border-t space-y-5"
-      style="border-color: var(--rule-strong)"
-      aria-label="現場巡演歌單"
-    >
-      <div
-        class="flex flex-wrap items-end justify-between gap-3 border-b pb-3"
-        style="border-color: var(--rule)"
-      >
-        <div class="flex items-baseline gap-3">
-          <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary)">
-            現場歌單
-          </h2>
-          <span class="text-xs font-mono" style="color: var(--ink-muted)">
-            {{ concerts.length }} 場專場紀錄
-          </span>
-        </div>
-
-        <NuxtLink
-          to="/concerts"
-          class="text-xs font-mono no-underline hover:underline underline-offset-4"
-          style="color: var(--accent)"
-        >
-          查看全部票券 →
-        </NuxtLink>
-      </div>
-
-      <!-- Up to 3 recent commemorative tickets -->
-      <div v-if="recentConcerts.length > 0" class="space-y-4">
-        <ConcertTicketCard
-          v-for="(concert, idx) in recentConcerts"
-          :key="concert.id"
-          :concert="concert"
-          :serial-index="idx"
-          heading-tag="h3"
-        />
-      </div>
-
-      <!-- Empty Concerts Callout -->
-      <div
-        v-else
-        class="surface-card px-6 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-      >
-        <div class="space-y-1">
-          <p class="font-editorial text-base font-bold" style="color: var(--ink-primary)">
-            尚未登錄現場巡演歌單
-          </p>
-          <p class="text-xs" style="color: var(--ink-secondary)">
-            建立專場 Setlist 後，這裡會以紀念票券形式展示曲序並串連曲庫中的雙語播放器。
-          </p>
-        </div>
-        <NuxtLink to="/upload/concerts/new" class="btn-editorial no-underline flex-shrink-0">
-          新增現場歌單
-        </NuxtLink>
       </div>
     </section>
   </main>
@@ -780,7 +791,13 @@ const resetFilters = () => {
   visibleCount.value = INITIAL_SONGS_COUNT
 }
 
-const recentConcerts = computed<ConcertRecord[]>(() => concerts.value.slice(0, 3))
+const RECENT_CONCERTS_COUNT = 5
+const recentConcerts = computed<ConcertRecord[]>(() =>
+  concerts.value.slice(0, RECENT_CONCERTS_COUNT)
+)
+const remainingConcertsCount = computed(() =>
+  Math.max(0, concerts.value.length - recentConcerts.value.length)
+)
 
 useHead({
   title: '音帖 · 日語歌詞與現場紀錄',
@@ -852,7 +869,7 @@ useHead({
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 18px;
+  gap: 8px 16px;
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
@@ -861,7 +878,7 @@ useHead({
 .hero-credit-pair {
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
 }
 
 .hero-credit-pair dt {
@@ -875,16 +892,10 @@ useHead({
   font-weight: 500;
 }
 
-@media (max-width: 1023px) {
-  .hero-info {
-    min-block-size: 196px;
-  }
-}
-
 .load-more-btn {
   min-block-size: 36px;
   min-inline-size: 44px;
-  padding: 0 14px;
+  padding: 0 16px;
   border-radius: var(--radius-control);
   border: 1px solid var(--rule-strong);
   background: transparent;
@@ -897,7 +908,7 @@ useHead({
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .load-more-sep {
@@ -930,31 +941,31 @@ useHead({
 @media (prefers-reduced-motion: no-preference) {
   .hero-nav-btn {
     transition:
-      background-color 0.15s ease,
-      color 0.15s ease,
-      transform 0.12s ease;
+      background-color 0.16s var(--ease-out),
+      color 0.16s var(--ease-out),
+      transform 0.14s var(--ease-out);
   }
 
   .hero-nav-btn:active {
-    transform: scale(0.94);
+    transform: scale(0.96);
   }
 
   .hero-dot-btn {
     transition:
-      color 0.15s ease,
-      border-color 0.15s ease;
+      color 0.16s var(--ease-out),
+      border-color 0.16s var(--ease-out);
   }
 
   .load-more-btn {
     transition:
-      background-color 0.15s ease,
-      border-color 0.15s ease,
-      color 0.15s ease,
-      transform 0.12s ease;
+      background-color 0.16s var(--ease-out),
+      border-color 0.16s var(--ease-out),
+      color 0.16s var(--ease-out),
+      transform 0.14s var(--ease-out);
   }
 
   .load-more-btn:active {
-    transform: scale(0.96);
+    transform: scale(0.98);
   }
 }
 

@@ -23,7 +23,9 @@
   --danger-soft: light-dark(rgba(180, 35, 24, 0.08), rgba(249, 112, 102, 0.14));
   --hover-surface: light-dark(rgba(20, 21, 24, 0.04), rgba(240, 241, 244, 0.055));
   --cover-edge: light-dark(rgba(20, 21, 24, 0.08), rgba(255, 255, 255, 0.1));
-  --cover-shadow: 0 4px 18px -6px light-dark(rgba(20, 21, 24, 0.14), rgba(0, 0, 0, 0.48));
+  --cover-shadow: light-dark(0 1px 2px rgba(20, 21, 24, 0.06), none);
+  --elevated-shadow: light-dark(0 8px 24px rgba(20, 21, 24, 0.08), 0 8px 24px rgba(0, 0, 0, 0.36));
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Radius scale (editorial, near-square): controls & media 2px, cards 3px */
   --radius-control: 2px;
@@ -63,10 +65,16 @@
     font-family: var(--font-sans);
     background-color: var(--bg-clean);
     color: var(--ink-primary);
+    line-height: 1.6;
+    line-break: strict;
     -webkit-font-smoothing: antialiased;
     font-feature-settings:
       'rlig' 1,
       'calt' 1;
+  }
+
+  h1 {
+    text-wrap: balance;
   }
 
   [lang='ja'] {
@@ -150,42 +158,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Mode B 首屏微光 — cobalt + slate top atmospheric wash */
+/* Subtle top vertical tonal veil (pure neutral, no radial hue wash) */
 .hero-glow-bg {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 620px;
+  height: 480px;
   pointer-events: none;
   z-index: 0;
-  background:
-    radial-gradient(ellipse 68% 72% at 28% 36%, var(--band-tint), transparent 72%),
-    linear-gradient(
-      90deg,
-      transparent 0%,
-      transparent 12%,
-      var(--band-b) 12%,
-      var(--band-b) 40%,
-      transparent 40%,
-      transparent 62%,
-      var(--band-b) 62%,
-      var(--band-b) 88%,
-      transparent 88%
-    );
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.85) 58%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.85) 58%, transparent 100%);
-  transition: background 0.5s ease;
-}
-
-/* Subtle plaster paper grain overlay */
-.paper-grain {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background: linear-gradient(180deg, var(--band-b) 0%, transparent 100%);
+  opacity: 0.45;
+  transition: background 0.4s var(--ease-out);
 }
 
 /* Soft inset hairline cover frame (zero dark border-box bleed) */
@@ -194,7 +178,7 @@
   overflow: hidden;
   border-radius: var(--radius-media);
   background: var(--band-b);
-  box-shadow: 0 2px 10px -4px light-dark(rgba(20, 21, 24, 0.1), rgba(0, 0, 0, 0.45));
+  box-shadow: var(--cover-shadow);
 }
 
 .art-frame::after {
@@ -214,7 +198,7 @@
   display: block;
   /* Slight overscan crops 1-3px edge bleed on YouTube Music 1:1 thumbnails */
   transform: scale(1.02);
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.18s var(--ease-out);
 }
 
 /* Blue Period multi-angle mirror hero */
@@ -224,7 +208,7 @@
   overflow: hidden;
   border-radius: var(--radius-media);
   background: var(--band-b);
-  box-shadow: 0 4px 18px -8px light-dark(rgba(20, 21, 24, 0.12), rgba(0, 0, 0, 0.48));
+  box-shadow: var(--cover-shadow);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -302,34 +286,34 @@
 
 /* Method 05 Commemorative Admission Ticket & Perforated Stub */
 .ticket-stub {
+  --ticket-h: 232px;
   position: relative;
   width: 100%;
+  height: var(--ticket-h);
   display: grid;
   grid-template-columns: 1fr 216px;
   background: var(--bg-elevated);
   border: 1px solid var(--rule);
   border-radius: var(--radius-card);
-  box-shadow: 0 4px 16px -8px light-dark(rgba(20, 21, 24, 0.1), rgba(0, 0, 0, 0.48));
-  transition:
-    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.2s ease;
+  box-shadow: var(--cover-shadow);
+  transition: border-color 0.16s var(--ease-out);
 }
 
 .ticket-stub:hover {
-  transform: translateY(-2px);
   border-color: var(--rule-strong);
 }
 
 .ticket-main {
   display: grid;
-  grid-template-columns: clamp(148px, 16vw, 188px) minmax(0, 1fr);
+  grid-template-columns: var(--ticket-h) minmax(0, 1fr);
   min-width: 0;
+  height: 100%;
 }
 
-/* Full-bleed 1:1 cover flush with the left ticket edge */
+/* Full-bleed exact 1:1 cover flush with the left ticket edge */
 .ticket-spine {
   position: relative;
-  width: 100%;
+  width: var(--ticket-h);
   height: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
@@ -345,11 +329,6 @@
   object-fit: cover;
   object-position: center;
   display: block;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.ticket-stub:hover .ticket-spine img {
-  transform: scale(1.04);
 }
 
 .ticket-spine::after {
@@ -366,15 +345,16 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
+  min-height: 0;
 }
 
 .ticket-fields {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px 16px;
-  padding-top: 10px;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
+  gap: 12px 24px;
+  padding-top: 12px;
   border-top: 1px solid var(--rule);
 }
 
@@ -450,16 +430,29 @@
   min-width: 0;
 }
 
+@media (max-width: 1023px) {
+  .ticket-stub {
+    --ticket-h: 212px;
+  }
+
+  .ticket-body {
+    padding: 14px 16px;
+  }
+}
+
 @media (max-width: 767px) {
   .ticket-stub {
+    height: auto;
     grid-template-columns: 1fr;
   }
 
   .ticket-main {
+    height: auto;
     grid-template-columns: minmax(0, 1fr);
   }
 
   .ticket-spine {
+    width: 100%;
     height: auto;
     aspect-ratio: 2 / 1;
     border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
@@ -474,7 +467,8 @@
   }
 
   .ticket-fields {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 12px 16px;
   }
 
   .ticket-stub-right {
@@ -487,7 +481,21 @@
 
   .ticket-stub-right::before,
   .ticket-stub-right::after {
-    content: none;
+    top: -9px;
+    bottom: auto;
+    border-color: transparent;
+  }
+
+  .ticket-stub-right::before {
+    left: -9px;
+    right: auto;
+    border-right-color: var(--rule);
+  }
+
+  .ticket-stub-right::after {
+    left: auto;
+    right: -9px;
+    border-left-color: var(--rule);
   }
 
   .ticket-qr {
@@ -564,18 +572,18 @@
     justify-content: center;
     gap: 0.5rem;
     padding: 0.5rem 1rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 500;
-    letter-spacing: 0.08em;
+    letter-spacing: 0;
     border: 1px solid var(--rule-strong);
     border-radius: var(--radius-control);
     background-color: transparent;
     color: var(--ink-primary);
     transition:
-      border-color 0.15s ease,
-      background-color 0.15s ease,
-      color 0.15s ease,
-      transform 0.15s ease;
+      border-color 0.16s var(--ease-out),
+      background-color 0.16s var(--ease-out),
+      color 0.16s var(--ease-out),
+      transform 0.14s var(--ease-out);
   }
 
   .btn-editorial:hover {
@@ -594,16 +602,16 @@
     justify-content: center;
     gap: 0.5rem;
     padding: 0.5rem 1.25rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.01em;
     border: 1px solid var(--ink-primary);
     border-radius: var(--radius-control);
     background-color: var(--ink-primary);
     color: var(--bg-clean);
     transition:
-      opacity 0.15s ease,
-      transform 0.15s ease;
+      opacity 0.16s var(--ease-out),
+      transform 0.14s var(--ease-out);
   }
 
   .btn-editorial-primary:hover {
@@ -620,17 +628,17 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.5rem 1.125rem;
-    font-size: 0.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.01em;
     border: 1px solid var(--accent);
     border-radius: var(--radius-control);
     background-color: var(--accent);
     color: var(--on-accent);
     transition:
-      opacity 0.15s ease,
-      transform 0.15s ease;
+      opacity 0.16s var(--ease-out),
+      transform 0.14s var(--ease-out);
   }
 
   .btn-editorial-accent:hover {

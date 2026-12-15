@@ -59,7 +59,7 @@ export default defineEventHandler(async () => {
         row.song_title &&
         row.youtube_video_id &&
         !stats.seenSongIds.has(row.song_id) &&
-        stats.preview_songs.length < 10
+        stats.preview_songs.length < 12
       ) {
         stats.seenSongIds.add(row.song_id)
         stats.preview_songs.push({

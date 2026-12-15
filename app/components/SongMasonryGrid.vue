@@ -13,15 +13,15 @@
               class="art-frame w-full"
               :class="item.song.cover_aspect === '1:1' ? 'aspect-square' : 'aspect-video'"
             >
-              <img
-                :src="getThumbUrl(item.song.youtube_video_id)"
-                :data-yt-thumb="item.song.youtube_video_id || undefined"
-                :alt="item.song.title"
-                loading="lazy"
-                class="group-hover:scale-[1.05]"
-                @load="handleThumbLoad($event, item.song.youtube_video_id)"
-                @error="advanceThumbFallback(item.song.youtube_video_id, $event)"
-              />
+                <img
+                  :src="getThumbUrl(item.song.youtube_video_id)"
+                  :data-yt-thumb="item.song.youtube_video_id || undefined"
+                  :alt="item.song.title"
+                  loading="lazy"
+                  class="group-hover:opacity-90"
+                  @load="handleThumbLoad($event, item.song.youtube_video_id)"
+                  @error="advanceThumbFallback(item.song.youtube_video_id, $event)"
+                />
             </div>
 
             <div class="pt-2 space-y-0.5 min-w-0">
@@ -29,7 +29,7 @@
                 class="text-sm font-semibold truncate group-hover:underline underline-offset-4"
                 style="color: var(--ink-primary)"
               >
-                <span class="font-mono text-[11px] mr-1.5" style="color: var(--accent)">
+                <span class="font-mono text-xs mr-1.5" style="color: var(--accent)">
                   {{ String(item.index + 1).padStart(2, '0') }}
                 </span>
                 <span lang="ja">{{ item.song.title }}</span>
@@ -60,7 +60,7 @@
             :data-yt-thumb="song.youtube_video_id || undefined"
             :alt="song.title"
             loading="lazy"
-            class="group-hover:scale-[1.05]"
+            class="group-hover:opacity-90"
             @load="handleThumbLoad($event, song.youtube_video_id)"
             @error="advanceThumbFallback(song.youtube_video_id, $event)"
           />
@@ -84,7 +84,7 @@
         <div
           v-if="song.album_title"
           lang="ja"
-          class="hidden sm:block text-[11px] truncate max-w-[180px]"
+          class="hidden sm:block text-xs truncate max-w-[180px]"
           style="color: var(--ink-muted)"
         >
           {{ song.album_title }}

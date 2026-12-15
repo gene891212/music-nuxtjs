@@ -7,7 +7,7 @@
       :aria-pressed="selectedArtist === 'ALL'"
       @click="selectArtist('ALL')"
     >
-      <span>全部歌手</span>
+      <span>{{ allLabel }}</span>
       <span class="ml-1 font-mono opacity-75">({{ totalCount }})</span>
     </button>
 
@@ -133,11 +133,13 @@ const props = withDefaults(
     totalCount: number
     desktopLimit?: number
     mobileLimit?: number
+    allLabel?: string
     label?: string
   }>(),
   {
     desktopLimit: 6,
     mobileLimit: 3,
+    allLabel: '全部歌手',
     label: '歌手篩選',
   }
 )
