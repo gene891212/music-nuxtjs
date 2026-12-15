@@ -70,7 +70,7 @@
                 :aria-valuemin="0"
                 :aria-valuemax="effectiveDurationMs"
                 :aria-valuenow="Math.round(displayTimeMs)"
-                :aria-valuetext="`${formatMs(displayTimeMs)} / ${formatMs(effectiveDurationMs)}`"
+                :aria-valuetext="`${formatShortMs(displayTimeMs)} / ${formatShortMs(effectiveDurationMs)}`"
                 @pointerdown="onScrubberPointerDown"
                 @pointermove="onScrubberPointerMove"
                 @pointerup="onScrubberPointerUp"
@@ -87,8 +87,8 @@
               </div>
 
               <div class="timecode-row font-mono">
-                <span>{{ formatMs(displayTimeMs) }}</span>
-                <span>{{ formatMs(effectiveDurationMs) }}</span>
+                <span>{{ formatShortMs(displayTimeMs) }}</span>
+                <span>{{ formatShortMs(effectiveDurationMs) }}</span>
               </div>
             </div>
 
@@ -105,7 +105,7 @@
                   aria-label="單句循環重複"
                   @click="toggleRepeatCurrentLine"
                 >
-                  <Repeat1 class="w-4 h-4" aria-hidden="true" />
+                  <Repeat1 class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
                 </button>
 
                 <button
@@ -130,7 +130,7 @@
                   aria-label="上一句歌詞"
                   @click="goToPreviousLine"
                 >
-                  <ChevronsLeft class="w-[18px] h-[18px]" aria-hidden="true" />
+                  <ChevronsLeft class="w-[18px] h-[18px]" :stroke-width="1.5" aria-hidden="true" />
                 </button>
 
                 <button
@@ -152,7 +152,7 @@
                   aria-label="下一句歌詞"
                   @click="goToNextLine"
                 >
-                  <ChevronsRight class="w-[18px] h-[18px]" aria-hidden="true" />
+                  <ChevronsRight class="w-[18px] h-[18px]" :stroke-width="1.5" aria-hidden="true" />
                 </button>
               </div>
 
@@ -166,8 +166,13 @@
                     title="靜音切換"
                     @click="toggleMute"
                   >
-                    <VolumeX v-if="effectiveVolume === 0" class="w-4 h-4" aria-hidden="true" />
-                    <Volume2 v-else class="w-4 h-4" aria-hidden="true" />
+                    <VolumeX
+                      v-if="effectiveVolume === 0"
+                      class="w-4 h-4"
+                      :stroke-width="1.5"
+                      aria-hidden="true"
+                    />
+                    <Volume2 v-else class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
                   </button>
                   <input
                     type="range"
@@ -260,20 +265,11 @@
               </template>
             </h1>
 
-            <div
-              v-if="
-                currentTitleTranslation || currentSongData.artist || currentSongData.album_title
-              "
-              class="song-subline"
-            >
-              <span v-if="currentTitleTranslation" class="song-translated-title">
-                {{ currentTitleTranslation }}
-              </span>
-              <span
-                v-if="currentTitleTranslation && currentSongData.artist"
-                class="song-meta-sep"
-                aria-hidden="true"
-              />
+            <p v-if="currentTitleTranslation" class="song-translated-line">
+              {{ currentTitleTranslation }}
+            </p>
+
+            <div v-if="currentSongData.artist || currentSongData.album_title" class="song-subline">
               <NuxtLink
                 v-if="currentSongData.artist"
                 lang="ja"
@@ -283,14 +279,32 @@
                 {{ currentSongData.artist }}
               </NuxtLink>
               <template v-if="currentSongData.album_title">
-                <span
-                  v-if="currentTitleTranslation || currentSongData.artist"
-                  class="song-meta-sep"
-                  aria-hidden="true"
-                />
-                <span lang="ja" class="song-album">{{ currentSongData.album_title }}</span>
+                <span v-if="currentSongData.artist" class="song-meta-dot" aria-hidden="true"
+                  >·</span
+                >
+                <span lang="ja" class="song-album"
+                  ><span class="song-album-bracket" aria-hidden="true">《</span
+                  ><span class="song-album-name">{{ currentSongData.album_title }}</span
+                  ><span class="song-album-bracket" aria-hidden="true">》</span></span
+                >
               </template>
             </div>
+
+            <!-- Inline Credits (grouped with centered stage header above divider) -->
+            <dl v-if="hasCredits" class="credits-inline">
+              <div v-if="currentSongData.composer" class="credit-pair">
+                <dt>作曲</dt>
+                <dd lang="ja">{{ currentSongData.composer }}</dd>
+              </div>
+              <div v-if="currentSongData.lyricist" class="credit-pair">
+                <dt>作詞</dt>
+                <dd lang="ja">{{ currentSongData.lyricist }}</dd>
+              </div>
+              <div v-if="currentSongData.arranger" class="credit-pair">
+                <dt>編曲</dt>
+                <dd lang="ja">{{ currentSongData.arranger }}</dd>
+              </div>
+            </dl>
           </header>
 
           <!-- Mobile Segmented Switcher (v3 style, hidden on desktop) -->
@@ -551,31 +565,10 @@
           :class="{ 'mobile-panel-hidden': mobileTab !== 'info' }"
           aria-label="曲目創作與典藏資訊"
         >
-          <!-- Inline Credits -->
-          <dl v-if="hasCredits" class="credits-inline">
-            <div v-if="currentSongData.composer" class="credit-pair">
-              <dt>作曲</dt>
-              <dd lang="ja">{{ currentSongData.composer }}</dd>
-            </div>
-            <div v-if="currentSongData.lyricist" class="credit-pair">
-              <dt>作詞</dt>
-              <dd lang="ja">{{ currentSongData.lyricist }}</dd>
-            </div>
-            <div v-if="currentSongData.arranger" class="credit-pair">
-              <dt>編曲</dt>
-              <dd lang="ja">{{ currentSongData.arranger }}</dd>
-            </div>
-          </dl>
-
           <!-- Lyrics Version Provenance & Edit Action (All Available Versions) -->
           <div class="notes-group">
             <div class="notes-group-head">
-              <div class="notes-heading-row">
-                <h2 class="notes-heading">歌詞版本</h2>
-                <span v-if="availableVersions.length > 1" class="notes-count font-mono">
-                  {{ availableVersions.length }}
-                </span>
-              </div>
+              <h2 class="notes-heading">歌詞版本</h2>
               <NuxtLink
                 :to="`/upload/lyrics/new?songId=${currentSongData.id}`"
                 class="notes-action-link no-underline"
@@ -637,8 +630,8 @@
                   >
                     <span>備註</span>
                     <ChevronDown
-                      :size="12"
-                      :stroke-width="2"
+                      :size="14"
+                      :stroke-width="1.5"
                       class="provenance-note-chevron"
                       :class="{ 'is-open': isNoteExpanded(version.id) }"
                     />
@@ -654,6 +647,9 @@
                 </p>
               </div>
             </div>
+            <p v-else class="text-xs m-0" style="color: var(--ink-muted)">
+              尚未建立歌詞版本。
+            </p>
           </div>
 
           <!-- Related Versions (v3 wrapping pills, does not occupy full row) -->
@@ -805,7 +801,7 @@
       <div class="flex items-center justify-between gap-3">
         <span>{{ toastMessage }}</span>
         <button type="button" class="toast-close-btn" aria-label="關閉提示" @click="dismissToast">
-          ✕
+          <X class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -823,6 +819,7 @@ import {
   Repeat1,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-vue-next'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type {
@@ -1104,14 +1101,6 @@ const getSublines = (line: LyricsLine): string[] => {
 }
 
 // Time & Formatting Helpers
-const formatMs = (ms: number): string => {
-  const clamped = Math.max(0, ms)
-  const mins = Math.floor(clamped / 60000)
-  const secs = Math.floor((clamped % 60000) / 1000)
-  const tenths = Math.floor((clamped % 1000) / 100)
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`
-}
-
 const formatShortMs = (ms: number): string => {
   const clamped = Math.max(0, ms)
   const mins = Math.floor(clamped / 60000)
@@ -1942,7 +1931,7 @@ onBeforeUnmount(() => {
 .player-shell {
   position: relative;
   width: 100%;
-  height: calc(100dvh - 57px);
+  height: calc(100dvh - 56px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1991,7 +1980,7 @@ onBeforeUnmount(() => {
   grid-row: 1;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -2005,8 +1994,8 @@ onBeforeUnmount(() => {
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding-top: 14px;
+  gap: 20px;
+  padding-top: 16px;
   padding-right: 4px;
   padding-bottom: 16px;
   border-top: 1px solid var(--rule);
@@ -2039,7 +2028,7 @@ onBeforeUnmount(() => {
   background: transparent;
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius-card);
-  padding: 10px 14px 10px;
+  padding: 12px 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -2049,13 +2038,13 @@ onBeforeUnmount(() => {
 .scrubber-group {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .scrubber-track {
   position: relative;
-  height: 26px;
-  margin-block: -5px;
+  height: 24px;
+  margin-block: -4px;
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -2071,14 +2060,15 @@ onBeforeUnmount(() => {
 .scrubber-rail {
   position: relative;
   width: 100%;
-  height: 3.5px;
+  height: 4px;
   border-radius: 999px;
   background: var(--band-c);
   overflow: visible;
+  transform-origin: center;
 }
 
 .scrubber-track.is-dragging .scrubber-rail {
-  height: 5px;
+  transform: scaleY(1.25);
 }
 
 .scrubber-fill {
@@ -2330,7 +2320,7 @@ onBeforeUnmount(() => {
   background: var(--bg-elevated);
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius-card);
-  box-shadow: var(--cover-shadow);
+  box-shadow: var(--elevated-shadow);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -2379,7 +2369,7 @@ onBeforeUnmount(() => {
   cursor: not-allowed;
 }
 
-/* Centered Editorial Song Identity */
+/* Centered Editorial Song Identity (symmetric stage above left-aligned archive notes) */
 .song-header {
   display: flex;
   flex-direction: column;
@@ -2407,35 +2397,44 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 4px 10px;
-  font-size: 13.5px;
+  gap: 4px 6px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
-.song-translated-title {
+.song-translated-line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
   color: var(--ink-secondary);
-  font-weight: 400;
-  letter-spacing: 0.015em;
 }
 
-.song-meta-sep {
-  width: 1px;
-  height: 11px;
-  background: var(--rule-strong);
-  flex-shrink: 0;
+.song-meta-dot {
+  color: var(--ink-muted);
+  opacity: 0.7;
+  user-select: none;
 }
 
 .song-artist {
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--accent);
   text-underline-offset: 4px;
 }
 
 .song-album {
-  color: var(--ink-muted);
-  font-size: 12.5px;
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--ink-secondary);
+  font-size: 13px;
+}
+
+.song-album-bracket {
+  font-feature-settings: 'palt' 1;
+}
+
+.song-album-name {
+  padding-inline: 2px;
 }
 
 /* Mobile Segmented Switcher (v3 style, hidden on desktop) */
@@ -2447,8 +2446,9 @@ onBeforeUnmount(() => {
 .credits-inline {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
-  margin: 0;
+  justify-content: center;
+  gap: 4px 16px;
+  margin: 4px 0 0;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -2484,27 +2484,11 @@ onBeforeUnmount(() => {
   gap: 12px;
 }
 
-.notes-heading-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .notes-heading {
   margin: 0;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.35;
-  color: var(--ink-muted);
-}
-
-.notes-count {
-  font-size: 11px;
-  line-height: 1.2;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: transparent;
-  border: 1px solid var(--rule-strong);
   color: var(--ink-muted);
 }
 
@@ -2526,7 +2510,7 @@ onBeforeUnmount(() => {
 }
 
 .provenance-row {
-  padding: 9px 12px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -2645,7 +2629,7 @@ onBeforeUnmount(() => {
   align-items: stretch;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
+  padding: 12px 16px;
   background: transparent;
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius-card);
@@ -2661,7 +2645,7 @@ onBeforeUnmount(() => {
   left: -1px;
   top: -1px;
   bottom: -1px;
-  width: 2.5px;
+  width: 2px;
   border-radius: var(--radius-card) 0 0 var(--radius-card);
   background: var(--accent);
   opacity: 0;
@@ -2801,7 +2785,7 @@ onBeforeUnmount(() => {
   background: var(--bg-elevated);
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius-card);
-  box-shadow: var(--cover-shadow);
+  box-shadow: var(--elevated-shadow);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -2893,14 +2877,14 @@ onBeforeUnmount(() => {
 
 .lyric-line {
   position: relative;
-  padding: 18px 16px 16px 18px;
+  padding: 16px 16px;
   border-left: 2px solid transparent;
   border-bottom: 1px solid var(--rule);
   cursor: pointer;
   transition:
-    background-color 0.18s ease,
-    border-color 0.22s ease,
-    opacity 0.28s ease;
+    background-color 0.16s var(--ease-out),
+    border-color 0.2s var(--ease-out),
+    opacity 0.24s var(--ease-out);
 }
 
 .lyric-line.is-untimed {
@@ -3068,8 +3052,8 @@ onBeforeUnmount(() => {
 .mini-icon-btn {
   position: relative;
   width: 38px;
-  height: 42px;
-  border-radius: 9999px;
+  height: 40px;
+  border-radius: var(--radius-control);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3078,9 +3062,9 @@ onBeforeUnmount(() => {
   color: var(--ink-secondary);
   cursor: pointer;
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    transform 0.12s ease;
+    background-color 0.16s var(--ease-out),
+    color 0.16s var(--ease-out),
+    transform 0.14s var(--ease-out);
 }
 
 .mini-icon-btn:active:not(:disabled) {
@@ -3111,8 +3095,8 @@ onBeforeUnmount(() => {
 
 .mini-play-btn {
   width: 40px;
-  height: 42px;
-  border-radius: 9999px;
+  height: 40px;
+  border-radius: var(--radius-control);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3121,9 +3105,9 @@ onBeforeUnmount(() => {
   color: var(--ink-secondary);
   cursor: pointer;
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    transform 0.12s ease;
+    background-color 0.16s var(--ease-out),
+    color 0.16s var(--ease-out),
+    transform 0.14s var(--ease-out);
 }
 
 .mini-play-btn:active:not(:disabled) {
@@ -3165,7 +3149,7 @@ onBeforeUnmount(() => {
   color: var(--ink-primary);
   padding: 12px 16px;
   font-size: 13px;
-  box-shadow: var(--cover-shadow);
+  box-shadow: var(--elevated-shadow);
 }
 
 .toast-close-btn {
@@ -3179,7 +3163,7 @@ onBeforeUnmount(() => {
 /* Pointer Hover Micro-Interactions (desktop fine pointer only, prevents sticky touch hover) */
 @media (hover: hover) and (pointer: fine) {
   .scrubber-track:hover .scrubber-rail {
-    height: 5px;
+    transform: scaleY(1.25);
   }
 
   .scrubber-track:hover .scrubber-thumb {
@@ -3264,7 +3248,7 @@ onBeforeUnmount(() => {
 /* Motion Layer */
 @media (prefers-reduced-motion: no-preference) {
   .scrubber-rail {
-    transition: height 0.15s ease;
+    transition: transform 0.16s var(--ease-out);
   }
 
   .scrubber-fill {
@@ -3389,7 +3373,7 @@ onBeforeUnmount(() => {
 @media (min-width: 1024px) and (max-height: 680px) {
   .player-shell {
     height: auto;
-    min-height: calc(100dvh - 57px);
+    min-height: calc(100dvh - 56px);
     overflow: visible;
   }
 
@@ -3417,7 +3401,7 @@ onBeforeUnmount(() => {
 @media (max-width: 1023px) {
   .player-shell {
     height: auto;
-    min-height: calc(100dvh - 57px);
+    min-height: calc(100dvh - 56px);
     overflow: visible;
   }
 
@@ -3514,7 +3498,7 @@ onBeforeUnmount(() => {
 
   .lyrics-bar {
     position: sticky;
-    top: 57px;
+    top: 56px;
     z-index: 20;
     padding: 8px 0;
     border-bottom: 1px solid var(--rule);
