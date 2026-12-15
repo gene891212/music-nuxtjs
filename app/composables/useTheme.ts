@@ -21,32 +21,49 @@ const applyMetaColorScheme = (mode: ThemeMode) => {
 }
 
 /**
- * 音帖主題切換管理（light / dark / system），同步寫入 localStorage 與 meta[name="color-scheme"]
+ * 音帖主題切換管理（light / dark / system），於客戶端掛載後同步 localStorage、系統偏好與跨分頁事件，
+ * 避免 SSR 與 Hydration 期間狀態分歧，並防止 Unhead 重寫 meta[name="color-scheme"]。
  */
 export const useTheme = () => {
   const themeMode = useState<ThemeMode>('otote-theme', () => 'system')
   const systemPrefersDark = useState<boolean>('otote-system-dark', () => false)
-  const initialized = useState<boolean>('otote-theme-init', () => false)
+  const listenerBound = useState<boolean>('otote-theme-listener-bound', () => false)
 
-  if (import.meta.client && !initialized.value) {
-    initialized.value = true
+  const readStoredMode = (): ThemeMode => {
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY)
       if (isThemeMode(saved)) {
-        themeMode.value = saved
+        return saved
       }
     } catch {
       // Ignore storage access errors
     }
+    return 'system'
+  }
+
+  onMounted(() => {
+    const stored = readStoredMode()
+    themeMode.value = stored
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
     systemPrefersDark.value = mediaQuery.matches
-    mediaQuery.addEventListener('change', event => {
-      systemPrefersDark.value = event.matches
-    })
 
+    if (!listenerBound.value) {
+      listenerBound.value = true
+      mediaQuery.addEventListener('change', event => {
+        systemPrefersDark.value = event.matches
+      })
+      window.addEventListener('storage', event => {
+        if (event.key !== THEME_STORAGE_KEY) return
+        const next = isThemeMode(event.newValue) ? event.newValue : 'system'
+        themeMode.value = next
+        applyMetaColorScheme(next)
+      })
+    }
+
+    // Re-apply after Nuxt/Unhead hydration so the stored override is never reset to "light dark"
     applyMetaColorScheme(themeMode.value)
-  }
+  })
 
   const resolvedTheme = computed<ResolvedTheme>(() => {
     if (themeMode.value === 'light' || themeMode.value === 'dark') {
@@ -59,7 +76,11 @@ export const useTheme = () => {
     themeMode.value = mode
     if (import.meta.client) {
       try {
-        window.localStorage.setItem(THEME_STORAGE_KEY, mode)
+        if (mode === 'system') {
+          window.localStorage.removeItem(THEME_STORAGE_KEY)
+        } else {
+          window.localStorage.setItem(THEME_STORAGE_KEY, mode)
+        }
       } catch {
         // Ignore storage access errors
       }
@@ -68,8 +89,10 @@ export const useTheme = () => {
   }
 
   const toggleTheme = () => {
-    const next: ThemeMode = resolvedTheme.value === 'dark' ? 'light' : 'dark'
-    setTheme(next)
+    const target: ResolvedTheme = resolvedTheme.value === 'dark' ? 'light' : 'dark'
+    const systemResolved: ResolvedTheme = systemPrefersDark.value ? 'dark' : 'light'
+    // When toggling back to match the OS preference, remove the stored override so system following resumes
+    setTheme(target === systemResolved ? 'system' : target)
   }
 
   return {

@@ -4,14 +4,17 @@
     style="background-color: var(--bg-bar); border-color: var(--rule)"
   >
     <div
-      class="max-w-[1320px] mx-auto px-4 sm:px-7 h-[57px] flex items-center justify-between md:grid md:grid-cols-[180px_1fr_auto] gap-3 sm:gap-5"
+      class="max-w-[1320px] mx-auto px-4 sm:px-7 h-14 flex items-center justify-between md:grid md:grid-cols-[180px_1fr_auto] gap-3 sm:gap-5"
     >
       <NuxtLink
         to="/"
-        class="inline-flex items-center gap-2.5 min-h-[36px] no-underline flex-shrink-0"
+        class="inline-flex items-center gap-2 min-h-[36px] no-underline flex-shrink-0"
         style="color: var(--ink-primary)"
       >
-        <span class="inline-flex h-4 w-4 overflow-hidden rounded-[1px]" aria-hidden="true">
+        <span
+          class="inline-flex h-4 w-4 overflow-hidden rounded-[var(--radius-control)]"
+          aria-hidden="true"
+        >
           <span class="w-1/3 h-full" style="background-color: var(--ink-primary); opacity: 0.85" />
           <span class="w-1/3 h-full" style="background-color: var(--accent)" />
           <span
@@ -19,7 +22,7 @@
             style="background-color: var(--ink-secondary); opacity: 0.45"
           />
         </span>
-        <span class="font-editorial font-bold text-base tracking-[0.08em]">音帖</span>
+        <span class="font-editorial font-bold text-base tracking-[0.04em]">音帖</span>
       </NuxtLink>
 
       <!-- Desktop Center Editorial Search -->
@@ -33,17 +36,18 @@
           style="border-color: var(--rule-strong)"
         >
           <Search
-            class="w-3.5 h-3.5 mr-2 flex-shrink-0 pointer-events-none"
+            class="w-4 h-4 mr-2 flex-shrink-0 pointer-events-none"
+            :stroke-width="1.5"
             style="color: var(--ink-muted)"
             aria-hidden="true"
           />
           <input
             v-model="searchQuery"
             type="search"
-            placeholder="搜尋歌名、譯名、別名或歌手…"
+            placeholder="搜尋歌曲或歌手"
             class="header-search-input w-full h-9 bg-transparent text-sm outline-none border-0 focus:ring-0 px-0"
             style="color: var(--ink-primary)"
-            aria-label="搜尋歌名、譯名、別名或歌手"
+            aria-label="搜尋歌曲或歌手"
           />
           <button
             v-if="searchQuery"
@@ -53,13 +57,13 @@
             aria-label="清除搜尋"
             @click="clearSearch"
           >
-            <X class="w-3.5 h-3.5" aria-hidden="true" />
+            <X class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
           </button>
         </div>
       </form>
 
       <nav
-        class="flex items-center justify-end gap-2 sm:gap-5 text-xs tracking-wider flex-shrink-0"
+        class="flex items-center justify-end gap-2 sm:gap-5 text-sm flex-shrink-0"
         aria-label="主要導覽"
       >
         <NuxtLink
@@ -86,7 +90,7 @@
 
         <NuxtLink
           to="/upload"
-          class="inline-flex items-center min-h-[36px] px-2.5 sm:px-3 border rounded-[2px] no-underline whitespace-nowrap transition-colors"
+          class="inline-flex items-center min-h-[36px] px-3 border rounded-[var(--radius-control)] no-underline whitespace-nowrap transition-colors text-xs"
           :class="isUploadActive ? 'font-semibold' : 'hover:opacity-85'"
           :style="{
             borderColor: isUploadActive ? 'var(--accent)' : 'var(--rule-strong)',
@@ -99,7 +103,7 @@
 
         <button
           type="button"
-          class="md:hidden inline-flex items-center justify-center min-w-[36px] min-h-[36px] w-9 h-9 rounded-[2px] border-0 bg-transparent cursor-pointer transition-opacity hover:opacity-75"
+          class="md:hidden inline-flex items-center justify-center min-w-[36px] min-h-[36px] w-9 h-9 rounded-[var(--radius-control)] border-0 bg-transparent cursor-pointer transition-opacity hover:opacity-75"
           :style="{
             color: mobileSearchOpen || searchQuery ? 'var(--accent)' : 'var(--ink-primary)',
           }"
@@ -107,22 +111,23 @@
           :aria-expanded="mobileSearchOpen"
           @click="toggleMobileSearch"
         >
-          <Search class="w-4 h-4" :stroke-width="1.8" />
+          <Search class="w-4 h-4" :stroke-width="1.5" />
         </button>
 
         <button
           type="button"
-          class="inline-flex items-center justify-center min-w-[36px] min-h-[36px] w-9 h-9 rounded-[2px] border-0 bg-transparent cursor-pointer transition-opacity hover:opacity-75"
+          class="inline-flex items-center justify-center min-w-[36px] min-h-[36px] w-9 h-9 rounded-[var(--radius-control)] border-0 bg-transparent cursor-pointer transition-opacity hover:opacity-75"
           style="color: var(--ink-primary)"
-          aria-label="切換亮色或暗色主題"
-          :title="resolvedTheme === 'dark' ? '切換為亮色模式' : '切換為暗色模式'"
+          title="切換亮暗主題"
           @click="toggleTheme"
         >
-          <span class="theme-icon-moon" aria-hidden="true">
-            <Moon class="w-4 h-4" :stroke-width="1.8" />
+          <span class="theme-icon-moon">
+            <Moon class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
+            <span class="sr-only">切換為暗色模式</span>
           </span>
-          <span class="theme-icon-sun" aria-hidden="true">
-            <Sun class="w-4 h-4" :stroke-width="1.8" />
+          <span class="theme-icon-sun">
+            <Sun class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
+            <span class="sr-only">切換為亮色模式</span>
           </span>
         </button>
       </nav>
@@ -141,7 +146,8 @@
         style="border-color: var(--rule-strong)"
       >
         <Search
-          class="w-3.5 h-3.5 mr-2 flex-shrink-0 pointer-events-none"
+          class="w-4 h-4 mr-2 flex-shrink-0 pointer-events-none"
+          :stroke-width="1.5"
           style="color: var(--ink-muted)"
           aria-hidden="true"
         />
@@ -149,10 +155,10 @@
           ref="mobileInputRef"
           v-model="searchQuery"
           type="search"
-          placeholder="搜尋歌名、譯名、別名或歌手…"
+          placeholder="搜尋歌曲或歌手"
           class="header-search-input w-full h-10 bg-transparent text-base outline-none border-0 focus:ring-0 px-0"
           style="color: var(--ink-primary)"
-          aria-label="手機版搜尋曲目"
+          aria-label="手機版搜尋歌曲或歌手"
         />
         <button
           v-if="searchQuery"
@@ -162,7 +168,7 @@
           aria-label="清除搜尋"
           @click="clearSearch"
         >
-          <X class="w-3.5 h-3.5" aria-hidden="true" />
+          <X class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
         </button>
       </div>
     </form>
@@ -174,7 +180,7 @@ import { Moon, Search, Sun, X } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
-const { resolvedTheme, toggleTheme } = useTheme()
+const { toggleTheme } = useTheme()
 const { searchQuery, clearSearch } = useSongSearch()
 
 const mobileSearchOpen = ref(false)
