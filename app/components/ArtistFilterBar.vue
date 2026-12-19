@@ -8,7 +8,7 @@
       @click="selectArtist('ALL')"
     >
       <span>{{ allLabel }}</span>
-      <span class="ml-1 font-mono opacity-75">({{ totalCount }})</span>
+      <span class="font-mono opacity-75">({{ totalCount }})</span>
     </button>
 
     <button
@@ -21,7 +21,7 @@
       @click="selectArtist(artist.name)"
     >
       <span lang="ja">{{ artist.name }}</span>
-      <span class="ml-1 font-mono opacity-75">({{ artist.count }})</span>
+      <span class="font-mono opacity-75">({{ artist.count }})</span>
     </button>
 
     <div v-if="overflowArtists.length > 0" class="artist-more-wrap">

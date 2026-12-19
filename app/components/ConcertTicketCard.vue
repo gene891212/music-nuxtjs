@@ -184,6 +184,7 @@ const previewSongs = computed(() => props.concert.preview_songs ?? [])
 const totalPreviewableSongs = computed(() =>
   Math.max(props.concert.linked_count ?? 0, previewSongs.value.length)
 )
+const isHydrated = ref(false)
 const songStripRef = ref<HTMLElement | null>(null)
 const { width: songStripWidth } = useElementSize(songStripRef)
 const isMobileTicket = useMediaQuery('(max-width: 767px)')
@@ -191,7 +192,8 @@ const isMobileTicket = useMediaQuery('(max-width: 767px)')
 const songPreviewLimit = computed(() => {
   const list = previewSongs.value
   if (list.length === 0) return 0
-  if (!songStripWidth.value) return isMobileTicket.value ? 4 : 8
+  // Keep SSR and initial client hydration identical to prevent Vue from reusing a thumb <span> for .ticket-song-more
+  if (!isHydrated.value || !songStripWidth.value) return Math.min(list.length, 4)
 
   const gap = 8
   const wideWidth = isMobileTicket.value ? 57 : 64
@@ -233,6 +235,7 @@ const leadVideoId = computed(
 )
 
 onMounted(() => {
+  isHydrated.value = true
   repairBrokenThumbnails(ticketMainRef.value)
 })
 
@@ -282,6 +285,7 @@ const serialCode = computed(() => {
   align-items: center;
   gap: 8px;
   padding-top: 2px;
+  overflow: hidden;
 }
 
 .ticket-song-thumb {
