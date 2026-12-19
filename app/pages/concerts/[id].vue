@@ -1,5 +1,5 @@
 <template>
-  <div
+  <main
     ref="pageRootRef"
     class="concert-stage-page min-h-screen"
     style="background: var(--bg-clean); color: var(--ink-primary)"
@@ -62,175 +62,170 @@
       </div>
 
       <!-- Concert Content -->
-      <template v-else>
-        <!-- Method 02: Blue Period Mirror Memory Wall Hero -->
-        <section class="pt-7 pb-8 border-b space-y-6" style="border-color: var(--rule-strong)">
-          <div
-            v-if="linkedCoverItems.length > 0"
-            class="mirror-stage"
-            :class="{ 'has-active': activeSongId !== null }"
-            aria-label="本場演出收錄曲目鏡面記憶牆"
-            @pointerleave="activeSongId = null"
-          >
-            <NuxtLink
-              v-for="(entry, idx) in linkedCoverItems"
-              :key="entry.id"
-              :to="`/player/${entry.song_id}`"
-              class="stage-slit"
-              :class="{ 'is-highlighted': activeSongId === entry.song_id }"
-              :data-num="String(entry.sort_order).padStart(2, '0')"
-              :data-order="`#${String(entry.sort_order).padStart(2, '0')} ${entry.display_title}`"
-              :style="getSlitStyle(idx)"
-              :title="`${entry.display_title} — 前往雙語播放器`"
-              @pointerenter="activeSongId = entry.song_id"
-              @focus="activeSongId = entry.song_id"
-              @blur="activeSongId = null"
-            >
-              <img
-                :src="getThumbUrl(entry.song!.youtube_video_id)"
-                :data-yt-thumb="entry.song!.youtube_video_id || undefined"
-                :alt="entry.display_title"
-                @load="handleThumbLoad($event, entry.song!.youtube_video_id)"
-                @error="advanceThumbFallback(entry.song!.youtube_video_id, $event)"
-              />
-            </NuxtLink>
-          </div>
-
-          <!-- Editorial Concert Cover Hero Banner when custom cover is set and no mirror covers exist -->
-          <div v-else-if="validCoverUrl" class="concert-cover-hero" aria-label="演出主視覺封面">
+      <article v-else class="concert-layout pt-7">
+        <!-- Concert Program Header (Desktop Left Sticky Sidebar / Tablet Horizontal / Mobile Centered Stage) -->
+        <header class="concert-header-area">
+          <div v-if="validCoverUrl" class="poster-frame concert-poster">
             <img
               :src="validCoverUrl"
               :alt="concert.title"
-              class="w-full h-full object-cover block"
               @error="coverLoadFailed = true"
             />
-            <div
-              class="absolute inset-0 pointer-events-none"
-              style="
-                background: linear-gradient(180deg, transparent 40%, rgba(14, 15, 18, 0.72) 100%);
-              "
-              aria-hidden="true"
-            />
-            <div
-              class="absolute inset-x-3 bottom-3 z-10 flex flex-wrap items-center justify-between gap-2"
-            >
-              <span
-                class="px-2 py-0.5 text-xs rounded-[var(--radius-control)]"
-                style="background: rgba(14, 15, 18, 0.72); color: #fff"
-              >
-                演出主視覺
-              </span>
-              <NuxtLink
-                :to="`/upload/concerts/new?id=${concert.id}`"
-                class="px-3 py-1 text-xs font-medium border rounded-[var(--radius-control)] no-underline transition-opacity hover:opacity-90"
-                style="
-                  border-color: rgba(255, 255, 255, 0.45);
-                  color: #fff;
-                  background: rgba(14, 15, 18, 0.65);
-                "
-              >
-                串連曲庫作品 →
-              </NuxtLink>
-            </div>
           </div>
 
-          <!-- Graceful Fallback Hero when no songs with covers are linked yet -->
-          <div
-            v-else
-            class="mirror-fallback relative overflow-hidden border rounded-[var(--radius-card)] px-6 py-10 sm:py-12"
-            style="border-color: var(--rule); background: var(--band-b)"
-          >
-            <div class="mirror-fallback-bars" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-              <span />
-            </div>
-            <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
-              <div class="space-y-1.5">
-                <p class="text-sm" style="color: var(--ink-secondary)">
-                  本場尚未串連具 YouTube 封面的曲庫作品，目前以純曲序典藏模式呈現。
+          <div class="concert-identity space-y-4 min-w-0">
+            <div class="concert-title-group space-y-2.5">
+              <h1
+                lang="ja"
+                class="concert-title font-editorial text-2xl font-bold leading-[1.32]"
+                style="color: var(--ink-primary)"
+              >
+                {{ concert.title }}
+              </h1>
+
+              <!-- Mobile-only compact centered inline metadata -->
+              <div class="concert-mobile-meta">
+                <p class="concert-mobile-meta-primary">
+                  <span v-if="concert.artist" class="font-medium" style="color: var(--ink-primary)">
+                    {{ concert.artist }}
+                  </span>
+                  <span v-if="concert.artist && concert.concert_date" class="meta-dot" aria-hidden="true">·</span>
+                  <span v-if="concert.concert_date" class="font-mono tabular-nums">
+                    {{ concert.concert_date }}
+                  </span>
+                  <span v-if="concert.artist || concert.concert_date" class="meta-dot" aria-hidden="true">·</span>
+                  <span class="font-mono tabular-nums">
+                    {{ items.length }} 首<template v-if="linkedCount > 0 && linkedCount < items.length">（{{ linkedCount }} 首可播）</template>
+                  </span>
+                </p>
+                <p v-if="concert.venue" class="concert-mobile-meta-venue">
+                  {{ concert.venue }}
                 </p>
               </div>
-              <NuxtLink
-                :to="`/upload/concerts/new?id=${concert.id}`"
-                class="btn-editorial no-underline"
-              >
-                串連曲庫作品 →
-              </NuxtLink>
-            </div>
-          </div>
 
-          <!-- Concert Header Details -->
-          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-            <div class="flex items-start gap-4 sm:gap-5 max-w-3xl">
+              <p
+                v-if="concert.note"
+                class="concert-note text-[13px] leading-relaxed"
+              >
+                {{ concert.note }}
+              </p>
+            </div>
+
+            <dl class="concert-meta-list">
+              <div v-if="concert.artist" class="concert-meta-row">
+                <dt>演出</dt>
+                <dd>{{ concert.artist }}</dd>
+              </div>
+              <div v-if="concert.concert_date" class="concert-meta-row">
+                <dt>日期</dt>
+                <dd class="font-mono tabular-nums">{{ concert.concert_date }}</dd>
+              </div>
+              <div v-if="concert.venue" class="concert-meta-row">
+                <dt>場館</dt>
+                <dd>{{ concert.venue }}</dd>
+              </div>
+              <div class="concert-meta-row">
+                <dt>曲目</dt>
+                <dd class="font-mono tabular-nums">
+                  <span>{{ items.length }} 首</span>
+                  <span
+                    v-if="linkedCount > 0 && linkedCount < items.length"
+                    class="font-normal"
+                    style="color: var(--ink-muted)"
+                  >
+                    （{{ linkedCount }} 首可播）
+                  </span>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </header>
+
+        <!-- Visual Stage: Blue Period Mirror Memory Wall -->
+        <section class="concert-stage-area" aria-label="演出曲目鏡面記憶牆">
+            <div class="stage-row">
+              <!-- Method 02: Blue Period Mirror Memory Wall -->
               <div
-                v-if="linkedCoverItems.length > 0 && validCoverUrl"
-                class="w-20 h-28 sm:w-24 sm:h-32 flex-shrink-0 border rounded-[var(--radius-media)] overflow-hidden"
-                style="border-color: var(--rule-strong); background: var(--band-b)"
+                v-if="linkedCoverItems.length > 0"
+                ref="mirrorStageRef"
+                class="mirror-stage"
+                :class="{
+                  'has-active': activeSongId !== null,
+                  'is-dense-slits': linkedCoverItems.length > 10,
+                }"
+                aria-label="本場演出收錄曲目鏡面記憶牆"
+                @pointerdown="handleStagePointerDown"
+                @pointermove="handleStagePointerMove"
+                @pointerup="handleStagePointerUp"
+                @pointercancel="handleStagePointerUp"
+                @pointerleave="handleStagePointerLeave"
               >
-                <img
-                  :src="validCoverUrl"
-                  :alt="concert.title"
-                  class="w-full h-full object-cover block"
-                  @error="coverLoadFailed = true"
-                />
+                <NuxtLink
+                  v-for="(entry, idx) in linkedCoverItems"
+                  :key="entry.id"
+                  v-slot="{ href, navigate }"
+                  custom
+                  :to="`/player/${entry.song_id}`"
+                >
+                  <a
+                    :href="href"
+                    class="stage-slit"
+                    :class="{ 'is-highlighted': activeSongId === entry.song_id }"
+                    :data-num="String(entry.sort_order).padStart(2, '0')"
+                    :style="getSlitStyle(idx, entry)"
+                    :title="`${entry.display_title} — 前往雙語播放器`"
+                    @click="handleSlitClick($event, entry, navigate)"
+                    @focus="handleSlitFocus($event, entry)"
+                    @blur="handleSlitBlur"
+                  >
+                    <img
+                      :src="getThumbUrl(entry.song!.youtube_video_id)"
+                      :data-yt-thumb="entry.song!.youtube_video_id || undefined"
+                      :alt="entry.display_title"
+                      @load="handleThumbLoad($event, entry.song!.youtube_video_id)"
+                      @error="advanceThumbFallback(entry.song!.youtube_video_id, $event)"
+                    />
+
+                    <div class="slit-scrim-caption" aria-hidden="true">
+                      <span class="slit-scrim-num">#{{ String(entry.sort_order).padStart(2, '0') }}</span>
+                      <span lang="ja" class="slit-scrim-title">{{ entry.display_title }}</span>
+                      <span class="slit-scrim-arrow">↗</span>
+                    </div>
+                  </a>
+                </NuxtLink>
               </div>
 
-              <div class="space-y-2.5 min-w-0">
-                <div
-                  class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono"
-                  style="color: var(--accent)"
-                >
-                  <span>{{ concert.concert_date }}</span>
-                  <span v-if="concert.artist" style="color: var(--ink-secondary)"
-                    >· {{ concert.artist }}</span
-                  >
-                  <span v-if="concert.venue" style="color: var(--ink-muted)"
-                    >· {{ concert.venue }}</span
-                  >
+              <!-- Graceful Fallback when no songs with covers are linked yet -->
+              <div
+                v-else
+                class="mirror-fallback relative overflow-hidden border rounded-[var(--radius-card)] px-6 py-10 sm:py-12 flex-1 flex items-center"
+                style="border-color: var(--rule); background: var(--band-b)"
+              >
+                <div class="mirror-fallback-bars" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
                 </div>
-
-                <h1
-                  lang="ja"
-                  class="font-editorial text-3xl sm:text-4xl font-bold tracking-tight"
-                  style="color: var(--ink-primary)"
-                >
-                  {{ concert.title }}
-                </h1>
-
-                <p
-                  v-if="concert.note"
-                  class="text-sm leading-relaxed border-l-2 pl-3.5"
-                  style="border-color: var(--accent); color: var(--ink-secondary)"
-                >
-                  {{ concert.note }}
-                </p>
+                <div class="relative z-10 w-full flex flex-wrap items-center justify-between gap-4">
+                  <div class="space-y-1.5">
+                    <p class="text-sm" style="color: var(--ink-secondary)">
+                      本場尚未串連具 YouTube 封面的曲庫作品，目前以純曲序典藏模式呈現。
+                    </p>
+                  </div>
+                  <NuxtLink
+                    :to="`/upload/concerts/new?id=${concert.id}`"
+                    class="btn-editorial no-underline"
+                  >
+                    串連曲庫作品 →
+                  </NuxtLink>
+                </div>
               </div>
             </div>
-
-            <div class="flex flex-wrap items-center gap-3 flex-shrink-0">
-              <span class="text-xs font-mono" style="color: var(--ink-muted)">
-                已串連 {{ linkedCount }} / {{ items.length }} 首
-              </span>
-
-              <button
-                v-if="linkedCount > 0 && linkedCount < items.length"
-                type="button"
-                class="chip-editorial"
-                :class="{ 'is-active': onlyLinked }"
-                :aria-pressed="onlyLinked"
-                @click="onlyLinked = !onlyLinked"
-              >
-                <Check v-if="onlyLinked" class="w-3.5 h-3.5" :stroke-width="1.5" aria-hidden="true" />
-                <span>{{ onlyLinked ? '僅顯示可聽曲目' : '篩選可聽曲目' }}</span>
-              </button>
-            </div>
-          </div>
-        </section>
+          </section>
 
         <!-- Sectioned Setlist List -->
-        <section class="pt-8 space-y-10">
+        <section class="concert-setlist-area space-y-10" aria-label="演出曲目表">
           <div
             v-if="groupedSections.length === 0"
             class="py-12 text-center border rounded-[var(--radius-card)] text-sm"
@@ -253,10 +248,12 @@
             </div>
 
             <div class="divide-y" style="border-color: var(--rule)">
-              <div
+              <component
+                :is="item.song_id ? NuxtLinkComponent : 'div'"
                 v-for="item in group.items"
                 :key="item.id"
-                class="setlist-row"
+                :to="item.song_id ? `/player/${item.song_id}` : undefined"
+                class="setlist-row group no-underline"
                 :class="{
                   'is-linked': Boolean(item.song_id),
                   'is-synced': item.song_id !== null && activeSongId === item.song_id,
@@ -269,31 +266,31 @@
               >
                 <!-- Track Order -->
                 <span
-                  class="font-mono text-xs tabular-nums"
+                  class="setlist-order font-mono text-[11px] tabular-nums"
                   :style="{ color: item.song_id ? 'var(--accent)' : 'var(--ink-muted)' }"
                 >
                   {{ String(item.sort_order).padStart(2, '0') }}
                 </span>
 
-                <!-- Thumbnail (uniform 16:9 slot aligned across all rows) -->
-                <div class="flex items-center">
+                <!-- Thumbnail (fills column width cleanly at 16:9, zero overflow into title gap) -->
+                <div class="w-full">
                   <div
                     v-if="item.song?.youtube_video_id"
-                    class="art-frame w-16 h-9 overflow-hidden flex-shrink-0"
+                    class="art-frame w-full aspect-video overflow-hidden"
                   >
                     <img
                       :src="getThumbUrl(item.song.youtube_video_id)"
                       :data-yt-thumb="item.song.youtube_video_id || undefined"
                       :alt="item.display_title"
                       loading="lazy"
-                      class="w-full h-full object-cover block"
+                      class="w-full h-full object-cover block group-hover:opacity-90"
                       @load="handleThumbLoad($event, item.song.youtube_video_id)"
                       @error="advanceThumbFallback(item.song.youtube_video_id, $event)"
                     />
                   </div>
                   <div
                     v-else
-                    class="w-16 h-9 flex items-center justify-center border rounded-[var(--radius-media)] text-xs font-mono flex-shrink-0"
+                    class="w-full aspect-video flex items-center justify-center border rounded-[var(--radius-media)] text-xs font-mono"
                     style="
                       border-color: var(--rule);
                       color: var(--ink-muted);
@@ -306,66 +303,64 @@
 
                 <!-- Title & Note -->
                 <div class="min-w-0">
-                  <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <NuxtLink
-                      v-if="item.song_id"
-                      lang="ja"
-                      :to="`/player/${item.song_id}`"
-                      class="text-sm sm:text-base font-medium no-underline hover:underline underline-offset-4 truncate"
-                      style="color: var(--ink-primary)"
-                    >
-                      {{ item.display_title }}
-                    </NuxtLink>
-                    <span
-                      v-else
-                      lang="ja"
-                      class="text-sm sm:text-base truncate"
-                      style="color: var(--ink-secondary)"
-                    >
-                      {{ item.display_title }}
-                    </span>
-
-                    <span v-if="item.note" class="text-xs" style="color: var(--ink-muted)">
-                      · {{ item.note }}
-                    </span>
-                  </div>
+                  <p
+                    lang="ja"
+                    class="text-sm sm:text-base truncate"
+                    :class="
+                      item.song_id
+                        ? 'font-medium group-hover:underline underline-offset-4'
+                        : ''
+                    "
+                    :style="{ color: item.song_id ? 'var(--ink-primary)' : 'var(--ink-secondary)' }"
+                  >
+                    {{ item.display_title }}
+                  </p>
 
                   <p
-                    v-if="item.song && item.song.title !== item.display_title"
+                    v-if="item.note || (item.song && item.song.title !== item.display_title)"
                     class="text-xs mt-0.5 truncate"
                     style="color: var(--ink-muted)"
                   >
-                    收錄曲目：<span lang="ja">{{ item.song.title }}</span>
+                    <span v-if="item.note">{{ item.note }}</span>
+                    <span
+                      v-if="item.note && item.song && item.song.title !== item.display_title"
+                      class="mx-1.5 opacity-60"
+                      aria-hidden="true"
+                      >·</span
+                    >
+                    <span v-if="item.song && item.song.title !== item.display_title">
+                      收錄曲目：<span lang="ja">{{ item.song.title }}</span>
+                    </span>
                   </p>
                 </div>
 
-                <!-- Action / Archival Status (quiet at rest; accent on hover/sync) -->
+                <!-- Action / Archival Status (mobile: quiet arrow only; desktop: quiet label) -->
                 <div class="flex-shrink-0 text-right">
-                  <NuxtLink
-                    v-if="item.song_id"
-                    :to="`/player/${item.song_id}`"
-                    class="setlist-play-link no-underline"
+                  <span v-if="item.song_id" class="setlist-play-cue" aria-hidden="true">
+                    <span class="hidden sm:inline">播放</span>
+                    <span>↗</span>
+                  </span>
+                  <span
+                    v-else
+                    class="hidden sm:inline text-xs"
+                    style="color: var(--ink-muted)"
                   >
-                    <span>播放</span>
-                    <span aria-hidden="true">↗</span>
-                  </NuxtLink>
-                  <span v-else class="text-xs" style="color: var(--ink-muted)">
                     純曲目紀錄
                   </span>
                 </div>
-              </div>
+              </component>
             </div>
           </div>
         </section>
-      </template>
+      </article>
     </div>
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">
-import { Check } from 'lucide-vue-next'
 import type { ConcertItemRecord } from '~/composables/useDatabase'
 
+const NuxtLinkComponent = resolveComponent('NuxtLink')
 const route = useRoute()
 const { getConcertById } = useDatabase()
 
@@ -381,8 +376,11 @@ const {
 
 const pageRootRef = ref<HTMLElement | null>(null)
 const activeSongId = ref<number | null>(null)
-const onlyLinked = ref(false)
 const coverLoadFailed = ref(false)
+
+const mirrorStageRef = ref<HTMLElement | null>(null)
+const { width: mirrorStageWidth, height: mirrorStageHeight } = useElementSize(mirrorStageRef)
+
 const { getThumbUrl, advanceThumbFallback, handleThumbLoad, repairBrokenThumbnails } =
   useYouTubeThumbnail()
 
@@ -412,15 +410,11 @@ const linkedCoverItems = computed(() => {
   return result
 })
 
-const visibleItems = computed(() =>
-  onlyLinked.value ? items.value.filter(it => it.song_id !== null) : items.value
-)
-
 const groupedSections = computed(() => {
   const groups: Array<{ section: string; items: ConcertItemRecord[] }> = []
   const bySection = new Map<string, ConcertItemRecord[]>()
 
-  for (const item of visibleItems.value) {
+  for (const item of items.value) {
     const key = item.section?.trim() || 'MAIN'
     let list = bySection.get(key)
     if (!list) {
@@ -486,7 +480,38 @@ const SLIT_TONES = [
   },
 ] as const
 
-const getSlitStyle = (idx: number) => {
+const slitWeights = computed(() =>
+  linkedCoverItems.value.map((_, idx) => SLIT_TONES[idx % SLIT_TONES.length]!.flex)
+)
+
+const totalSlitWeight = computed(
+  () => slitWeights.value.reduce((sum, w) => sum + w, 0) || 1
+)
+
+const computeAspectGrow = (idx: number, coverAspect?: string) => {
+  const count = linkedCoverItems.value.length
+  const restFlex = slitWeights.value[idx] ?? 1
+  if (count <= 1) return restFlex
+
+  const stageW = mirrorStageWidth.value || 924
+  const stageH = mirrorStageHeight.value || 216
+  const ratio = coverAspect === '1:1' ? 1 : 16 / 9
+  const idealWidth = stageH * ratio
+
+  const minSiblingWidth = stageW < 720 ? 5 : 10
+  const maxAvailableWidth = Math.max(
+    stageH * 0.7,
+    Math.min(stageW * 0.72, stageW - (count - 1) * minSiblingWidth)
+  )
+  const targetWidth = Math.min(idealWidth, maxAvailableWidth)
+  const targetShare = Math.min(0.82, Math.max(0.12, targetWidth / stageW))
+  const otherWeight = Math.max(0.1, totalSlitWeight.value - restFlex)
+  const exactGrow = otherWeight * (targetShare / (1 - targetShare))
+
+  return Number(Math.max(restFlex * 1.15, exactGrow).toFixed(3))
+}
+
+const getSlitStyle = (idx: number, entry: ConcertItemRecord) => {
   const tone = SLIT_TONES[idx % SLIT_TONES.length]!
   return {
     flex: `${tone.flex} 1 0%`,
@@ -494,11 +519,161 @@ const getSlitStyle = (idx: number) => {
     '--br': String(tone.br),
     '--ct': String(tone.ct),
     '--sheen': tone.sheen,
+    '--slit-grow-b': String(computeAspectGrow(idx, entry.song?.cover_aspect)),
   }
+}
+
+const slitRanges = computed(() => {
+  const total = totalSlitWeight.value
+  let acc = 0
+  return slitWeights.value.map(w => {
+    const start = acc / total
+    acc += w
+    const end = acc / total
+    return { start, end }
+  })
+})
+
+const isCompactStage = () =>
+  typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches
+
+let touchStartX = 0
+let touchStartY = 0
+let isTouchPointerActive = false
+let didTouchScrub = false
+let lastScrubTimestamp = 0
+let wasActiveIdAtDown: number | null = null
+let lastPointerWasTouch = false
+
+const pickSlitByClientX = (clientX: number) => {
+  const el = mirrorStageRef.value
+  const list = linkedCoverItems.value
+  if (!el || list.length === 0) return null
+  const rect = el.getBoundingClientRect()
+  if (rect.width <= 0) return null
+  const ratio = Math.min(0.9999, Math.max(0, (clientX - rect.left) / rect.width))
+  const idx = slitRanges.value.findIndex(r => ratio >= r.start && ratio <= r.end)
+  return list[idx >= 0 ? idx : list.length - 1] ?? null
+}
+
+const handleStagePointerDown = (event: PointerEvent) => {
+  lastPointerWasTouch = event.pointerType === 'touch'
+  wasActiveIdAtDown = activeSongId.value
+  didTouchScrub = false
+
+  if (event.pointerType === 'touch') {
+    isTouchPointerActive = true
+    touchStartX = event.clientX
+    touchStartY = event.clientY
+  }
+}
+
+const handleStagePointerMove = (event: PointerEvent) => {
+  if (event.pointerType === 'touch') {
+    if (!isTouchPointerActive) return
+    const dx = Math.abs(event.clientX - touchStartX)
+    const dy = Math.abs(event.clientY - touchStartY)
+    if (!didTouchScrub) {
+      if (dx < 6 || dy > dx) return
+      didTouchScrub = true
+    }
+    const target = pickSlitByClientX(event.clientX)
+    if (target && activeSongId.value !== target.song_id) {
+      activeSongId.value = target.song_id
+    }
+    return
+  }
+
+  // Desktop mouse scrub using fixed resting slit slots
+  const target = pickSlitByClientX(event.clientX)
+  if (target && activeSongId.value !== target.song_id) {
+    activeSongId.value = target.song_id
+  }
+}
+
+const handleStagePointerUp = (event: PointerEvent) => {
+  if (event.pointerType === 'touch') {
+    if (didTouchScrub) {
+      lastScrubTimestamp = Date.now()
+    }
+    isTouchPointerActive = false
+    didTouchScrub = false
+  }
+}
+
+const handleStagePointerLeave = (event: PointerEvent) => {
+  if (event.pointerType === 'touch' || isCompactStage()) return
+  activeSongId.value = null
+}
+
+const handleSlitFocus = (event: FocusEvent, entry: ConcertItemRecord) => {
+  const el = event.currentTarget as HTMLElement | null
+  if (el?.matches(':focus-visible')) {
+    activeSongId.value = entry.song_id
+  }
+}
+
+const handleSlitBlur = () => {
+  if (!isCompactStage() && !lastPointerWasTouch) {
+    activeSongId.value = null
+  }
+}
+
+const handleSlitClick = (
+  event: MouseEvent,
+  entry: ConcertItemRecord,
+  navigate: (e?: MouseEvent) => Promise<void | unknown>
+) => {
+  if (Date.now() - lastScrubTimestamp < 350) {
+    event.preventDefault()
+    return
+  }
+
+  // Two-tap interaction on mobile / touch: 1st tap expands cover & title, 2nd tap opens player
+  if (isCompactStage() || lastPointerWasTouch) {
+    if (wasActiveIdAtDown !== entry.song_id) {
+      event.preventDefault()
+      activeSongId.value = entry.song_id
+      return
+    }
+    navigate(event)
+    return
+  }
+
+  // Desktop WYSIWYG safeguard when clicking mid-animation
+  if (
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey &&
+    activeSongId.value !== null &&
+    activeSongId.value !== entry.song_id
+  ) {
+    event.preventDefault()
+    navigateTo(`/player/${activeSongId.value}`)
+    return
+  }
+
+  navigate(event)
+}
+
+const handleDocumentPointerDown = (event: PointerEvent) => {
+  if (activeSongId.value === null) return
+  const target = event.target as HTMLElement | null
+  if (!target) return
+  if (mirrorStageRef.value?.contains(target)) return
+  if (target.closest('.setlist-row')) return
+  activeSongId.value = null
 }
 
 onMounted(() => {
   repairBrokenThumbnails(pageRootRef.value)
+  document.addEventListener('pointerdown', handleDocumentPointerDown)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', handleDocumentPointerDown)
 })
 
 watch(concert, () => {
@@ -513,12 +688,252 @@ useHead({
 </script>
 
 <style scoped>
+.concert-stage-page {
+  overflow-x: clip;
+}
+
+/* Concert Program Layout: Desktop Left Sticky Sidebar + Right Mirror Wall & Setlist */
+.concert-layout {
+  display: flex;
+  flex-direction: column;
+}
+
+.concert-header-area {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.concert-stage-area {
+  min-width: 0;
+}
+
+.concert-setlist-area {
+  min-width: 0;
+  padding-top: 24px;
+}
+
+/* Poster Frame (inset hairline matching .mirror-stage) */
+.poster-frame {
+  position: relative;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--band-b);
+  flex-shrink: 0;
+}
+
+.poster-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--cover-edge);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.poster-frame img {
+  display: block;
+}
+
+/* Editorial Metadata Definition List */
+.concert-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  margin: 0;
+}
+
+.concert-meta-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.concert-meta-row dt {
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.concert-meta-row dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--ink-primary);
+  font-weight: 500;
+  overflow-wrap: break-word;
+}
+
+/* Stage Row */
+.stage-row {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.stage-row .mirror-stage {
+  flex: 1;
+  min-width: 0;
+}
+
+.stage-row .mirror-fallback {
+  width: 100%;
+}
+
+/* Desktop (>= 1024px): Left 300px Sticky Sidebar + Right Stage & Setlist */
+@media (min-width: 1024px) {
+  .concert-layout {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+
+  .concert-header-area {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 80px;
+    padding-bottom: 0;
+  }
+
+  .concert-poster {
+    width: 100%;
+  }
+
+  .concert-poster img {
+    width: 100%;
+    height: auto;
+    max-height: 452px;
+    object-fit: cover;
+  }
+
+  .concert-stage-area {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .concert-setlist-area {
+    grid-column: 2;
+    grid-row: 2;
+    padding-top: 32px;
+  }
+}
+
+/* Tablet (640px – 1023px): Balanced Horizontal Masthead above Full-width Stage */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .concert-header-area {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 24px;
+    padding-bottom: 24px;
+  }
+
+  .concert-poster {
+    height: 180px;
+    width: fit-content;
+    max-width: min(320px, 42%);
+    min-width: 80px;
+  }
+
+  .concert-poster img {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    object-fit: cover;
+  }
+
+  .concert-identity {
+    flex: 1;
+  }
+}
+
+/* Mobile-only inline metadata (hidden on tablet/desktop) */
+.concert-note {
+  color: var(--ink-secondary);
+}
+
+.concert-mobile-meta {
+  display: none;
+}
+
+.concert-mobile-meta-primary {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.concert-mobile-meta-primary .meta-dot {
+  margin-inline: 6px;
+  color: var(--ink-muted);
+}
+
+.concert-mobile-meta-venue {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+/* Mobile (< 640px): Centered Poster + Centered Compact Stage Header (echoing player/[id].vue) */
+@media (max-width: 639px) {
+  .concert-header-area {
+    gap: 20px;
+    padding-bottom: 20px;
+  }
+
+  .concert-poster {
+    margin-inline: auto;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .concert-poster img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 288px;
+    object-fit: contain;
+  }
+
+  .concert-identity {
+    max-width: 340px;
+    width: 100%;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .concert-title {
+    text-wrap: balance;
+  }
+
+  .concert-mobile-meta {
+    display: block;
+    padding-top: 2px;
+  }
+
+  .concert-note {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .concert-meta-list {
+    display: none;
+  }
+}
+
 .mirror-stage {
   position: relative;
   width: 100%;
-  height: 236px;
-  overflow: hidden;
+  height: 216px;
   border-radius: var(--radius-card);
+  overflow: hidden;
   background: var(--band-b);
   display: flex;
   gap: 0;
@@ -537,31 +952,11 @@ useHead({
 @media (max-width: 720px) {
   .mirror-stage {
     height: 164px;
+    touch-action: pan-y;
   }
-}
 
-.concert-cover-hero {
-  position: relative;
-  width: 100%;
-  height: 236px;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-  background: var(--band-b);
-}
-
-.concert-cover-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--cover-edge);
-  pointer-events: none;
-  z-index: 3;
-}
-
-@media (max-width: 720px) {
-  .concert-cover-hero {
-    height: 164px;
+  .mirror-stage.is-dense-slits .stage-slit::before {
+    opacity: 0;
   }
 }
 
@@ -571,9 +966,9 @@ useHead({
   overflow: hidden;
   display: block;
   transition:
-    flex-grow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.32s ease,
-    opacity 0.32s ease;
+    flex-grow 0.62s var(--ease-out),
+    filter 0.52s var(--ease-out),
+    opacity 0.52s var(--ease-out);
 }
 
 .stage-slit img {
@@ -583,8 +978,8 @@ useHead({
   object-position: center;
   display: block;
   transition:
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.35s ease;
+    transform 0.62s var(--ease-out),
+    filter 0.52s var(--ease-out);
   filter: brightness(var(--br, 1)) contrast(var(--ct, 1)) saturate(0.92);
   transform: scale(1.06) translateY(var(--dy, 0px));
 }
@@ -595,7 +990,7 @@ useHead({
   inset: 0;
   pointer-events: none;
   background: var(--sheen, transparent);
-  transition: opacity 0.3s ease;
+  transition: opacity 0.56s var(--ease-out);
 }
 
 .stage-slit::before {
@@ -604,7 +999,7 @@ useHead({
   bottom: 8px;
   left: 50%;
   transform: translateX(-50%);
-  max-width: calc(100% - 8px);
+  max-width: calc(100% - 6px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -612,29 +1007,30 @@ useHead({
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.2;
-  color: rgba(255, 255, 255, 0.88);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
-  padding: 2px 4px;
+  color: #fff;
+  background: rgba(14, 15, 18, 0.66);
+  padding: 2px 5px;
   border-radius: var(--radius-control);
-  opacity: 0.78;
+  opacity: 0.85;
   transition:
     opacity 0.2s var(--ease-out),
-    background-color 0.2s var(--ease-out);
+    background-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out);
 }
 
 .mirror-stage.has-active .stage-slit:not(.is-highlighted) {
-  opacity: 0.46;
+  opacity: 0.44;
 }
 
 .mirror-stage .stage-slit.is-highlighted {
-  flex-grow: 2.2 !important;
+  flex-grow: var(--slit-grow-b, 6) !important;
   opacity: 1;
   z-index: 2;
 }
 
 .mirror-stage .stage-slit.is-highlighted img {
   filter: brightness(1.02) contrast(1.02) saturate(1);
-  transform: scale(1.03) translateY(0);
+  transform: scale(1) translateY(0);
 }
 
 .mirror-stage .stage-slit.is-highlighted::after {
@@ -642,16 +1038,59 @@ useHead({
 }
 
 .mirror-stage .stage-slit.is-highlighted::before {
-  content: attr(data-order);
-  left: 8px;
-  right: 8px;
-  transform: none;
-  max-width: calc(100% - 16px);
-  padding: 3px 6px;
-  color: var(--on-accent);
-  text-shadow: none;
-  background: var(--accent);
+  opacity: 0;
+}
+
+/* B1: Ultra-light single-line bottom scrim with soft off-white text */
+.slit-scrim-caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 18px 12px 9px;
+  background: linear-gradient(180deg, transparent 0%, rgba(10, 12, 16, 0.34) 55%, rgba(10, 12, 16, 0.72) 100%);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition:
+    opacity 0.34s var(--ease-out),
+    transform 0.42s var(--ease-out);
+}
+
+.mirror-stage .stage-slit.is-highlighted .slit-scrim-caption {
   opacity: 1;
+  transform: translateY(0);
+}
+
+.slit-scrim-num {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.2;
+  color: rgba(240, 241, 244, 0.68);
+}
+
+.slit-scrim-title {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgba(240, 241, 244, 0.92);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.slit-scrim-arrow {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 11px;
+  line-height: 1.2;
+  color: rgba(240, 241, 244, 0.68);
 }
 
 .mirror-fallback-bars {
@@ -681,11 +1120,21 @@ useHead({
 
 .setlist-row {
   display: grid;
-  grid-template-columns: 28px 64px 1fr auto;
+  grid-template-columns: max-content 68px minmax(0, 1fr) auto;
   gap: 16px;
   align-items: center;
   padding: 12px 8px;
   transition: background-color 0.16s var(--ease-out);
+}
+
+.setlist-order {
+  min-width: 2ch;
+  text-align: center;
+  line-height: 1;
+}
+
+.setlist-row.is-linked {
+  cursor: pointer;
 }
 
 .setlist-row.is-linked:hover,
@@ -693,27 +1142,25 @@ useHead({
   background-color: var(--hover-surface);
 }
 
-.setlist-play-link {
+.setlist-play-cue {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 8px;
+  padding: 4px 0;
   font-size: 12px;
   font-weight: 500;
   color: var(--ink-muted);
-  border-radius: var(--radius-control);
   transition: color 0.16s var(--ease-out);
 }
 
-.setlist-row.is-linked:hover .setlist-play-link,
-.setlist-row.is-synced .setlist-play-link,
-.setlist-play-link:hover {
+.setlist-row.is-linked:hover .setlist-play-cue,
+.setlist-row.is-synced .setlist-play-cue {
   color: var(--accent);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 639px) {
   .setlist-row {
-    grid-template-columns: 24px 56px 1fr auto;
+    grid-template-columns: max-content 60px minmax(0, 1fr) auto;
     gap: 12px;
     padding: 12px 4px;
   }
