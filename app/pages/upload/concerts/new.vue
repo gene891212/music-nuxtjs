@@ -148,16 +148,37 @@
               >
                 封面圖片網址（選填）
               </label>
-              <input
-                id="concert-cover"
-                v-model="form.cover_image_url"
-                type="text"
-                placeholder="例如：https://... 或 /images/concerts/poster.jpg"
-                class="editorial-input w-full font-mono text-xs"
-                :disabled="saving"
-              />
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                <input
+                  id="concert-cover"
+                  v-model="form.cover_image_url"
+                  type="text"
+                  placeholder="例如：https://... 或 /images/concerts/poster.jpg"
+                  class="editorial-input flex-1 min-w-0 font-mono text-xs"
+                  :disabled="saving"
+                />
+                <input
+                  ref="coverFileInputRef"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="hidden"
+                  @change="handleCoverFileChange"
+                />
+                <button
+                  type="button"
+                  class="px-3 min-h-[38px] text-xs font-medium border border-[var(--rule-strong)] text-[var(--ink-primary)] bg-[var(--bg-clean)] rounded-[var(--radius-control)] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors hover:border-[var(--accent)]"
+                  :disabled="saving || uploadingCover"
+                  @click="triggerCoverFilePicker"
+                >
+                  {{ uploadingCover ? '上傳中…' : '上傳圖片' }}
+                </button>
+              </div>
+              <p v-if="coverUploadError" class="text-[11px] mt-1.5" style="color: var(--danger)">
+                {{ coverUploadError }}
+              </p>
               <p class="text-[11px] mt-1.5" style="color: var(--ink-muted)">
-                若留空，票券與場刊將自動使用歌單中第一首已串連歌曲的封面作為備援。
+                可上傳 JPG / PNG / WebP 圖片（將自動縮放並轉為
+                WebP），或直接貼上外部圖片網址；若留空，票券與場刊將自動使用歌單中第一首已串連歌曲的封面作為備援。
               </p>
 
               <div v-if="form.cover_image_url.trim()" class="mt-2.5 flex items-start gap-3">
@@ -440,7 +461,14 @@ interface EditableSetlistRow {
 
 const route = useRoute()
 const router = useRouter()
-const { getSongs, getConcertById, createConcert, updateConcert, deleteConcert } = useDatabase()
+const {
+  getSongs,
+  getConcertById,
+  createConcert,
+  updateConcert,
+  deleteConcert,
+  uploadConcertCover,
+} = useDatabase()
 
 const editingId = computed(() => {
   const raw = Number(route.query.id)
@@ -473,12 +501,112 @@ const form = reactive({
 })
 
 const coverPreviewError = ref(false)
+const coverFileInputRef = ref<HTMLInputElement | null>(null)
+const uploadingCover = ref(false)
+const coverUploadError = ref('')
 watch(
   () => form.cover_image_url,
   () => {
     coverPreviewError.value = false
   }
 )
+
+const ALLOWED_COVER_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
+const MAX_RAW_COVER_BYTES = 20 * 1024 * 1024
+
+const canvasToBlob = (
+  canvas: HTMLCanvasElement,
+  mimeType: string,
+  quality: number
+): Promise<Blob | null> =>
+  new Promise(resolve => {
+    canvas.toBlob(resolve, mimeType, quality)
+  })
+
+const compressImageToWebp = async (
+  file: File,
+  maxDimension = 1600,
+  quality = 0.86
+): Promise<{ blob: Blob; filename: string }> => {
+  if (!ALLOWED_COVER_TYPES.has(file.type)) {
+    throw new Error('不支援的圖片格式，請上傳 JPG、PNG 或 WebP 圖片（不支援 SVG）。')
+  }
+  if (file.size > MAX_RAW_COVER_BYTES) {
+    throw new Error('圖片檔案過大，請選擇 20 MB 以內的圖片。')
+  }
+
+  const objectUrl = URL.createObjectURL(file)
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image()
+      image.onload = () => resolve(image)
+      image.onerror = () => reject(new Error('無法讀取圖片內容，請確認檔案是否損毀。'))
+      image.src = objectUrl
+    })
+
+    const sourceWidth = img.naturalWidth || img.width
+    const sourceHeight = img.naturalHeight || img.height
+    if (!sourceWidth || !sourceHeight) {
+      throw new Error('無法取得圖片尺寸，請更換其他圖片。')
+    }
+
+    const longestSide = Math.max(sourceWidth, sourceHeight)
+    const scale = longestSide > maxDimension ? maxDimension / longestSide : 1
+    const targetWidth = Math.max(1, Math.round(sourceWidth * scale))
+    const targetHeight = Math.max(1, Math.round(sourceHeight * scale))
+
+    const canvas = document.createElement('canvas')
+    canvas.width = targetWidth
+    canvas.height = targetHeight
+    const ctx = canvas.getContext('2d')
+    if (!ctx) {
+      throw new Error('瀏覽器無法建立畫布進行圖片壓縮。')
+    }
+    ctx.drawImage(img, 0, 0, targetWidth, targetHeight)
+
+    let blob = await canvasToBlob(canvas, 'image/webp', quality)
+    if (!blob || blob.type !== 'image/webp') {
+      blob = await canvasToBlob(canvas, 'image/jpeg', quality)
+    }
+    if (!blob) {
+      throw new Error('圖片轉換失敗，請稍後再試。')
+    }
+
+    return {
+      blob,
+      filename: blob.type === 'image/webp' ? 'cover.webp' : 'cover.jpg',
+    }
+  } finally {
+    URL.revokeObjectURL(objectUrl)
+  }
+}
+
+const triggerCoverFilePicker = () => {
+  coverUploadError.value = ''
+  coverFileInputRef.value?.click()
+}
+
+const handleCoverFileChange = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  coverUploadError.value = ''
+  uploadingCover.value = true
+  try {
+    const { blob, filename } = await compressImageToWebp(file)
+    const result = await uploadConcertCover(blob, filename)
+    form.cover_image_url = result.url
+    coverUploadError.value = ''
+    coverPreviewError.value = false
+  } catch (err) {
+    coverUploadError.value =
+      err instanceof Error ? err.message : '圖片上傳失敗，請確認格式與管理員金鑰後再試。'
+  } finally {
+    uploadingCover.value = false
+    input.value = ''
+  }
+}
 
 const items = ref<EditableSetlistRow[]>([makeRow()])
 

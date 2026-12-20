@@ -1,6 +1,7 @@
 import { asc, eq } from 'drizzle-orm'
 import { db, schema } from 'hub:db'
 import { requireAdminAuth } from '../../utils/adminAuth'
+import { cleanupConcertCoverIfUnused } from '../../utils/concertCover'
 import { toNullableString } from '../../utils/lyrics'
 
 interface IncomingConcertItem {
@@ -62,36 +63,44 @@ export default defineEventHandler(async event => {
   if ('cover_image_url' in body) updates.cover_image_url = toNullableString(body.cover_image_url)
   if ('note' in body) updates.note = toNullableString(body.note)
 
-  return await db.transaction(async tx => {
-    const updated = await tx
-      .update(schema.concerts)
-      .set(updates)
-      .where(eq(schema.concerts.id, id))
-      .returning()
-      .get()
+  const previousCoverUrl = existing.cover_image_url
 
-    if (Array.isArray(body.items)) {
-      await tx.delete(schema.concert_items).where(eq(schema.concert_items.concert_id, id))
+  const updateConcertQuery = db
+    .update(schema.concerts)
+    .set(updates)
+    .where(eq(schema.concerts.id, id))
+    .returning()
 
-      const rawItems = body.items as IncomingConcertItem[]
-      for (let index = 0; index < rawItems.length; index++) {
-        const item = rawItems[index]
-        const displayTitle =
-          typeof item?.display_title === 'string' ? item.display_title.trim() : ''
-        if (!displayTitle) continue
+  const selectItemsQuery = db
+    .select()
+    .from(schema.concert_items)
+    .where(eq(schema.concert_items.concert_id, id))
+    .orderBy(asc(schema.concert_items.sort_order), asc(schema.concert_items.id))
 
-        const sortOrder =
-          item?.sort_order !== undefined && Number.isFinite(Number(item.sort_order))
-            ? Math.trunc(Number(item.sort_order))
-            : index + 1
-        const songId =
-          item?.song_id !== undefined &&
-          item?.song_id !== null &&
-          Number.isInteger(Number(item.song_id))
-            ? Number(item.song_id)
-            : null
+  let updated: typeof schema.concerts.$inferSelect
+  let items: (typeof schema.concert_items.$inferSelect)[]
 
-        await tx.insert(schema.concert_items).values({
+  if (Array.isArray(body.items)) {
+    const rawItems = body.items as IncomingConcertItem[]
+    const insertItemQueries = []
+    for (let index = 0; index < rawItems.length; index++) {
+      const item = rawItems[index]
+      const displayTitle = typeof item?.display_title === 'string' ? item.display_title.trim() : ''
+      if (!displayTitle) continue
+
+      const sortOrder =
+        item?.sort_order !== undefined && Number.isFinite(Number(item.sort_order))
+          ? Math.trunc(Number(item.sort_order))
+          : index + 1
+      const songId =
+        item?.song_id !== undefined &&
+        item?.song_id !== null &&
+        Number.isInteger(Number(item.song_id))
+          ? Number(item.song_id)
+          : null
+
+      insertItemQueries.push(
+        db.insert(schema.concert_items).values({
           concert_id: id,
           sort_order: sortOrder,
           section: toNullableString(item?.section),
@@ -99,18 +108,35 @@ export default defineEventHandler(async event => {
           song_id: songId,
           note: toNullableString(item?.note),
         })
-      }
+      )
     }
 
-    const items = await tx
-      .select()
-      .from(schema.concert_items)
-      .where(eq(schema.concert_items.concert_id, id))
-      .orderBy(asc(schema.concert_items.sort_order), asc(schema.concert_items.id))
+    const batchResults = await db.batch([
+      updateConcertQuery,
+      db.delete(schema.concert_items).where(eq(schema.concert_items.concert_id, id)),
+      ...insertItemQueries,
+      selectItemsQuery,
+    ])
+    updated = (batchResults[0] as (typeof schema.concerts.$inferSelect)[])[0]!
+    items = batchResults[batchResults.length - 1] as (typeof schema.concert_items.$inferSelect)[]
+  } else {
+    const [updatedRows, selectedItems] = await db.batch([updateConcertQuery, selectItemsQuery])
+    updated = updatedRows[0]!
+    items = selectedItems
+  }
 
-    return {
-      ...updated,
-      items,
-    }
-  })
+  const result = {
+    ...updated,
+    items,
+  }
+
+  if (
+    'cover_image_url' in updates &&
+    previousCoverUrl &&
+    previousCoverUrl !== result.cover_image_url
+  ) {
+    await cleanupConcertCoverIfUnused(previousCoverUrl)
+  }
+
+  return result
 })

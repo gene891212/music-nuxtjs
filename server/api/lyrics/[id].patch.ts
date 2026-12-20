@@ -94,23 +94,27 @@ export default defineEventHandler(async event => {
     updates.sort_order = Math.trunc(parsedSortOrder)
   }
 
-  const updated = await db.transaction(async tx => {
-    if (updates.is_default === true) {
-      await tx
+  const updateQuery = db
+    .update(schema.lyric_versions)
+    .set(updates)
+    .where(eq(schema.lyric_versions.id, id))
+    .returning()
+
+  let updated: typeof schema.lyric_versions.$inferSelect
+  if (updates.is_default === true) {
+    const [, updatedRows] = await db.batch([
+      db
         .update(schema.lyric_versions)
         .set({ is_default: false })
         .where(
           and(eq(schema.lyric_versions.song_id, existing.song_id), ne(schema.lyric_versions.id, id))
-        )
-    }
-
-    return await tx
-      .update(schema.lyric_versions)
-      .set(updates)
-      .where(eq(schema.lyric_versions.id, id))
-      .returning()
-      .get()
-  })
+        ),
+      updateQuery,
+    ])
+    updated = updatedRows[0]!
+  } else {
+    updated = (await updateQuery.get())!
+  }
 
   return {
     ...updated,
