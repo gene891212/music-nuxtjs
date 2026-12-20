@@ -654,6 +654,7 @@
                 <span lang="ja" class="leading-snug">{{ rel.title }}</span>
                 <span
                   v-if="rel.artist && rel.artist !== currentSongData.artist"
+                  lang="ja"
                   class="opacity-70 flex-shrink-0"
                 >
                   · {{ rel.artist }}

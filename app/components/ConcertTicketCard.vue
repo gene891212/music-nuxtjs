@@ -85,6 +85,7 @@
               ARTIST / 演出
             </p>
             <p
+              :lang="concert.artist ? 'ja' : undefined"
               class="text-xs sm:text-sm font-medium truncate mt-0.5"
               style="color: var(--ink-primary)"
             >
@@ -97,6 +98,7 @@
               VENUE / 場館
             </p>
             <p
+              :lang="concert.venue ? 'ja' : undefined"
               class="text-xs sm:text-sm font-medium truncate mt-0.5"
               style="color: var(--ink-primary)"
             >

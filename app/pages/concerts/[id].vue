@@ -66,7 +66,12 @@
               <!-- Mobile-only compact centered inline metadata -->
               <div class="concert-mobile-meta">
                 <p class="concert-mobile-meta-primary">
-                  <span v-if="concert.artist" class="font-medium" style="color: var(--ink-primary)">
+                  <span
+                    v-if="concert.artist"
+                    lang="ja"
+                    class="font-medium"
+                    style="color: var(--ink-primary)"
+                  >
                     {{ concert.artist }}
                   </span>
                   <span v-if="concert.artist && concert.concert_date" class="meta-dot" aria-hidden="true">·</span>
@@ -78,7 +83,7 @@
                     {{ items.length }} 首<template v-if="linkedCount > 0 && linkedCount < items.length">（{{ linkedCount }} 首可播）</template>
                   </span>
                 </p>
-                <p v-if="concert.venue" class="concert-mobile-meta-venue">
+                <p v-if="concert.venue" lang="ja" class="concert-mobile-meta-venue">
                   {{ concert.venue }}
                 </p>
               </div>
@@ -94,7 +99,7 @@
             <dl class="concert-meta-list">
               <div v-if="concert.artist" class="concert-meta-row">
                 <dt>演出</dt>
-                <dd>{{ concert.artist }}</dd>
+                <dd lang="ja">{{ concert.artist }}</dd>
               </div>
               <div v-if="concert.concert_date" class="concert-meta-row">
                 <dt>日期</dt>
@@ -102,7 +107,7 @@
               </div>
               <div v-if="concert.venue" class="concert-meta-row">
                 <dt>場館</dt>
-                <dd>{{ concert.venue }}</dd>
+                <dd lang="ja">{{ concert.venue }}</dd>
               </div>
               <div class="concert-meta-row">
                 <dt>曲目</dt>

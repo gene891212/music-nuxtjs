@@ -133,9 +133,9 @@ defineExpose({
         class="youtube-player-fallback w-full h-full flex items-center justify-center"
         :class="props.aspectRatio === '1:1' ? 'is-square' : 'is-wide'"
       >
-        <div class="text-center text-xs font-mono tracking-wider">
+        <div class="text-center text-xs font-mono">
           <div class="fallback-spinner mx-auto mb-3" />
-          <p>載入播放器中...</p>
+          <p>載入播放器中…</p>
         </div>
       </div>
     </template>

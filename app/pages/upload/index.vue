@@ -352,7 +352,7 @@
                 style="color: var(--accent)"
               >
                 <span>{{ concert.concert_date }}</span>
-                <span v-if="concert.artist" style="color: var(--ink-secondary)"
+                <span v-if="concert.artist" lang="ja" style="color: var(--ink-secondary)"
                   >· {{ concert.artist }}</span
                 >
                 <span style="color: var(--ink-muted)">
@@ -366,7 +366,7 @@
               >
                 {{ concert.title }}
               </p>
-              <p v-if="concert.venue" class="text-xs truncate" style="color: var(--ink-muted)">
+              <p v-if="concert.venue" lang="ja" class="text-xs truncate" style="color: var(--ink-muted)">
                 {{ concert.venue }}
               </p>
             </div>

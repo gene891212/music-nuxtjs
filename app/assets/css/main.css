@@ -35,13 +35,18 @@
   /* Font stacks: Latin → Inter / serif; CJK → TC for UI, JP for [lang='ja'] content.
      @nuxt/fonts emits @font-face for the FIRST family of each declaration, so CJK faces
      get their own CJK-first variables (backed by global: true in nuxt.config.ts). */
-  --font-cjk-tc: 'Noto Sans TC', system-ui, sans-serif;
+  --font-cjk-tc: 'Noto Sans TC', 'Noto Sans JP', system-ui, sans-serif;
   --font-cjk-ja: 'Noto Sans JP', 'Noto Sans TC', system-ui, sans-serif;
   --font-sans: 'Inter', var(--font-cjk-tc);
   --font-sans-ja: 'Inter', var(--font-cjk-ja);
-  --font-serif: 'Noto Serif TC', Georgia, serif;
+  --font-serif: 'Noto Serif TC', 'Shippori Mincho', Georgia, serif;
   --font-serif-ja: 'Shippori Mincho', 'Noto Serif TC', Georgia, serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono:
+    'IBM Plex Mono', 'Noto Sans TC', 'Noto Sans JP', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+  --font-mono-ja:
+    'IBM Plex Mono', 'Noto Sans JP', 'Noto Sans TC', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
 }
 
 :root:has(> head > meta[name='color-scheme'][content='dark']) {
@@ -79,12 +84,6 @@
 
   [lang='ja'] {
     font-family: var(--font-sans-ja);
-  }
-
-  .font-editorial[lang='ja'],
-  .font-editorial [lang='ja'],
-  [lang='ja'] .font-editorial {
-    font-family: var(--font-serif-ja);
   }
 
   /* One visible keyboard focus ring for every interactive element */
@@ -152,10 +151,22 @@
   font-family: var(--font-serif);
 }
 
+.font-editorial[lang='ja'],
+.font-editorial [lang='ja'],
+[lang='ja'] .font-editorial {
+  font-family: var(--font-serif-ja);
+}
+
 .font-mono-code,
 .font-mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.font-mono[lang='ja'],
+.font-mono [lang='ja'],
+[lang='ja'] .font-mono {
+  font-family: var(--font-mono-ja);
 }
 
 /* Subtle top vertical tonal veil (pure neutral, no radial hue wash) */

@@ -35,7 +35,13 @@
                 <span lang="ja">{{ item.song.title }}</span>
               </h3>
               <p class="text-xs truncate" style="color: var(--ink-secondary)">
-                {{ formatSubtitle(item.song) }}
+                <span :lang="item.song.artist ? 'ja' : undefined">{{
+                  item.song.artist || '未知歌手'
+                }}</span>
+                <template v-if="getFirstTranslation(item.song)">
+                  <span class="opacity-55 mx-1" aria-hidden="true">·</span>
+                  <span>{{ getFirstTranslation(item.song) }}</span>
+                </template>
               </p>
             </div>
           </NuxtLink>
@@ -120,13 +126,6 @@ const { getThumbUrl, advanceThumbFallback, handleThumbLoad, repairBrokenThumbnai
 const getFirstTranslation = (song: SongListRecord): string => {
   const values = Object.values(song.translated_titles || {})
   return values.find(v => typeof v === 'string' && v.trim().length > 0)?.trim() ?? ''
-}
-
-const formatSubtitle = (song: SongListRecord): string => {
-  const parts: string[] = [song.artist || '未知歌手']
-  const trans = getFirstTranslation(song)
-  if (trans) parts.push(trans)
-  return parts.join(' · ')
 }
 
 const columns = computed<ColumnEntry[][]>(() => {
