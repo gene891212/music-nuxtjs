@@ -107,7 +107,7 @@
             尚未收錄焦點封面
           </p>
           <p class="text-xs mt-1" style="color: var(--ink-secondary)">
-            新增歌曲與 YouTube 連結後，焦點曲目會顯示在這裡。
+            曲目收錄後，焦點封面與鏡面視覺會顯示在這裡。
           </p>
         </div>
 
@@ -207,12 +207,9 @@
           音帖
         </h1>
         <p class="text-sm sm:text-base leading-relaxed" style="color: var(--ink-secondary)">
-          日語歌詞、讀音與現場巡演紀錄。新增第一首曲目以開啟雙語播放器與鏡面視覺。
+          收錄日語歌詞、讀音標註與現場巡演紀錄。
         </p>
-        <div class="pt-1 flex items-center gap-3">
-          <NuxtLink to="/upload/songs/new" class="btn-editorial-primary no-underline">
-            新增第一首歌曲
-          </NuxtLink>
+        <div class="pt-1 flex items-center">
           <NuxtLink to="/concerts" class="btn-editorial no-underline"> 現場歌單典藏 </NuxtLink>
         </div>
       </div>
@@ -258,21 +255,13 @@
       </div>
 
       <!-- Empty Concerts Callout -->
-      <div
-        v-else
-        class="surface-card px-6 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-      >
-        <div class="space-y-1">
-          <p class="font-editorial text-base font-bold" style="color: var(--ink-primary)">
-            尚未登錄現場巡演歌單
-          </p>
-          <p class="text-xs" style="color: var(--ink-secondary)">
-            建立專場 Setlist 後，這裡會以紀念票券形式展示曲序並串連曲庫中的雙語播放器。
-          </p>
-        </div>
-        <NuxtLink to="/upload/concerts/new" class="btn-editorial no-underline flex-shrink-0">
-          新增現場歌單
-        </NuxtLink>
+      <div v-else class="surface-card px-6 py-8 space-y-1">
+        <p class="font-editorial text-base font-bold" style="color: var(--ink-primary)">
+          尚未收錄現場巡演歌單
+        </p>
+        <p class="text-xs" style="color: var(--ink-secondary)">
+          專場曲序收錄後，這裡會以紀念票券形式展示並串連曲庫中的雙語播放器。
+        </p>
       </div>
     </section>
 
@@ -334,18 +323,14 @@
         <p class="text-sm" style="color: var(--ink-secondary)">
           {{ songs.length === 0 ? '曲庫目前尚無歌曲紀錄' : '找不到符合條件的歌曲' }}
         </p>
-        <div class="flex items-center justify-center gap-3">
+        <div v-if="songs.length > 0" class="flex items-center justify-center">
           <button
-            v-if="songs.length > 0"
             type="button"
             class="btn-editorial cursor-pointer"
             @click="resetFilters"
           >
             清除篩選條件
           </button>
-          <NuxtLink v-else to="/upload/songs/new" class="btn-editorial no-underline">
-            前往新增第一首歌曲
-          </NuxtLink>
         </div>
       </div>
     </section>

@@ -88,19 +88,6 @@
           現場歌單
         </NuxtLink>
 
-        <NuxtLink
-          to="/upload"
-          class="inline-flex items-center min-h-[36px] px-3 border rounded-[var(--radius-control)] no-underline whitespace-nowrap transition-colors text-xs"
-          :class="isUploadActive ? 'font-semibold' : 'hover:opacity-85'"
-          :style="{
-            borderColor: isUploadActive ? 'var(--accent)' : 'var(--rule-strong)',
-            backgroundColor: isUploadActive ? 'var(--accent-soft)' : 'transparent',
-            color: isUploadActive ? 'var(--accent)' : 'var(--ink-primary)',
-          }"
-        >
-          管理
-        </NuxtLink>
-
         <button
           type="button"
           class="md:hidden inline-flex items-center justify-center min-w-[36px] min-h-[36px] w-9 h-9 rounded-[var(--radius-control)] border-0 bg-transparent cursor-pointer transition-opacity hover:opacity-75"
@@ -190,7 +177,6 @@ const isSongsActive = computed(
   () => route.path.startsWith('/songs') || route.path.startsWith('/player')
 )
 const isConcertsActive = computed(() => route.path.startsWith('/concerts'))
-const isUploadActive = computed(() => route.path.startsWith('/upload'))
 
 const toggleMobileSearch = async () => {
   mobileSearchOpen.value = !mobileSearchOpen.value

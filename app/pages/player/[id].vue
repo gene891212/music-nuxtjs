@@ -532,14 +532,8 @@
               </div>
             </div>
 
-            <div v-else class="py-16 px-6 text-center space-y-3">
+            <div v-else class="py-16 px-6 text-center">
               <p class="text-sm" style="color: var(--ink-muted)">此曲目尚未收錄歌詞</p>
-              <NuxtLink
-                :to="`/upload/lyrics/new?songId=${currentSongData.id}`"
-                class="btn-editorial no-underline"
-              >
-                前往新增歌詞
-              </NuxtLink>
             </div>
           </div>
 
@@ -565,19 +559,13 @@
           :class="{ 'mobile-panel-hidden': mobileTab !== 'info' }"
           aria-label="曲目創作與典藏資訊"
         >
-          <!-- Lyrics Version Provenance & Edit Action (All Available Versions) -->
-          <div class="notes-group">
+          <!-- Lyrics Version Provenance (All Available Versions) -->
+          <div v-if="availableVersions.length" class="notes-group">
             <div class="notes-group-head">
               <h2 class="notes-heading">歌詞版本</h2>
-              <NuxtLink
-                :to="`/upload/lyrics/new?songId=${currentSongData.id}`"
-                class="notes-action-link no-underline"
-              >
-                編輯歌詞
-              </NuxtLink>
             </div>
 
-            <div v-if="availableVersions.length" class="provenance-list">
+            <div class="provenance-list">
               <div v-for="version in availableVersions" :key="version.id" class="provenance-row">
                 <div class="provenance-head">
                   <div class="provenance-meta">
@@ -647,9 +635,6 @@
                 </p>
               </div>
             </div>
-            <p v-else class="text-xs m-0" style="color: var(--ink-muted)">
-              尚未建立歌詞版本。
-            </p>
           </div>
 
           <!-- Related Versions (v3 wrapping pills, does not occupy full row) -->
@@ -842,6 +827,7 @@ const toolbarFocusgroupAttrs: Record<string, string> = {
 
 const route = useRoute()
 const { getSongById, updateSong } = useDatabase()
+const { adminPassword } = useAdminPassword()
 
 const songId = computed(() => Number(route.params.id))
 
@@ -1817,10 +1803,12 @@ watch(isVersionMenuOpen, open => {
   }
 })
 
-// Lyric Offset Persistence
+// Lyric Offset Persistence (persists silently only when admin is signed in; otherwise session-local)
 const persistLyricOffset = async (nextOffset: number) => {
   if (!currentSongData.value || isSavingOffset.value) return
   currentSongData.value.lyric_offset_ms = nextOffset
+  if (!adminPassword.value) return
+
   isSavingOffset.value = true
 
   try {
@@ -1831,11 +1819,8 @@ const persistLyricOffset = async (nextOffset: number) => {
   } catch (error: unknown) {
     const err = error as { statusCode?: number; status?: number; response?: { status?: number } }
     const status = err?.statusCode ?? err?.status ?? err?.response?.status
-    if (status === 401 || status === 403) {
-      showToast('已套用本次偏移（未輸入管理員密碼，重新整理後不保留）')
-    } else {
+    if (status !== 401 && status !== 403) {
       console.error('更新歌詞偏移失敗:', error)
-      showToast('暫無法寫入伺服器，偏移僅於本次播放生效')
     }
   } finally {
     isSavingOffset.value = false
@@ -2490,14 +2475,6 @@ onBeforeUnmount(() => {
   font-weight: 600;
   line-height: 1.35;
   color: var(--ink-muted);
-}
-
-.notes-action-link {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-secondary);
-  padding: 2px 6px;
-  border-radius: var(--radius-control);
 }
 
 .provenance-list {
@@ -3200,11 +3177,6 @@ onBeforeUnmount(() => {
     color: var(--ink-primary);
   }
 
-  .notes-action-link:hover {
-    color: var(--ink-primary);
-    background: var(--hover-surface);
-  }
-
   .song-artist:hover {
     text-decoration: underline;
   }
@@ -3266,8 +3238,7 @@ onBeforeUnmount(() => {
   .transport-icon-btn,
   .deck-pill-btn,
   .lyric-toggle-chip,
-  .lyric-ver-btn,
-  .notes-action-link {
+  .lyric-ver-btn {
     transition:
       background-color 0.15s ease,
       border-color 0.15s ease,

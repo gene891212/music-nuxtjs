@@ -1,8 +1,8 @@
 <template>
   <main class="max-w-[1320px] mx-auto px-4 sm:px-7 py-8 sm:py-10 space-y-6">
-    <!-- Header -->
+    <!-- Header & Display Controls -->
     <div
-      class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b pb-5"
+      class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b pb-5"
       style="border-color: var(--rule)"
     >
       <div class="space-y-1.5">
@@ -20,13 +20,17 @@
         </p>
       </div>
 
-      <NuxtLink
-        to="/upload/songs/new"
-        class="btn-editorial-primary no-underline self-start sm:self-auto"
-      >
-        <Plus class="w-3.5 h-3.5" aria-hidden="true" />
-        <span>新增歌曲</span>
-      </NuxtLink>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-mono" style="color: var(--ink-muted)">版型</span>
+          <UiSegmentedControl v-model="layoutMode" :options="layoutOptions" label="曲庫版型" />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-mono" style="color: var(--ink-muted)">排序</span>
+          <UiSegmentedControl v-model="sortBy" :options="sortOptions" label="曲庫排序方式" />
+        </div>
+      </div>
     </div>
 
     <!-- Active Search Indicator -->
@@ -52,19 +56,6 @@
       </button>
     </div>
 
-    <!-- Layout & Sort Controls -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-xs font-mono" style="color: var(--ink-muted)">版型：</span>
-        <UiSegmentedControl v-model="layoutMode" :options="layoutOptions" label="曲庫版型" />
-      </div>
-
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-xs font-mono" style="color: var(--ink-muted)">排序：</span>
-        <UiSegmentedControl v-model="sortBy" :options="sortOptions" label="曲庫排序方式" />
-      </div>
-    </div>
-
     <!-- Artist Filter Bar -->
     <ArtistFilterBar
       v-model="selectedArtist"
@@ -84,25 +75,21 @@
       <p class="text-sm" style="color: var(--ink-secondary)">
         {{ allSongs.length === 0 ? '目前尚無歌曲紀錄' : '找不到符合搜尋或篩選條件的歌曲' }}
       </p>
-      <div class="flex items-center justify-center gap-3">
+      <div v-if="allSongs.length > 0" class="flex items-center justify-center">
         <button
-          v-if="allSongs.length > 0"
           type="button"
           class="btn-editorial cursor-pointer"
           @click="resetFilters"
         >
           顯示全部曲目
         </button>
-        <NuxtLink v-else to="/upload/songs/new" class="btn-editorial-primary no-underline">
-          新增第一首歌曲
-        </NuxtLink>
       </div>
     </div>
   </main>
 </template>
 
 <script setup lang="ts">
-import { LayoutGrid, List, Plus } from 'lucide-vue-next'
+import { LayoutGrid, List } from 'lucide-vue-next'
 import type { SongListRecord } from '~/composables/useDatabase'
 
 type SortKey = 'newest' | 'title'

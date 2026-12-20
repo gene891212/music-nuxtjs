@@ -4,31 +4,7 @@
     class="concert-stage-page min-h-screen"
     style="background: var(--bg-clean); color: var(--ink-primary)"
   >
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-7 pt-7 pb-20">
-      <!-- Top Breadcrumb & Actions -->
-      <div
-        class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b"
-        style="border-color: var(--rule)"
-      >
-        <NuxtLink
-          to="/concerts"
-          class="inline-flex items-center gap-2 text-xs no-underline hover:underline underline-offset-4"
-          style="color: var(--ink-secondary)"
-        >
-          <span aria-hidden="true">←</span>
-          <span>返回現場歌單典藏</span>
-        </NuxtLink>
-
-        <NuxtLink
-          v-if="concert"
-          :to="`/upload/concerts/new?id=${concert.id}`"
-          class="btn-editorial no-underline"
-        >
-          <span>編輯歌單</span>
-          <span style="color: var(--accent)" aria-hidden="true">↗</span>
-        </NuxtLink>
-      </div>
-
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-7 pt-8 pb-20">
       <!-- Loading -->
       <div
         v-if="pending"
@@ -62,7 +38,11 @@
       </div>
 
       <!-- Concert Content -->
-      <article v-else class="concert-layout pt-7">
+      <article
+        v-else
+        class="concert-layout"
+        :class="{ 'has-no-stage': linkedCoverItems.length === 0 }"
+      >
         <!-- Concert Program Header (Desktop Left Sticky Sidebar / Tablet Horizontal / Mobile Centered Stage) -->
         <header class="concert-header-area">
           <div v-if="validCoverUrl" class="poster-frame concert-poster">
@@ -142,87 +122,63 @@
         </header>
 
         <!-- Visual Stage: Blue Period Mirror Memory Wall -->
-        <section class="concert-stage-area" aria-label="演出曲目鏡面記憶牆">
-            <div class="stage-row">
-              <!-- Method 02: Blue Period Mirror Memory Wall -->
-              <div
-                v-if="linkedCoverItems.length > 0"
-                ref="mirrorStageRef"
-                class="mirror-stage"
-                :class="{
-                  'has-active': activeSongId !== null,
-                  'is-dense-slits': linkedCoverItems.length > 10,
-                }"
-                aria-label="本場演出收錄曲目鏡面記憶牆"
-                @pointerdown="handleStagePointerDown"
-                @pointermove="handleStagePointerMove"
-                @pointerup="handleStagePointerUp"
-                @pointercancel="handleStagePointerUp"
-                @pointerleave="handleStagePointerLeave"
+        <section
+          v-if="linkedCoverItems.length > 0"
+          class="concert-stage-area"
+          aria-label="演出曲目鏡面記憶牆"
+        >
+          <div class="stage-row">
+            <!-- Method 02: Blue Period Mirror Memory Wall -->
+            <div
+              ref="mirrorStageRef"
+              class="mirror-stage"
+              :class="{
+                'has-active': activeSongId !== null,
+                'is-dense-slits': linkedCoverItems.length > 10,
+              }"
+              aria-label="本場演出收錄曲目鏡面記憶牆"
+              @pointerdown="handleStagePointerDown"
+              @pointermove="handleStagePointerMove"
+              @pointerup="handleStagePointerUp"
+              @pointercancel="handleStagePointerUp"
+              @pointerleave="handleStagePointerLeave"
+            >
+              <NuxtLink
+                v-for="(entry, idx) in linkedCoverItems"
+                :key="entry.id"
+                v-slot="{ href, navigate }"
+                custom
+                :to="`/player/${entry.song_id}`"
               >
-                <NuxtLink
-                  v-for="(entry, idx) in linkedCoverItems"
-                  :key="entry.id"
-                  v-slot="{ href, navigate }"
-                  custom
-                  :to="`/player/${entry.song_id}`"
+                <a
+                  :href="href"
+                  class="stage-slit"
+                  :class="{ 'is-highlighted': activeSongId === entry.song_id }"
+                  :data-num="String(entry.sort_order).padStart(2, '0')"
+                  :style="getSlitStyle(idx, entry)"
+                  :title="`${entry.display_title} — 前往雙語播放器`"
+                  @click="handleSlitClick($event, entry, navigate)"
+                  @focus="handleSlitFocus($event, entry)"
+                  @blur="handleSlitBlur"
                 >
-                  <a
-                    :href="href"
-                    class="stage-slit"
-                    :class="{ 'is-highlighted': activeSongId === entry.song_id }"
-                    :data-num="String(entry.sort_order).padStart(2, '0')"
-                    :style="getSlitStyle(idx, entry)"
-                    :title="`${entry.display_title} — 前往雙語播放器`"
-                    @click="handleSlitClick($event, entry, navigate)"
-                    @focus="handleSlitFocus($event, entry)"
-                    @blur="handleSlitBlur"
-                  >
-                    <img
-                      :src="getThumbUrl(entry.song!.youtube_video_id)"
-                      :data-yt-thumb="entry.song!.youtube_video_id || undefined"
-                      :alt="entry.display_title"
-                      @load="handleThumbLoad($event, entry.song!.youtube_video_id)"
-                      @error="advanceThumbFallback(entry.song!.youtube_video_id, $event)"
-                    />
+                  <img
+                    :src="getThumbUrl(entry.song!.youtube_video_id)"
+                    :data-yt-thumb="entry.song!.youtube_video_id || undefined"
+                    :alt="entry.display_title"
+                    @load="handleThumbLoad($event, entry.song!.youtube_video_id)"
+                    @error="advanceThumbFallback(entry.song!.youtube_video_id, $event)"
+                  />
 
-                    <div class="slit-scrim-caption" aria-hidden="true">
-                      <span class="slit-scrim-num">#{{ String(entry.sort_order).padStart(2, '0') }}</span>
-                      <span lang="ja" class="slit-scrim-title">{{ entry.display_title }}</span>
-                      <span class="slit-scrim-arrow">↗</span>
-                    </div>
-                  </a>
-                </NuxtLink>
-              </div>
-
-              <!-- Graceful Fallback when no songs with covers are linked yet -->
-              <div
-                v-else
-                class="mirror-fallback relative overflow-hidden border rounded-[var(--radius-card)] px-6 py-10 sm:py-12 flex-1 flex items-center"
-                style="border-color: var(--rule); background: var(--band-b)"
-              >
-                <div class="mirror-fallback-bars" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                </div>
-                <div class="relative z-10 w-full flex flex-wrap items-center justify-between gap-4">
-                  <div class="space-y-1.5">
-                    <p class="text-sm" style="color: var(--ink-secondary)">
-                      本場尚未串連具 YouTube 封面的曲庫作品，目前以純曲序典藏模式呈現。
-                    </p>
+                  <div class="slit-scrim-caption" aria-hidden="true">
+                    <span class="slit-scrim-num">#{{ String(entry.sort_order).padStart(2, '0') }}</span>
+                    <span lang="ja" class="slit-scrim-title">{{ entry.display_title }}</span>
+                    <span class="slit-scrim-arrow">↗</span>
                   </div>
-                  <NuxtLink
-                    :to="`/upload/concerts/new?id=${concert.id}`"
-                    class="btn-editorial no-underline"
-                  >
-                    串連曲庫作品 →
-                  </NuxtLink>
-                </div>
-              </div>
+                </a>
+              </NuxtLink>
             </div>
-          </section>
+          </div>
+        </section>
 
         <!-- Sectioned Setlist List -->
         <section class="concert-setlist-area space-y-10" aria-label="演出曲目表">
@@ -231,7 +187,7 @@
             class="py-12 text-center border rounded-[var(--radius-card)] text-sm"
             style="border-color: var(--rule); color: var(--ink-muted)"
           >
-            這場演出尚未新增任何曲目。
+            這場演出尚未收錄任何曲目。
           </div>
 
           <div v-for="group in groupedSections" :key="group.section" class="space-y-3">
@@ -714,6 +670,10 @@ useHead({
   padding-top: 24px;
 }
 
+.concert-layout.has-no-stage .concert-setlist-area {
+  padding-top: 0;
+}
+
 /* Poster Frame (inset hairline matching .mirror-stage) */
 .poster-frame {
   position: relative;
@@ -782,10 +742,6 @@ useHead({
   min-width: 0;
 }
 
-.stage-row .mirror-fallback {
-  width: 100%;
-}
-
 /* Desktop (>= 1024px): Left 300px Sticky Sidebar + Right Stage & Setlist */
 @media (min-width: 1024px) {
   .concert-layout {
@@ -823,6 +779,11 @@ useHead({
     grid-column: 2;
     grid-row: 2;
     padding-top: 32px;
+  }
+
+  .concert-layout.has-no-stage .concert-setlist-area {
+    grid-row: 1;
+    padding-top: 0;
   }
 }
 
@@ -1091,31 +1052,6 @@ useHead({
   font-size: 11px;
   line-height: 1.2;
   color: rgba(240, 241, 244, 0.68);
-}
-
-.mirror-fallback-bars {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: 18% 12% 24% 1fr;
-  pointer-events: none;
-  opacity: 0.55;
-}
-
-.mirror-fallback-bars span:nth-child(1) {
-  background: var(--band-c);
-}
-
-.mirror-fallback-bars span:nth-child(2) {
-  background: transparent;
-}
-
-.mirror-fallback-bars span:nth-child(3) {
-  background: var(--band-a);
-}
-
-.mirror-fallback-bars span:nth-child(4) {
-  background: transparent;
 }
 
 .setlist-row {

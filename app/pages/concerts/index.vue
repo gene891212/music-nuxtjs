@@ -2,9 +2,9 @@
   <div class="concerts-page min-h-screen" style="color: var(--ink-primary)">
     <div class="max-w-[1320px] mx-auto px-4 sm:px-7 pt-8 pb-20">
       <!-- Editorial Header -->
-      <header class="pb-8 border-b" style="border-color: var(--rule)">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-          <div class="space-y-2 max-w-3xl">
+      <header class="pb-6 border-b space-y-5" style="border-color: var(--rule)">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6">
+          <div class="space-y-1.5 max-w-2xl">
             <h1
               class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight"
               style="color: var(--ink-primary)"
@@ -16,18 +16,8 @@
             </p>
           </div>
 
-          <div class="flex items-center gap-3">
-            <NuxtLink to="/upload/concerts/new" class="btn-editorial-primary no-underline">
-              <Plus class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
-              <span>新增演出歌單</span>
-            </NuxtLink>
-          </div>
-        </div>
-
-        <!-- Search & Artist Filter -->
-        <div class="mt-6 space-y-4">
           <div
-            class="search-line relative flex items-center border-b max-w-md w-full"
+            class="search-line relative flex items-center border-b w-full sm:max-w-sm lg:w-[320px] flex-shrink-0"
             style="border-color: var(--rule-strong)"
           >
             <Search
@@ -45,15 +35,15 @@
               aria-label="篩選現場歌單"
             />
           </div>
-
-          <ArtistFilterBar
-            v-model="selectedArtist"
-            :artists="artistOptions"
-            :total-count="totalCount"
-            all-label="全部演出"
-            label="演出歌手篩選"
-          />
         </div>
+
+        <ArtistFilterBar
+          v-model="selectedArtist"
+          :artists="artistOptions"
+          :total-count="totalCount"
+          all-label="全部演出"
+          label="演出歌手篩選"
+        />
       </header>
 
       <!-- Loading -->
@@ -84,28 +74,23 @@
         style="background: var(--band-a); border-color: var(--rule)"
       >
         <h2 class="font-editorial text-xl font-bold" style="color: var(--ink-primary)">
-          {{ totalCount === 0 ? '尚未建立任何現場演出歌單' : '找不到符合篩選條件的演出' }}
+          {{ totalCount === 0 ? '目前尚未收錄現場演出歌單' : '找不到符合篩選條件的演出' }}
         </h2>
         <p class="text-sm max-w-md mx-auto" style="color: var(--ink-secondary)">
           {{
             totalCount === 0
-              ? '建立第一場演唱會紀念票券，記錄曲序並串連已收錄的雙語歌詞曲目。'
+              ? '專場與巡演曲序收錄後，將以紀念票券形式展示於此。'
               : '請嘗試更換搜尋關鍵字或清除歌手篩選條件。'
           }}
         </p>
-        <div class="pt-2 flex items-center justify-center gap-3">
+        <div v-if="totalCount > 0" class="pt-2 flex items-center justify-center">
           <button
-            v-if="totalCount > 0"
             type="button"
             class="btn-editorial cursor-pointer"
             @click="resetFilters"
           >
             顯示全部演出
           </button>
-          <NuxtLink to="/upload/concerts/new" class="btn-editorial-primary no-underline">
-            <Plus class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
-            <span>新增演出歌單</span>
-          </NuxtLink>
         </div>
       </div>
 
@@ -139,7 +124,7 @@
 </template>
 
 <script setup lang="ts">
-import { Plus, Search } from 'lucide-vue-next'
+import { Search } from 'lucide-vue-next'
 
 const { getConcerts } = useDatabase()
 
