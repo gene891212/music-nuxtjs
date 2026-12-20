@@ -787,6 +787,23 @@ const remainingConcertsCount = computed(() =>
 usePageSeo({
   title: '音帖 · 日語歌詞與現場紀錄',
 })
+
+// Google 網站名稱：讓搜尋結果顯示「音帖」而不只是網域
+const siteUrl = String(useRuntimeConfig().public.siteUrl).replace(/\/+$/, '')
+useHead({
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: SITE_NAME,
+        url: `${siteUrl}/`,
+        inLanguage: 'zh-Hant',
+      }),
+    },
+  ],
+})
 </script>
 
 <style scoped>
