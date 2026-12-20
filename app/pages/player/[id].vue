@@ -1,27 +1,7 @@
 <template>
   <div class="player-shell" @pointerup.passive="onShellPointerUp">
-    <!-- Error / 404 State -->
-    <main v-if="fetchError || !currentSongData" class="page-wrap justify-center items-center">
-      <div class="error-card text-center space-y-4 p-8 max-w-md w-full">
-        <p class="text-[13px] font-mono" style="color: var(--ink-muted)">找不到曲目檔案</p>
-        <h1
-          class="font-editorial text-2xl sm:text-3xl font-bold"
-          style="color: var(--ink-primary); text-wrap: balance"
-        >
-          這首曲目目前無法開啟
-        </h1>
-        <p class="text-sm leading-relaxed" style="color: var(--ink-secondary)">
-          該歌曲可能已被移除或網址有誤，請回到曲庫瀏覽其他雙語歌詞手帖。
-        </p>
-        <div class="flex items-center justify-center gap-3 pt-2">
-          <NuxtLink to="/songs" class="btn-editorial-primary no-underline">瀏覽曲庫</NuxtLink>
-          <NuxtLink to="/" class="btn-editorial no-underline">返回首頁</NuxtLink>
-        </div>
-      </div>
-    </main>
-
-    <!-- Main Player Layout (Desktop 1:1 Split / Mobile Tabbed Flow) -->
-    <main v-else class="page-wrap">
+    <!-- Main Player Layout (Desktop 1:1 Split / Mobile Tabbed Flow)；找不到曲目時由 app/error.vue 顯示 -->
+    <main v-if="currentSongData" class="page-wrap">
       <div class="player-grid" data-enter>
         <!-- Block 1: Primary Media, Compact Deck, Centered Song Identity & Mobile Tabs -->
         <section class="media-primary" aria-label="影片與播放控制">
@@ -820,6 +800,7 @@ import { convertRubyOffsetsToInline, parseInlineRuby } from '~/utils/lyrics'
 
 definePageMeta({
   layout: false,
+  validate: route => isPositiveIntParam(route.params.id),
 })
 
 const toolbarFocusgroupAttrs: Record<string, string> = {
@@ -837,6 +818,15 @@ const { data: fetchedSong, error: fetchError } = await useAsyncData(
   () => getSongById(songId.value),
   { watch: [songId] }
 )
+
+if (fetchError.value || !fetchedSong.value) {
+  throw createPageError(fetchError.value, 'song')
+}
+
+// 用戶端切換到不存在的曲目時，同樣改顯示錯誤頁
+watch(fetchError, err => {
+  if (err) showError(createPageError(err, 'song'))
+})
 
 const currentSongData = ref<SongDetailRecord | null>(null)
 const selectedVersionId = ref<number | null>(null)
@@ -1961,12 +1951,6 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.error-card {
-  background: var(--bg-elevated);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-card);
 }
 
 /* Desktop 1:1 Split Grid (Media pinned top-left, Liner Notes scroll below, Lyrics right) */

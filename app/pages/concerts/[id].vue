@@ -14,32 +14,9 @@
         載入演出場刊中…
       </div>
 
-      <!-- Error / Not Found -->
-      <div
-        v-else-if="error || !concert"
-        class="my-12 py-16 px-6 border rounded-[var(--radius-card)] text-center space-y-4"
-        style="background: var(--band-a); border-color: var(--rule)"
-      >
-        <h1 class="font-editorial text-2xl font-bold" style="color: var(--ink-primary)">
-          找不到這場演出紀錄
-        </h1>
-        <p class="text-sm" style="color: var(--ink-secondary)">
-          {{ error?.message || '該現場歌單可能已被刪除或編號無效。' }}
-        </p>
-        <div class="pt-2">
-          <NuxtLink
-            to="/concerts"
-            class="inline-block px-4 py-2 text-xs font-semibold border rounded-[var(--radius-control)]"
-            style="border-color: var(--rule-strong); color: var(--ink-primary)"
-          >
-            返回演出列表
-          </NuxtLink>
-        </div>
-      </div>
-
-      <!-- Concert Content -->
+      <!-- Concert Content；找不到演出時由 app/error.vue 顯示 -->
       <article
-        v-else
+        v-else-if="concert"
         class="concert-layout"
         :class="{ 'has-no-stage': linkedCoverItems.length === 0 }"
       >
@@ -323,6 +300,10 @@
 <script setup lang="ts">
 import type { ConcertItemRecord } from '~/composables/useDatabase'
 
+definePageMeta({
+  validate: route => isPositiveIntParam(route.params.id),
+})
+
 const NuxtLinkComponent = resolveComponent('NuxtLink')
 const route = useRoute()
 const { getConcertById } = useDatabase()
@@ -335,6 +316,15 @@ const {
   error,
 } = await useAsyncData(`concert-${concertId.value}`, () => getConcertById(concertId.value), {
   watch: [concertId],
+})
+
+if (error.value || !concert.value) {
+  throw createPageError(error.value, 'concert')
+}
+
+// 用戶端切換到不存在的演出時，同樣改顯示錯誤頁
+watch(error, err => {
+  if (err) showError(createPageError(err, 'concert'))
 })
 
 const pageRootRef = ref<HTMLElement | null>(null)
