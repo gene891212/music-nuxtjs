@@ -1,6 +1,7 @@
-import { asc, desc, eq, inArray } from 'drizzle-orm'
+import { asc, desc, eq } from 'drizzle-orm'
 import { db, schema } from 'hub:db'
 import { stripInlineRuby } from '../../../app/utils/lyrics'
+import { inNumberList } from '../../utils/db'
 
 export default defineEventHandler(async () => {
   const concerts = await db
@@ -25,7 +26,7 @@ export default defineEventHandler(async () => {
     })
     .from(schema.concert_items)
     .leftJoin(schema.songs, eq(schema.concert_items.song_id, schema.songs.id))
-    .where(inArray(schema.concert_items.concert_id, concertIds))
+    .where(inNumberList(schema.concert_items.concert_id, concertIds))
     .orderBy(asc(schema.concert_items.sort_order), asc(schema.concert_items.id))
 
   const statsByConcertId = new Map<

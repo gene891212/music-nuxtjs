@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm'
 import { db, schema } from 'hub:db'
 import { requireAdminAuth } from '../../utils/adminAuth'
+import { cleanupConcertCoverIfUnused } from '../../utils/concertCover'
 
 export default defineEventHandler(async event => {
   requireAdminAuth(event)
@@ -25,6 +26,8 @@ export default defineEventHandler(async event => {
       statusMessage: 'Concert not found',
     })
   }
+
+  await cleanupConcertCoverIfUnused(deleted.cover_image_url)
 
   return {
     deleted: true,

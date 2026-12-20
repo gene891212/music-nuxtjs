@@ -66,10 +66,12 @@ export default defineNuxtConfig({
 
   hub: {
     db: 'sqlite',
+    blob: true,
   },
 
   runtimeConfig: {
-    adminPassword: process.env.NUXT_ADMIN_PASSWORD || '',
+    adminPassword: '',
+    agentApiKey: '',
   },
 
   nitro: {

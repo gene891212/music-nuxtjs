@@ -26,3 +26,9 @@ logs
 # AI skills
 .agents/
 skills-lock.json
+
+# Cloudflare / Wrangler & DB sync temp files
+.wrangler
+.dev.vars*
+dump.sql
+seed-data.sql

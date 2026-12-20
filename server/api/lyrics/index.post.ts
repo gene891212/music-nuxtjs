@@ -71,46 +71,51 @@ export default defineEventHandler(async event => {
   const lineCount = lines.length
   const now = new Date().toISOString()
 
-  const created = await db.transaction(async tx => {
-    let isDefault: boolean
-    if (explicitIsDefault === undefined) {
-      const existingRows = await tx
-        .select({ id: schema.lyric_versions.id })
-        .from(schema.lyric_versions)
-        .where(eq(schema.lyric_versions.song_id, songId))
-      isDefault = existingRows.length === 0
-    } else {
-      isDefault = explicitIsDefault
-    }
+  let isDefault: boolean
+  if (explicitIsDefault === undefined) {
+    const existingRow = await db
+      .select({ id: schema.lyric_versions.id })
+      .from(schema.lyric_versions)
+      .where(eq(schema.lyric_versions.song_id, songId))
+      .get()
+    isDefault = !existingRow
+  } else {
+    isDefault = explicitIsDefault
+  }
 
-    if (isDefault) {
-      await tx
+  const insertQuery = db
+    .insert(schema.lyric_versions)
+    .values({
+      song_id: songId,
+      language_code: languageCode,
+      label,
+      translated_title: translatedTitle,
+      lines,
+      line_count: lineCount,
+      is_default: isDefault,
+      source,
+      translator,
+      license_status: licenseStatus,
+      note,
+      sort_order: sortOrder,
+      created_at: now,
+      updated_at: now,
+    })
+    .returning()
+
+  let created: typeof schema.lyric_versions.$inferSelect
+  if (isDefault) {
+    const [, insertedRows] = await db.batch([
+      db
         .update(schema.lyric_versions)
         .set({ is_default: false })
-        .where(eq(schema.lyric_versions.song_id, songId))
-    }
-
-    return await tx
-      .insert(schema.lyric_versions)
-      .values({
-        song_id: songId,
-        language_code: languageCode,
-        label,
-        translated_title: translatedTitle,
-        lines,
-        line_count: lineCount,
-        is_default: isDefault,
-        source,
-        translator,
-        license_status: licenseStatus,
-        note,
-        sort_order: sortOrder,
-        created_at: now,
-        updated_at: now,
-      })
-      .returning()
-      .get()
-  })
+        .where(eq(schema.lyric_versions.song_id, songId)),
+      insertQuery,
+    ])
+    created = insertedRows[0]!
+  } else {
+    created = (await insertQuery.get())!
+  }
 
   setResponseStatus(event, 201)
   return {

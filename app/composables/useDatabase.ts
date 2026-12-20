@@ -172,6 +172,13 @@ export interface YouTubeOEmbedResponse {
   cover_aspect: CoverAspect
 }
 
+export interface UploadedConcertCover {
+  pathname: string
+  url: string
+  contentType: string
+  size: number
+}
+
 const ADMIN_PASSWORD_STORAGE_KEY = 'ytm_admin_password'
 
 /**
@@ -328,6 +335,19 @@ export const useDatabase = () => {
     })
   }
 
+  const uploadConcertCover = async (
+    file: Blob,
+    filename = 'cover.webp'
+  ): Promise<UploadedConcertCover> => {
+    const formData = new FormData()
+    formData.append('file', file, filename)
+    return await $fetch<UploadedConcertCover>('/api/uploads/concert-cover', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: formData,
+    })
+  }
+
   return {
     getSongs,
     getSongById,
@@ -344,6 +364,7 @@ export const useDatabase = () => {
     createConcert,
     updateConcert,
     deleteConcert,
+    uploadConcertCover,
     fetchYouTubeMeta,
   }
 }

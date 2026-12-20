@@ -52,5 +52,5 @@
   - 未來 Agent 匯入歌單時，可新增 `aliases`（別名清單）或先查詢既有曲庫讓 LLM 判斷是否為同一首歌；曲庫尚未收錄的歌則僅存 `display_title` 純文字，不強迫建立空白歌曲檔。
 
 ### 6. 輕量化 API 認證與待確認標記（Review Flags）
-- **API 寫入**：未來給 Bot 呼叫的後端路由（如 `/api/agent/*`）只需透過環境變數 `AGENT_API_KEY`（Bearer Token）驗證，無需經過瀏覽器登入流程。
+- **API 寫入**：未來給 Bot 呼叫的後端路由（如 `/api/agent/*`）只需透過環境變數 `NUXT_AGENT_API_KEY`（Bearer Token，對應 `runtimeConfig.agentApiKey`）驗證，無需經過瀏覽器登入流程。詳見 [deployment-plan.md](./deployment-plan.md)。
 - **異常提示**：若 Agent 偵測到「YouTube 影片總長與 LRC 最後一句時間差距過大」，可在回報訊息中標記提醒人工花 10 秒微調 `lyric_offset_ms`。

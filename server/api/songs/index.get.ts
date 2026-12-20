@@ -1,6 +1,7 @@
-import { asc, desc, inArray, like, or } from 'drizzle-orm'
+import { asc, desc, like, or } from 'drizzle-orm'
 import { db, schema } from 'hub:db'
 import { stripInlineRuby } from '../../../app/utils/lyrics'
+import { inNumberList } from '../../utils/db'
 
 export default defineEventHandler(async event => {
   const query = getQuery(event)
@@ -31,7 +32,7 @@ export default defineEventHandler(async event => {
           like(schema.songs.aliases, pattern),
           like(schema.songs.artist, pattern),
           like(schema.songs.album_title, pattern),
-          ...(matchedSongIds.length > 0 ? [inArray(schema.songs.id, matchedSongIds)] : [])
+          ...(matchedSongIds.length > 0 ? [inNumberList(schema.songs.id, matchedSongIds)] : [])
         )
       )
       .orderBy(desc(schema.songs.created_at))
@@ -54,7 +55,7 @@ export default defineEventHandler(async event => {
       is_default: schema.lyric_versions.is_default,
     })
     .from(schema.lyric_versions)
-    .where(inArray(schema.lyric_versions.song_id, songIds))
+    .where(inNumberList(schema.lyric_versions.song_id, songIds))
     .orderBy(
       desc(schema.lyric_versions.is_default),
       asc(schema.lyric_versions.sort_order),
