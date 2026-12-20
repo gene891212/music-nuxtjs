@@ -1,0 +1,45 @@
+import type { MaybeRefOrGetter } from 'vue'
+
+export const SITE_NAME = '音帖'
+export const DEFAULT_DESCRIPTION =
+  '音帖收錄日文歌曲的雙語歌詞：假名注音、中文翻譯與逐句時間軸，搭配 YouTube 同步播放，並整理演唱會現場歌單。'
+
+interface PageSeoOptions {
+  title: MaybeRefOrGetter<string>
+  description?: MaybeRefOrGetter<string | null | undefined>
+  /** 絕對網址，或以 / 開頭的站內路徑 */
+  image?: MaybeRefOrGetter<string | null | undefined>
+  type?: 'website' | 'article' | 'music.song'
+}
+
+/**
+ * 統一設定頁面的 title、description、canonical 與 OG / Twitter 分享卡片。
+ * canonical 一律用正式網域 + 路徑（不含 query），避免搜尋與篩選參數產生重複頁面。
+ */
+export function usePageSeo(options: PageSeoOptions) {
+  const route = useRoute()
+  const siteUrl = String(useRuntimeConfig().public.siteUrl).replace(/\/+$/, '')
+
+  const canonical = computed(() => `${siteUrl}${route.path === '/' ? '/' : route.path}`)
+  const description = computed(() => toValue(options.description) || DEFAULT_DESCRIPTION)
+  const image = computed(() => {
+    const value = toValue(options.image)
+    if (!value) return undefined
+    return value.startsWith('/') ? `${siteUrl}${value}` : value
+  })
+
+  useSeoMeta({
+    title: () => toValue(options.title),
+    ogTitle: () => toValue(options.title),
+    description,
+    ogDescription: description,
+    ogUrl: canonical,
+    ogType: options.type ?? 'website',
+    ogImage: image,
+    twitterCard: () => (image.value ? 'summary_large_image' : 'summary'),
+  })
+
+  useHead({
+    link: [{ rel: 'canonical', href: canonical }],
+  })
+}

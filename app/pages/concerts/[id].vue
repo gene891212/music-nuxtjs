@@ -46,11 +46,7 @@
         <!-- Concert Program Header (Desktop Left Sticky Sidebar / Tablet Horizontal / Mobile Centered Stage) -->
         <header class="concert-header-area">
           <div v-if="validCoverUrl" class="poster-frame concert-poster">
-            <img
-              :src="validCoverUrl"
-              :alt="concert.title"
-              @error="coverLoadFailed = true"
-            />
+            <img :src="validCoverUrl" :alt="concert.title" @error="coverLoadFailed = true" />
           </div>
 
           <div class="concert-identity space-y-4 min-w-0">
@@ -74,13 +70,26 @@
                   >
                     {{ concert.artist }}
                   </span>
-                  <span v-if="concert.artist && concert.concert_date" class="meta-dot" aria-hidden="true">·</span>
+                  <span
+                    v-if="concert.artist && concert.concert_date"
+                    class="meta-dot"
+                    aria-hidden="true"
+                    >·</span
+                  >
                   <span v-if="concert.concert_date" class="font-mono tabular-nums">
                     {{ concert.concert_date }}
                   </span>
-                  <span v-if="concert.artist || concert.concert_date" class="meta-dot" aria-hidden="true">·</span>
+                  <span
+                    v-if="concert.artist || concert.concert_date"
+                    class="meta-dot"
+                    aria-hidden="true"
+                    >·</span
+                  >
                   <span class="font-mono tabular-nums">
-                    {{ items.length }} 首<template v-if="linkedCount > 0 && linkedCount < items.length">（{{ linkedCount }} 首可播）</template>
+                    {{ items.length }} 首<template
+                      v-if="linkedCount > 0 && linkedCount < items.length"
+                      >（{{ linkedCount }} 首可播）</template
+                    >
                   </span>
                 </p>
                 <p v-if="concert.venue" lang="ja" class="concert-mobile-meta-venue">
@@ -88,10 +97,7 @@
                 </p>
               </div>
 
-              <p
-                v-if="concert.note"
-                class="concert-note text-[13px] leading-relaxed"
-              >
+              <p v-if="concert.note" class="concert-note text-[13px] leading-relaxed">
                 {{ concert.note }}
               </p>
             </div>
@@ -175,7 +181,9 @@
                   />
 
                   <div class="slit-scrim-caption" aria-hidden="true">
-                    <span class="slit-scrim-num">#{{ String(entry.sort_order).padStart(2, '0') }}</span>
+                    <span class="slit-scrim-num"
+                      >#{{ String(entry.sort_order).padStart(2, '0') }}</span
+                    >
                     <span lang="ja" class="slit-scrim-title">{{ entry.display_title }}</span>
                     <span class="slit-scrim-arrow">↗</span>
                   </div>
@@ -268,9 +276,7 @@
                     lang="ja"
                     class="text-sm sm:text-base truncate"
                     :class="
-                      item.song_id
-                        ? 'font-medium group-hover:underline underline-offset-4'
-                        : ''
+                      item.song_id ? 'font-medium group-hover:underline underline-offset-4' : ''
                     "
                     :style="{ color: item.song_id ? 'var(--ink-primary)' : 'var(--ink-secondary)' }"
                   >
@@ -301,11 +307,7 @@
                     <span class="hidden sm:inline">播放</span>
                     <span>↗</span>
                   </span>
-                  <span
-                    v-else
-                    class="hidden sm:inline text-xs"
-                    style="color: var(--ink-muted)"
-                  >
+                  <span v-else class="hidden sm:inline text-xs" style="color: var(--ink-muted)">
                     純曲目紀錄
                   </span>
                 </div>
@@ -445,9 +447,7 @@ const slitWeights = computed(() =>
   linkedCoverItems.value.map((_, idx) => SLIT_TONES[idx % SLIT_TONES.length]!.flex)
 )
 
-const totalSlitWeight = computed(
-  () => slitWeights.value.reduce((sum, w) => sum + w, 0) || 1
-)
+const totalSlitWeight = computed(() => slitWeights.value.reduce((sum, w) => sum + w, 0) || 1)
 
 const computeAspectGrow = (idx: number, coverAspect?: string) => {
   const count = linkedCoverItems.value.length
@@ -641,10 +641,29 @@ watch(concert, () => {
   nextTick(() => repairBrokenThumbnails(pageRootRef.value))
 })
 
-useHead({
-  title: computed(() =>
-    concert.value ? `${concert.value.title} · 現場歌單 - 音帖` : '現場歌單 - 音帖'
-  ),
+usePageSeo({
+  title: () => (concert.value ? `${concert.value.title} · 現場歌單 - 音帖` : '現場歌單 - 音帖'),
+  description: () => {
+    const c = concert.value
+    if (!c) return null
+    const when = [c.concert_date, c.venue].filter(Boolean).join('・')
+    const titles = (c.items ?? []).map(item => item.display_title).filter(Boolean)
+    const preview = titles.slice(0, 6).join('、')
+    const artistPrefix = c.artist && !c.title.includes(c.artist) ? `${c.artist} ` : ''
+    return [
+      `${artistPrefix}${c.title}${when ? `（${when}）` : ''}的現場歌單`,
+      titles.length
+        ? `，共 ${titles.length} 首。演出曲目：${preview}${titles.length > 6 ? '…' : ''}`
+        : '。',
+    ].join('')
+  },
+  image: () => {
+    const c = concert.value
+    if (!c) return null
+    if (c.cover_image_url) return c.cover_image_url
+    const videoId = c.items?.find(item => item.song?.youtube_video_id)?.song?.youtube_video_id
+    return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null
+  },
 })
 </script>
 
@@ -1014,7 +1033,12 @@ useHead({
   bottom: 0;
   z-index: 4;
   padding: 18px 12px 9px;
-  background: linear-gradient(180deg, transparent 0%, rgba(10, 12, 16, 0.34) 55%, rgba(10, 12, 16, 0.72) 100%);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(10, 12, 16, 0.34) 55%,
+    rgba(10, 12, 16, 0.72) 100%
+  );
   display: flex;
   align-items: baseline;
   gap: 8px;

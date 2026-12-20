@@ -76,11 +76,7 @@
         {{ allSongs.length === 0 ? '目前尚無歌曲紀錄' : '找不到符合搜尋或篩選條件的歌曲' }}
       </p>
       <div v-if="allSongs.length > 0" class="flex items-center justify-center">
-        <button
-          type="button"
-          class="btn-editorial cursor-pointer"
-          @click="resetFilters"
-        >
+        <button type="button" class="btn-editorial cursor-pointer" @click="resetFilters">
           顯示全部曲目
         </button>
       </div>
@@ -228,7 +224,8 @@ const resetFilters = () => {
   selectedArtist.value = 'ALL'
 }
 
-useHead({
+usePageSeo({
   title: '曲庫 · 音帖',
+  description: '依歌手瀏覽音帖收錄的日文歌曲，每首附原文歌詞、中文翻譯與 YouTube 逐句同步播放。',
 })
 </script>

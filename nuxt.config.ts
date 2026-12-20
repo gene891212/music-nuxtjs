@@ -44,6 +44,8 @@ export default defineNuxtConfig({
           name: 'color-scheme',
           content: 'light dark',
         },
+        { property: 'og:site_name', content: '音帖' },
+        { property: 'og:locale', content: 'zh_TW' },
       ],
       script: [
         {
@@ -54,13 +56,7 @@ export default defineNuxtConfig({
     },
   },
 
-  modules: [
-    '@nuxt/eslint',
-    '@nuxt/fonts',
-    '@nuxtjs/tailwindcss',
-    '@vueuse/nuxt',
-    '@nuxthub/core',
-  ],
+  modules: ['@nuxt/eslint', '@nuxt/fonts', '@nuxtjs/tailwindcss', '@vueuse/nuxt', '@nuxthub/core'],
 
   hub: {
     db: 'sqlite',
@@ -70,6 +66,16 @@ export default defineNuxtConfig({
   runtimeConfig: {
     adminPassword: '',
     agentApiKey: '',
+    public: {
+      // canonical、OG 與 sitemap 用的正式網址（可用 NUXT_PUBLIC_SITE_URL 覆寫）
+      siteUrl: 'https://music.hsiehmin.com',
+    },
+  },
+
+  routeRules: {
+    // 管理頁不進搜尋索引（用 header 而非 robots.txt Disallow，爬蟲才看得到 noindex）
+    '/upload': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/upload/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
   },
 
   nitro: {

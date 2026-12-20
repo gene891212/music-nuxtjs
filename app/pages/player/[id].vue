@@ -961,11 +961,32 @@ watch(
   { immediate: true }
 )
 
-useHead(() => ({
-  title: currentSongData.value
-    ? `${currentSongData.value.title}${currentSongData.value.artist ? ` · ${currentSongData.value.artist}` : ''} — 音帖`
-    : '音帖 — 雙語歌詞播放器',
-}))
+usePageSeo({
+  title: () =>
+    currentSongData.value
+      ? `${currentSongData.value.title}${currentSongData.value.artist ? ` · ${currentSongData.value.artist}` : ''} — 音帖`
+      : '音帖 — 雙語歌詞播放器',
+  description: () => {
+    const song = currentSongData.value
+    if (!song) return null
+    const versions = (song.lyric_versions ?? []).filter(v => v.line_count > 0)
+    const zhVersion = versions.find(v => v.language_code.startsWith('zh'))
+    const zhTitle = zhVersion?.translated_title?.trim()
+    const name = `${song.artist ? `${song.artist}` : ''}「${song.title}」${zhTitle && zhTitle !== song.title ? `（${zhTitle}）` : ''}`
+    const credits = [
+      song.lyricist ? `作詞：${song.lyricist}` : '',
+      song.composer ? `作曲：${song.composer}` : '',
+    ]
+      .filter(Boolean)
+      .join('／')
+    return `${name}的歌詞${zhVersion ? '與中文翻譯' : ''}，可搭配 YouTube 影片逐句同步閱讀。${credits ? `${credits}。` : ''}`
+  },
+  image: () =>
+    currentSongData.value?.youtube_video_id
+      ? `https://i.ytimg.com/vi/${currentSongData.value.youtube_video_id}/hqdefault.jpg`
+      : null,
+  type: 'music.song',
+})
 
 // Computed Versions & Lines
 const availableVersions = computed<LyricVersionRecord[]>(() => {

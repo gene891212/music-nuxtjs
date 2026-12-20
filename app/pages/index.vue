@@ -784,7 +784,7 @@ const remainingConcertsCount = computed(() =>
   Math.max(0, concerts.value.length - recentConcerts.value.length)
 )
 
-useHead({
+usePageSeo({
   title: '音帖 · 日語歌詞與現場紀錄',
 })
 </script>

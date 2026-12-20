@@ -84,11 +84,7 @@
           }}
         </p>
         <div v-if="totalCount > 0" class="pt-2 flex items-center justify-center">
-          <button
-            type="button"
-            class="btn-editorial cursor-pointer"
-            @click="resetFilters"
-          >
+          <button type="button" class="btn-editorial cursor-pointer" @click="resetFilters">
             顯示全部演出
           </button>
         </div>
@@ -171,7 +167,8 @@ const resetFilters = () => {
   selectedArtist.value = 'ALL'
 }
 
-useHead({
+usePageSeo({
   title: '現場歌單典藏 - 音帖',
+  description: '日本歌手演唱會的現場歌單紀錄：日期、場地與完整曲目，每首歌都能連到歌詞與翻譯。',
 })
 </script>
