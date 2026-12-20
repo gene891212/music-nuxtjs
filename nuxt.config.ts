@@ -47,6 +47,11 @@ export default defineNuxtConfig({
         { property: 'og:site_name', content: '音帖' },
         { property: 'og:locale', content: 'zh_TW' },
       ],
+      link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      ],
       script: [
         {
           innerHTML: THEME_INIT_SCRIPT,

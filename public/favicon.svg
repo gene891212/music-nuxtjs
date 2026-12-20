@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <style>
+    .ink { fill: #373839; }
+    .accent { fill: #1f4e8c; }
+    .muted { fill: #aeb0b5; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #dcdde1; }
+      .accent { fill: #6fa8eb; }
+      .muted { fill: #555a65; }
+    }
+  </style>
+  <clipPath id="r"><rect width="48" height="48" rx="9" /></clipPath>
+  <g clip-path="url(#r)">
+    <rect class="ink" x="0" y="0" width="48" height="48" />
+    <rect class="accent" x="16" y="0" width="32" height="48" />
+    <rect class="muted" x="32" y="0" width="16" height="48" />
+  </g>
+</svg>
