@@ -23,14 +23,11 @@
 
 - **Tailwind CSS v3** - 實用優先的 CSS 框架
 - **Lucide Vue Next** - 優雅的圖示庫
-- **@nuxt/image** - 圖片優化
 - **@nuxt/fonts** - 字體優化
 
-### 狀態管理和工具
+### 工具
 
-- **Pinia** - Vue 狀態管理
 - **VueUse** - Vue Composition API 工具集
-- **@vueuse/motion** - 動畫庫
 
 ## 📦 專案結構
 

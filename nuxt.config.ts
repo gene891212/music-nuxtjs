@@ -57,10 +57,8 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
     '@nuxt/fonts',
-    '@nuxt/image',
     '@nuxtjs/tailwindcss',
     '@vueuse/nuxt',
-    '@pinia/nuxt',
     '@nuxthub/core',
   ],
 
@@ -104,8 +102,6 @@ export default defineNuxtConfig({
       { name: 'IBM Plex Mono', provider: 'google', weights: [400, 500], global: true },
     ],
   },
-
-  image: {},
 
   vue: {
     compilerOptions: {
