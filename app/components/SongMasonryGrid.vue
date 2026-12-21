@@ -10,7 +10,7 @@
         <article v-for="item in col" :key="item.song.id" class="group w-full min-w-0">
           <NuxtLink :to="`/player/${item.song.id}`" class="block no-underline">
             <div
-              class="art-frame w-full"
+              class="cover-frame w-full"
               :class="item.song.cover_aspect === '1:1' ? 'aspect-square' : 'aspect-video'"
             >
               <img
@@ -59,7 +59,7 @@
         <span class="hidden sm:block font-mono text-xs text-accent">
           {{ String(idx + 1).padStart(2, '0') }}
         </span>
-        <div class="art-frame w-full aspect-video">
+        <div class="cover-frame w-full aspect-video">
           <img
             :src="getThumbUrl(song.youtube_video_id)"
             :data-yt-thumb="song.youtube_video_id || undefined"

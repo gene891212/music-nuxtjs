@@ -184,7 +184,7 @@
 }
 
 /* Subtle top vertical tonal veil (pure neutral, no radial hue wash) */
-.hero-glow-bg {
+.page-veil {
   position: absolute;
   top: 0;
   left: 0;
@@ -198,7 +198,7 @@
 }
 
 /* Soft inset hairline cover frame (zero dark border-box bleed) */
-.art-frame {
+.cover-frame {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-media);
@@ -206,7 +206,7 @@
   box-shadow: var(--cover-shadow);
 }
 
-.art-frame::after {
+.cover-frame::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -215,7 +215,7 @@
   border-radius: var(--radius-media);
 }
 
-.art-frame img {
+.cover-frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -250,7 +250,7 @@
     background-color: var(--hover-surface);
   }
 
-  .editorial-input {
+  .ui-input {
     width: 100%;
     min-height: 38px;
     padding: 0.5rem 0.75rem;
@@ -266,27 +266,27 @@
   }
 
   /* Keep the room @tailwindcss/forms reserves for the select chevron */
-  select.editorial-input {
+  select.ui-input {
     padding-right: 2.5rem;
   }
 
   @media (pointer: coarse) {
-    .editorial-input {
+    .ui-input {
       min-height: 44px;
     }
   }
 
   @media (max-width: 767px) {
-    .editorial-input {
+    .ui-input {
       font-size: 1rem;
     }
   }
 
-  .editorial-input::placeholder {
+  .ui-input::placeholder {
     color: var(--ink-muted);
   }
 
-  .editorial-input:focus {
+  .ui-input:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 2px var(--accent-soft);
   }

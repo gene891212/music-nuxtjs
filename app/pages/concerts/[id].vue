@@ -221,7 +221,7 @@
               <div class="w-full">
                 <div
                   v-if="item.song?.youtube_video_id"
-                  class="art-frame w-full aspect-video overflow-hidden"
+                  class="cover-frame w-full aspect-video overflow-hidden"
                 >
                   <img
                     :src="getThumbUrl(item.song.youtube_video_id)"

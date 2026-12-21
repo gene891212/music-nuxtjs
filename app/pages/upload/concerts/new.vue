@@ -35,7 +35,7 @@
               type="text"
               required
               placeholder="例如：Aimer 3 nuits tour 2024"
-              class="editorial-input"
+              class="ui-input"
               :disabled="saving"
             />
           </UiField>
@@ -46,7 +46,7 @@
               v-model="form.artist"
               type="text"
               placeholder="例如：Aimer"
-              class="editorial-input"
+              class="ui-input"
               :disabled="saving"
             />
           </UiField>
@@ -58,7 +58,7 @@
               type="text"
               required
               placeholder="例如：2024-06-22 或 2024.06.22"
-              class="editorial-input font-mono"
+              class="ui-input font-mono"
               :disabled="saving"
             />
           </UiField>
@@ -69,7 +69,7 @@
               v-model="form.venue"
               type="text"
               placeholder="例如：林口體育館 NTSU Arena · Taipei"
-              class="editorial-input"
+              class="ui-input"
               :disabled="saving"
             />
           </UiField>
@@ -82,7 +82,7 @@
                 type="text"
                 placeholder="例如：https://... 或 /images/concerts/poster.jpg"
                 aria-describedby="concert-cover-note"
-                class="editorial-input flex-1 min-w-0 font-mono sm:text-xs"
+                class="ui-input flex-1 min-w-0 font-mono sm:text-xs"
                 :disabled="saving"
               />
               <input
@@ -142,7 +142,7 @@
               v-model="form.note"
               rows="3"
               placeholder="記錄當晚編制、特別橋段或巡演脈絡…"
-              class="editorial-input"
+              class="ui-input"
               :disabled="saving"
             />
           </UiField>
@@ -180,7 +180,7 @@
                 </span>
                 <select
                   v-model="row.section"
-                  class="editorial-input w-auto min-h-[30px] h-8 [@media(pointer:coarse)]:h-11 py-1 text-xs font-mono"
+                  class="ui-input w-auto min-h-[30px] h-8 [@media(pointer:coarse)]:h-11 py-1 text-xs font-mono"
                   :disabled="saving"
                   aria-label="演出段落"
                 >
@@ -248,7 +248,7 @@
                   v-model="row.display_title"
                   type="text"
                   placeholder="現場顯示曲名"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="saving"
                 />
               </UiField>
@@ -257,7 +257,7 @@
                 <select
                   :id="`row-${row._uid}-song`"
                   v-model="row.song_id"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="saving"
                   @change="onSongLinkChange(row)"
                 >
@@ -274,7 +274,7 @@
                   v-model="row.note"
                   type="text"
                   placeholder="Acoustic / 大合唱"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="saving"
                 />
               </UiField>

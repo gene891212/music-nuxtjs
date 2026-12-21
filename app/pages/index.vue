@@ -18,7 +18,7 @@
           @touchcancel.passive="resetHeroTouch"
         >
           <div
-            class="lenticular-box cursor-pointer"
+            class="hero-mirror cursor-pointer"
             :class="[
               heroSong.cover_aspect === '1:1' ? 'hero-mirror-square' : 'hero-mirror-wide',
               { 'is-touch-reveal': isHeroTouchRevealing },
@@ -38,7 +38,7 @@
           >
             <template v-for="(strip, idx) in heroMirrorStrips" :key="`${heroSong.id}-${idx}`">
               <div
-                class="mirror-window"
+                class="hero-mirror-slice"
                 aria-hidden="true"
                 :style="{
                   '--l': `${strip.l}%`,
@@ -64,7 +64,7 @@
                 />
               </div>
               <div
-                class="mirror-sheen"
+                class="hero-mirror-sheen"
                 aria-hidden="true"
                 :style="{
                   '--l': `${strip.l}%`,
@@ -81,7 +81,7 @@
         <!-- Tonal Editorial Placeholder when fewer songs / no cover -->
         <div
           v-else
-          class="lenticular-box aspect-video flex flex-col items-center justify-center px-6 text-center"
+          class="hero-mirror aspect-video flex flex-col items-center justify-center px-6 text-center"
         >
           <div
             class="grid grid-cols-5 gap-1.5 w-full max-w-[240px] mb-4 opacity-70"
@@ -779,7 +779,7 @@ useHead({
 
 <style scoped>
 /* Blue Period multi-angle mirror hero (moved from main.css) */
-.lenticular-box {
+.hero-mirror {
   position: relative;
   width: 100%;
   overflow: hidden;
@@ -792,7 +792,7 @@ useHead({
   --px: 0;
 }
 
-.lenticular-box::after {
+.hero-mirror::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -802,14 +802,14 @@ useHead({
   z-index: 6;
 }
 
-.mirror-window {
+.hero-mirror-slice {
   position: absolute;
   inset: 0;
   clip-path: inset(0 var(--r) 0 var(--l));
   pointer-events: none;
 }
 
-.mirror-window img {
+.hero-mirror-slice img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -825,7 +825,7 @@ useHead({
     filter 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mirror-sheen {
+.hero-mirror-sheen {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -838,41 +838,41 @@ useHead({
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .lenticular-box:hover .mirror-window img {
+  .hero-mirror:hover .hero-mirror-slice img {
     will-change: transform, filter;
     transform: translate3d(0, 0, 0) scale(1);
     filter: brightness(1) contrast(1) saturate(1);
   }
 
-  .lenticular-box:hover .mirror-sheen {
+  .hero-mirror:hover .hero-mirror-sheen {
     opacity: 0;
   }
 }
 
-.lenticular-box:focus-visible .mirror-window img,
-.lenticular-box.is-touch-reveal .mirror-window img {
+.hero-mirror:focus-visible .hero-mirror-slice img,
+.hero-mirror.is-touch-reveal .hero-mirror-slice img {
   will-change: transform, filter;
   transform: translate3d(0, 0, 0) scale(1);
   filter: brightness(1) contrast(1) saturate(1);
 }
 
-.lenticular-box:focus-visible .mirror-sheen,
-.lenticular-box.is-touch-reveal .mirror-sheen {
+.hero-mirror:focus-visible .hero-mirror-sheen,
+.hero-mirror.is-touch-reveal .hero-mirror-sheen {
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mirror-window img {
+  .hero-mirror-slice img {
     transform: translate3d(0, 0, 0) scale(1) !important;
     filter: none !important;
   }
 
-  .mirror-sheen {
+  .hero-mirror-sheen {
     opacity: 0 !important;
   }
 }
 
-/* Hero mirror sizing: overrides the .lenticular-box width above */
+/* Hero mirror sizing: overrides the .hero-mirror width above */
 .hero-mirror-wide {
   width: 100%;
   aspect-ratio: 16 / 9;

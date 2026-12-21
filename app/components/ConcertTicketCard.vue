@@ -1,5 +1,5 @@
 <template>
-  <NuxtLink :to="`/concerts/${concert.id}`" class="ticket-stub group block no-underline text-left">
+  <NuxtLink :to="`/concerts/${concert.id}`" class="ticket group block no-underline text-left">
     <div ref="ticketMainRef" class="ticket-main">
       <!-- Decorative cover. The title below names the link. -->
       <div class="ticket-spine">
@@ -106,7 +106,7 @@
     </div>
 
     <!-- Right Perforated Stub -->
-    <div class="ticket-stub-right">
+    <div class="ticket-stub">
       <div>
         <p class="font-editorial text-2xl font-bold leading-none tabular-nums text-accent">
           {{ formattedMonthDay }}
@@ -277,7 +277,7 @@ const serialCode = computed(() => {
 
 <style scoped>
 /* Method 05 Commemorative Admission Ticket & Perforated Stub */
-.ticket-stub {
+.ticket {
   --ticket-h: 232px;
   position: relative;
   width: 100%;
@@ -291,7 +291,7 @@ const serialCode = computed(() => {
   transition: border-color 0.16s var(--ease-out);
 }
 
-.ticket-stub:hover {
+.ticket:hover {
   border-color: var(--rule-strong);
 }
 
@@ -350,7 +350,7 @@ const serialCode = computed(() => {
   border-top: 1px solid var(--rule);
 }
 
-.ticket-stub-right {
+.ticket-stub {
   position: relative;
   padding: 16px 18px;
   border-left: 1px dashed var(--rule-strong);
@@ -365,12 +365,12 @@ const serialCode = computed(() => {
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.ticket-stub:hover .ticket-cta {
+.ticket:hover .ticket-cta {
   transform: translateX(2px);
 }
 
-.ticket-stub-right::before,
-.ticket-stub-right::after {
+.ticket-stub::before,
+.ticket-stub::after {
   content: '';
   position: absolute;
   left: -9px;
@@ -383,14 +383,14 @@ const serialCode = computed(() => {
   pointer-events: none;
 }
 
-.ticket-stub-right::before {
+.ticket-stub::before {
   top: -9px;
   border-top-color: transparent;
   border-left-color: transparent;
   border-right-color: transparent;
 }
 
-.ticket-stub-right::after {
+.ticket-stub::after {
   bottom: -9px;
   border-bottom-color: transparent;
   border-left-color: transparent;
@@ -423,7 +423,7 @@ const serialCode = computed(() => {
 }
 
 @media (max-width: 1023px) {
-  .ticket-stub {
+  .ticket {
     --ticket-h: 212px;
   }
 
@@ -433,7 +433,7 @@ const serialCode = computed(() => {
 }
 
 @media (max-width: 767px) {
-  .ticket-stub {
+  .ticket {
     height: auto;
     grid-template-columns: 1fr;
   }
@@ -463,7 +463,7 @@ const serialCode = computed(() => {
     gap: 12px 16px;
   }
 
-  .ticket-stub-right {
+  .ticket-stub {
     border-left: 0;
     border-top: 1px dashed var(--rule-strong);
     flex-direction: row;
@@ -471,20 +471,20 @@ const serialCode = computed(() => {
     padding: 12px 16px;
   }
 
-  .ticket-stub-right::before,
-  .ticket-stub-right::after {
+  .ticket-stub::before,
+  .ticket-stub::after {
     top: -9px;
     bottom: auto;
     border-color: transparent;
   }
 
-  .ticket-stub-right::before {
+  .ticket-stub::before {
     left: -9px;
     right: auto;
     border-right-color: var(--rule);
   }
 
-  .ticket-stub-right::after {
+  .ticket-stub::after {
     left: auto;
     right: -9px;
     border-left-color: var(--rule);

@@ -39,7 +39,7 @@
             placeholder="輸入管理員密碼…"
             aria-label="管理員密碼"
             autocomplete="current-password"
-            class="editorial-input pr-16"
+            class="ui-input pr-16"
           />
           <button
             type="button"
@@ -119,7 +119,7 @@
             type="search"
             placeholder="篩選歌名或歌手…"
             aria-label="篩選歌曲資料庫"
-            class="editorial-input sm:text-xs w-52 sm:w-64"
+            class="ui-input sm:text-xs w-52 sm:w-64"
           />
           <UiButton to="/upload/songs/new" variant="soft">+ 新增歌曲</UiButton>
         </div>
@@ -141,7 +141,7 @@
         >
           <div class="flex items-center gap-3.5 min-w-0">
             <div
-              class="art-frame flex-shrink-0"
+              class="cover-frame flex-shrink-0"
               :class="song.cover_aspect === '1:1' ? 'w-10 aspect-square' : 'w-16 aspect-video'"
             >
               <img

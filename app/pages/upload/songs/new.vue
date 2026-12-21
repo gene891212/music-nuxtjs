@@ -35,7 +35,7 @@
                 v-model="youtubeUrl"
                 type="text"
                 placeholder="https://www.youtube.com/watch?v=... 或直接輸入影片 ID"
-                class="editorial-input flex-1 font-mono"
+                class="ui-input flex-1 font-mono"
                 :disabled="loading"
               />
               <UiButton
@@ -55,7 +55,7 @@
           <div>
             <div
               v-if="extractedVideoId"
-              class="art-frame"
+              class="cover-frame"
               :class="form.cover_aspect === '1:1' ? 'aspect-square max-w-[176px]' : 'aspect-video'"
             >
               <img
@@ -65,7 +65,7 @@
             </div>
             <div
               v-else
-              class="art-frame aspect-video flex items-center justify-center text-xs font-mono text-ink-muted"
+              class="cover-frame aspect-video flex items-center justify-center text-xs font-mono text-ink-muted"
             >
               輸入連結以預覽封面
             </div>
@@ -101,7 +101,7 @@
               required
               placeholder="例如：{星屑|ほしくず}ビーナス 或 Ref:rain"
               aria-describedby="title-note"
-              class="editorial-input"
+              class="ui-input"
               :disabled="loading"
             />
             <p id="title-note" class="text-xs text-ink-muted">
@@ -128,7 +128,7 @@
                 v-model="form.artist"
                 type="text"
                 placeholder="例如：Aimer"
-                class="editorial-input"
+                class="ui-input"
                 :disabled="loading"
               />
             </UiField>
@@ -139,7 +139,7 @@
                 v-model="form.album_title"
                 type="text"
                 placeholder="例如：Sleepless Nights"
-                class="editorial-input"
+                class="ui-input"
                 :disabled="loading"
               />
             </UiField>
@@ -150,7 +150,7 @@
                 v-model="form.composer"
                 type="text"
                 placeholder="作曲者"
-                class="editorial-input"
+                class="ui-input"
                 :disabled="loading"
               />
             </UiField>
@@ -161,7 +161,7 @@
                 v-model="form.lyricist"
                 type="text"
                 placeholder="作詞者"
-                class="editorial-input"
+                class="ui-input"
                 :disabled="loading"
               />
             </UiField>
@@ -172,7 +172,7 @@
                 v-model="form.arranger"
                 type="text"
                 placeholder="編曲者"
-                class="editorial-input"
+                class="ui-input"
                 :disabled="loading"
               />
             </UiField>
@@ -182,7 +182,7 @@
                 id="language"
                 v-model="form.default_language_code"
                 required
-                class="editorial-input"
+                class="ui-input"
                 :disabled="loading"
               >
                 <option value="">-- 選擇語言 --</option>
@@ -198,7 +198,7 @@
               <select
                 id="parent-song"
                 v-model="form.parent_song_id"
-                class="editorial-input"
+                class="ui-input"
                 :disabled="loading"
               >
                 <option value="">— 無（作為獨立原曲） —</option>
@@ -215,7 +215,7 @@
                 type="number"
                 step="50"
                 placeholder="0"
-                class="editorial-input font-mono"
+                class="ui-input font-mono"
                 :disabled="loading"
               />
             </UiField>
@@ -228,7 +228,7 @@
               type="text"
               placeholder="例如：hoshikuzu venus, 星塵維納斯"
               aria-describedby="aliases-note"
-              class="editorial-input"
+              class="ui-input"
               :disabled="loading"
             />
             <p id="aliases-note" class="text-xs text-ink-muted">

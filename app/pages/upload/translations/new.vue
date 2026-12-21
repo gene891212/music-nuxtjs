@@ -19,7 +19,7 @@
           <select
             id="song-select"
             v-model="selectedSongId"
-            class="editorial-input flex-1"
+            class="ui-input flex-1"
             :disabled="loadingInitial"
             @change="onSongSelected"
           >
@@ -91,7 +91,7 @@
                 <select
                   :id="`vf-${vf.id}-lang`"
                   v-model="vf.language_code"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="savingId === vf.id"
                 >
                   <option
@@ -110,7 +110,7 @@
                   v-model="vf.label"
                   type="text"
                   placeholder="日文+官方中譯"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="savingId === vf.id"
                 />
               </UiField>
@@ -121,7 +121,7 @@
                   v-model="vf.translated_title"
                   type="text"
                   placeholder="譯名"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="savingId === vf.id"
                 />
               </UiField>
@@ -130,7 +130,7 @@
                 <select
                   :id="`vf-${vf.id}-license`"
                   v-model="vf.license_status"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="savingId === vf.id"
                 >
                   <option v-for="opt in LICENSE_OPTIONS" :key="opt.value" :value="opt.value">
@@ -145,7 +145,7 @@
                   v-model="vf.translator"
                   type="text"
                   placeholder="譯者名稱"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="savingId === vf.id"
                 />
               </UiField>
@@ -156,7 +156,7 @@
                   v-model="vf.source"
                   type="text"
                   placeholder="URL 或來源"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="savingId === vf.id"
                 />
               </UiField>
@@ -210,7 +210,7 @@
               <select
                 id="new-version-lang"
                 v-model="newVersion.language_code"
-                class="editorial-input"
+                class="ui-input"
                 :disabled="creatingVersion"
               >
                 <option v-for="lang in ALL_LANGUAGES" :key="lang" :value="lang">
@@ -225,7 +225,7 @@
                 v-model="newVersion.label"
                 type="text"
                 placeholder="例如：繁體中譯 / Live 版"
-                class="editorial-input"
+                class="ui-input"
                 :disabled="creatingVersion"
               />
             </UiField>
@@ -236,7 +236,7 @@
                 v-model="newVersion.translated_title"
                 type="text"
                 placeholder="譯名"
-                class="editorial-input"
+                class="ui-input"
                 :disabled="creatingVersion"
               />
             </UiField>
@@ -245,7 +245,7 @@
               <select
                 id="new-version-license"
                 v-model="newVersion.license_status"
-                class="editorial-input"
+                class="ui-input"
                 :disabled="creatingVersion"
               >
                 <option v-for="opt in LICENSE_OPTIONS" :key="opt.value" :value="opt.value">
@@ -260,7 +260,7 @@
                 v-model="newVersion.translator"
                 type="text"
                 placeholder="譯者"
-                class="editorial-input"
+                class="ui-input"
                 :disabled="creatingVersion"
               />
             </UiField>
@@ -271,7 +271,7 @@
                 v-model="newVersion.source"
                 type="text"
                 placeholder="URL 或來源"
-                class="editorial-input"
+                class="ui-input"
                 :disabled="creatingVersion"
               />
             </UiField>
@@ -305,7 +305,7 @@
             type="text"
             placeholder="輸入以逗號分隔的別名或羅馬拼音，例如：hoshikuzu venus, 星塵維納斯"
             aria-label="新增搜尋別名"
-            class="editorial-input flex-1"
+            class="ui-input flex-1"
             :disabled="savingAliases"
           />
           <UiButton

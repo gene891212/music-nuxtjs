@@ -30,7 +30,7 @@
               <select
                 id="song-select"
                 v-model="selectedSongId"
-                class="editorial-input flex-1"
+                class="ui-input flex-1"
                 :disabled="loadingInitial"
                 @change="onSongSelected()"
               >
@@ -116,7 +116,7 @@
                   <select
                     id="copy-source-version"
                     v-model="copySourceVersionId"
-                    class="editorial-input flex-1 sm:text-xs"
+                    class="ui-input flex-1 sm:text-xs"
                     :disabled="loading"
                   >
                     <option v-for="v in existingVersions" :key="v.id" :value="String(v.id)">
@@ -158,7 +158,7 @@
                 <select
                   id="version-lang"
                   v-model="form.language_code"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="loading"
                 >
                   <option v-for="lang in languageOptions" :key="lang" :value="lang">
@@ -173,7 +173,7 @@
                   v-model="form.label"
                   type="text"
                   placeholder="日文+官方中譯 / Live 版 / AI 初譯"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="loading"
                 />
               </UiField>
@@ -182,7 +182,7 @@
                 <select
                   id="version-license"
                   v-model="form.license_status"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="loading"
                 >
                   <option v-for="opt in LICENSE_OPTIONS" :key="opt.value" :value="opt.value">
@@ -199,7 +199,7 @@
                   v-model="form.translated_title"
                   type="text"
                   placeholder="此版本對應的歌曲譯名"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="loading"
                 />
               </UiField>
@@ -210,7 +210,7 @@
                   v-model="form.translator"
                   type="text"
                   placeholder="譯者名稱"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="loading"
                 />
               </UiField>
@@ -220,7 +220,7 @@
                   id="version-sort"
                   v-model.number="form.sort_order"
                   type="number"
-                  class="editorial-input font-mono"
+                  class="ui-input font-mono"
                   :disabled="loading"
                 />
               </UiField>
@@ -233,7 +233,7 @@
                   v-model="form.source"
                   type="text"
                   placeholder="URL 或來源說明"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="loading"
                 />
               </UiField>
@@ -243,7 +243,7 @@
                   v-model="form.note"
                   type="text"
                   placeholder="授權備註、字幕校對說明"
-                  class="editorial-input"
+                  class="ui-input"
                   :disabled="loading"
                 />
               </UiField>
@@ -288,7 +288,7 @@
                   v-model="originalContent"
                   rows="8"
                   placeholder="[00:12.34] {星屑|ほしくず}の夜..."
-                  class="editorial-input font-mono sm:text-sm min-h-[180px]"
+                  class="ui-input font-mono sm:text-sm min-h-[180px]"
                   :disabled="loading"
                   @input="syncQuickTextToLines"
                 />
@@ -303,7 +303,7 @@
                   v-model="translationContent"
                   rows="6"
                   placeholder="留空即為純原文版本；貼入逐行翻譯會自動對應填入 line.translation"
-                  class="editorial-input font-mono sm:text-sm min-h-[140px]"
+                  class="ui-input font-mono sm:text-sm min-h-[140px]"
                   :disabled="loading"
                   @input="syncQuickTextToLines"
                 />
@@ -378,7 +378,7 @@
                         :value="formatEditableMs(line.start_ms)"
                         type="text"
                         placeholder="00:00.00"
-                        class="editorial-input w-24 min-h-[30px] [@media(pointer:coarse)]:min-h-[44px] py-1 px-2 text-xs font-mono"
+                        class="ui-input w-24 min-h-[30px] [@media(pointer:coarse)]:min-h-[44px] py-1 px-2 text-xs font-mono"
                         @change="
                           onTimeFieldChange(
                             index,
@@ -395,7 +395,7 @@
                         :value="formatEditableMs(line.end_ms)"
                         type="text"
                         placeholder="選填"
-                        class="editorial-input w-24 min-h-[30px] [@media(pointer:coarse)]:min-h-[44px] py-1 px-2 text-xs font-mono"
+                        class="ui-input w-24 min-h-[30px] [@media(pointer:coarse)]:min-h-[44px] py-1 px-2 text-xs font-mono"
                         @change="
                           onTimeFieldChange(
                             index,
@@ -457,7 +457,7 @@
                       v-model="line.text"
                       rows="2"
                       placeholder="原文歌詞…"
-                      class="editorial-input"
+                      class="ui-input"
                     />
                   </UiField>
                   <UiField label="翻譯（選填，純原文可留空）" :for="`line-${index}-translation`">
@@ -466,7 +466,7 @@
                       :value="line.translation ?? ''"
                       rows="2"
                       placeholder="對應翻譯…"
-                      class="editorial-input"
+                      class="ui-input"
                       @input="
                         setLineOptionalField(
                           index,
@@ -483,7 +483,7 @@
                   type="text"
                   placeholder="單句譯註 / 備註（選填）"
                   aria-label="單句譯註 / 備註"
-                  class="editorial-input min-h-[32px] [@media(pointer:coarse)]:min-h-[44px] py-1 sm:text-xs"
+                  class="ui-input min-h-[32px] [@media(pointer:coarse)]:min-h-[44px] py-1 sm:text-xs"
                   @input="
                     setLineOptionalField(index, 'note', ($event.target as HTMLInputElement).value)
                   "
