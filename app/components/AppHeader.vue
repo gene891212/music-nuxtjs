@@ -174,6 +174,33 @@ const handleSearchSubmit = () => {
 </script>
 
 <style scoped>
+/* Theme icon visibility synced with meta[name="color-scheme"] (zero hydration mismatch) */
+.theme-icon-sun {
+  display: none;
+}
+
+.theme-icon-moon {
+  display: inline-flex;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .theme-icon-sun {
+    display: inline-flex;
+  }
+
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .theme-icon-moon {
+    display: none;
+  }
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .theme-icon-sun {
+  display: inline-flex;
+}
+
+:root:has(> head > meta[name='color-scheme'][content='dark']) .theme-icon-moon {
+  display: none;
+}
+
 .header-search-input::-webkit-search-cancel-button,
 .header-search-input::-webkit-search-decoration {
   -webkit-appearance: none;

@@ -778,7 +778,101 @@ useHead({
 </script>
 
 <style scoped>
-/* Hero mirror sizing: must beat the global .lenticular-box width, so it stays in CSS */
+/* Blue Period multi-angle mirror hero (moved from main.css) */
+.lenticular-box {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-media);
+  background: var(--band-b);
+  box-shadow: var(--cover-shadow);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  --px: 0;
+}
+
+.lenticular-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--cover-edge);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.mirror-window {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 var(--r) 0 var(--l));
+  pointer-events: none;
+}
+
+.mirror-window img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transform: translate3d(calc(var(--tx) + var(--px) * var(--tilt) * 1%), var(--ty), 0)
+    scale(var(--sc));
+  filter: brightness(var(--br)) contrast(var(--ct)) saturate(var(--sat, 1));
+  transition:
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mirror-sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--l);
+  width: var(--w);
+  background: var(--sheen-v), var(--sheen-h);
+  opacity: var(--sheen-op, 1);
+  pointer-events: none;
+  transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lenticular-box:hover .mirror-window img {
+    will-change: transform, filter;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: brightness(1) contrast(1) saturate(1);
+  }
+
+  .lenticular-box:hover .mirror-sheen {
+    opacity: 0;
+  }
+}
+
+.lenticular-box:focus-visible .mirror-window img,
+.lenticular-box.is-touch-reveal .mirror-window img {
+  will-change: transform, filter;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: brightness(1) contrast(1) saturate(1);
+}
+
+.lenticular-box:focus-visible .mirror-sheen,
+.lenticular-box.is-touch-reveal .mirror-sheen {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirror-window img {
+    transform: translate3d(0, 0, 0) scale(1) !important;
+    filter: none !important;
+  }
+
+  .mirror-sheen {
+    opacity: 0 !important;
+  }
+}
+
+/* Hero mirror sizing: overrides the .lenticular-box width above */
 .hero-mirror-wide {
   width: 100%;
   aspect-ratio: 16 / 9;

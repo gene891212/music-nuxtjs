@@ -276,6 +276,229 @@ const serialCode = computed(() => {
 </script>
 
 <style scoped>
+/* Method 05 Commemorative Admission Ticket & Perforated Stub */
+.ticket-stub {
+  --ticket-h: 232px;
+  position: relative;
+  width: 100%;
+  height: var(--ticket-h);
+  display: grid;
+  grid-template-columns: 1fr 216px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  box-shadow: var(--cover-shadow);
+  transition: border-color 0.16s var(--ease-out);
+}
+
+.ticket-stub:hover {
+  border-color: var(--rule-strong);
+}
+
+.ticket-main {
+  display: grid;
+  grid-template-columns: var(--ticket-h) minmax(0, 1fr);
+  min-width: 0;
+  height: 100%;
+}
+
+/* Full-bleed exact 1:1 cover flush with the left ticket edge */
+.ticket-spine {
+  position: relative;
+  width: var(--ticket-h);
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: calc(var(--radius-card) - 1px) 0 0 calc(var(--radius-card) - 1px);
+  background: var(--band-b);
+}
+
+.ticket-spine img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.ticket-spine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset -1px 0 0 var(--cover-edge);
+}
+
+.ticket-body {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ticket-fields {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
+  gap: 12px 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.ticket-stub-right {
+  position: relative;
+  padding: 16px 18px;
+  border-left: 1px dashed var(--rule-strong);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ticket-cta {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ticket-stub:hover .ticket-cta {
+  transform: translateX(2px);
+}
+
+.ticket-stub-right::before,
+.ticket-stub-right::after {
+  content: '';
+  position: absolute;
+  left: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--bg-clean);
+  border: 1px solid var(--rule);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ticket-stub-right::before {
+  top: -9px;
+  border-top-color: transparent;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.ticket-stub-right::after {
+  bottom: -9px;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.ticket-stub-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ticket-qr {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  border: 1px solid var(--cover-edge);
+  background: #ffffff;
+}
+
+.ticket-stub-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  .ticket-stub {
+    --ticket-h: 212px;
+  }
+
+  .ticket-body {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .ticket-stub {
+    height: auto;
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-main {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ticket-spine {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+  }
+
+  .ticket-spine::after {
+    box-shadow: inset 0 -1px 0 var(--cover-edge);
+  }
+
+  .ticket-body {
+    padding: 14px;
+  }
+
+  .ticket-fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 12px 16px;
+  }
+
+  .ticket-stub-right {
+    border-left: 0;
+    border-top: 1px dashed var(--rule-strong);
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px;
+  }
+
+  .ticket-stub-right::before,
+  .ticket-stub-right::after {
+    top: -9px;
+    bottom: auto;
+    border-color: transparent;
+  }
+
+  .ticket-stub-right::before {
+    left: -9px;
+    right: auto;
+    border-right-color: var(--rule);
+  }
+
+  .ticket-stub-right::after {
+    left: auto;
+    right: -9px;
+    border-left-color: var(--rule);
+  }
+
+  .ticket-qr {
+    display: none;
+  }
+
+  .ticket-stub-footer {
+    align-items: center;
+  }
+}
+
 /* Hairline cover edge over the thumbnail */
 .ticket-song-thumb::after {
   content: '';

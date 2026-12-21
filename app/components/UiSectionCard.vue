@@ -2,7 +2,10 @@
   <section
     v-bind="{
       ...$attrs,
-      class: cn('surface-card p-5 sm:p-6 space-y-5', $attrs.class as ClassValue),
+      class: cn(
+        'bg-elevated border border-rule rounded-card p-5 sm:p-6 space-y-5',
+        $attrs.class as ClassValue
+      ),
     }"
   >
     <div

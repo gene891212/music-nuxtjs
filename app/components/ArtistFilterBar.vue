@@ -7,8 +7,8 @@
   >
     <button
       type="button"
-      class="chip-editorial artist-chip"
-      :class="{ 'is-active': selectedArtist === 'ALL' }"
+      class="artist-chip"
+      :class="chipClass(selectedArtist === 'ALL')"
       :aria-pressed="selectedArtist === 'ALL'"
       @click="selectArtist('ALL')"
     >
@@ -20,8 +20,8 @@
       v-for="artist in visibleArtists"
       :key="artist.name"
       type="button"
-      class="chip-editorial artist-chip"
-      :class="{ 'is-active': selectedArtist === artist.name }"
+      class="artist-chip"
+      :class="chipClass(selectedArtist === artist.name)"
       :aria-pressed="selectedArtist === artist.name"
       @click="selectArtist(artist.name)"
     >
@@ -33,8 +33,8 @@
       <button
         ref="triggerRef"
         type="button"
-        class="chip-editorial artist-chip"
-        :class="{ 'is-active': selectedOverflowArtist !== null }"
+        class="artist-chip"
+        :class="chipClass(selectedOverflowArtist !== null)"
         aria-haspopup="listbox"
         :aria-expanded="isMenuOpen"
         aria-label="展開更多歌手篩選"
@@ -190,6 +190,17 @@ const filteredOverflowArtists = computed(() => {
   if (!q) return overflowArtists.value
   return overflowArtists.value.filter(a => a.name.toLowerCase().includes(q))
 })
+
+// Same type as UiSegmentedControl so the filter rows read as one family
+const CHIP_BASE =
+  'inline-flex items-center justify-center gap-[5px] min-h-9 px-[11px] text-[13px] leading-tight ' +
+  'whitespace-nowrap border rounded-control cursor-pointer ' +
+  'transition-[border-color,background-color,color] duration-[160ms] ease-[var(--ease-out)]'
+
+const chipClass = (active: boolean) =>
+  active
+    ? `${CHIP_BASE} font-semibold border-accent bg-accent-soft text-accent`
+    : `${CHIP_BASE} font-medium border-rule-strong bg-transparent text-ink-secondary hover:border-ink hover:text-ink`
 
 const updateMenuPosition = () => {
   if (!triggerRef.value || typeof window === 'undefined') return
