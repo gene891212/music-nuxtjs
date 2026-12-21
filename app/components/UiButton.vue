@@ -57,15 +57,36 @@ const props = withDefaults(
   { variant: 'default', size: 'md', type: 'button', to: undefined, href: undefined }
 )
 
-// Styles live in main.css (@layer components, .btn-editorial*), the single source of truth,
-// so utilities passed through `class` still win over them.
+// The button's only definition. `class` from the caller is merged last through cn(), so a
+// conflicting utility (e.g. `px-2`, `w-full`) replaces the default instead of fighting it.
+const BASE =
+  'inline-flex items-center justify-center gap-2 min-h-9 [@media(pointer:coarse)]:min-h-[44px] ' +
+  'px-4 py-2 text-[0.8125rem] leading-tight font-medium tracking-normal whitespace-nowrap no-underline ' +
+  'border border-rule-strong rounded-control bg-transparent text-ink cursor-pointer ' +
+  'transition-[border-color,background-color,color,opacity,transform] duration-[160ms] ease-[var(--ease-out)]'
+
 const VARIANTS: Record<ButtonVariant, string> = {
-  default: 'btn-editorial',
-  primary: 'btn-editorial-primary',
-  accent: 'btn-editorial-accent',
-  soft: 'btn-editorial-soft',
-  danger: 'btn-editorial-danger',
-  ghost: 'btn-editorial-ghost',
+  default: '',
+  primary: 'px-5 font-semibold tracking-[0.01em] border-ink bg-ink text-canvas',
+  accent: 'font-semibold tracking-[0.01em] border-accent bg-accent text-on-accent',
+  soft: 'border-accent bg-accent-soft text-accent',
+  danger: 'text-danger',
+  ghost: 'border-transparent text-ink-secondary',
+}
+
+// Only on enabled buttons; `hover:` already means "devices that can hover" (hoverOnlyWhenSupported)
+const INTERACTIVE: Record<ButtonVariant, string> = {
+  default: 'hover:border-ink hover:bg-band-b',
+  primary: 'hover:opacity-[0.88]',
+  accent: 'hover:opacity-90',
+  soft: 'hover:bg-accent/[0.16]',
+  danger: 'hover:border-danger hover:bg-danger-soft',
+  ghost: 'hover:bg-hover-surface hover:text-ink',
+}
+
+const SIZES: Record<ButtonSize, string> = {
+  md: '',
+  sm: 'min-h-[30px] px-2.5 py-1 text-[0.75rem] leading-tight gap-1.5',
 }
 
 const isDisabled = computed(() => props.disabled || props.loading)
@@ -77,6 +98,14 @@ const inertAttrs = computed(() =>
 )
 
 const classes = computed(() =>
-  cn(VARIANTS[props.variant], props.size === 'sm' && 'btn-editorial-sm')
+  cn(
+    BASE,
+    VARIANTS[props.variant],
+    SIZES[props.size],
+    isDisabled.value
+      ? 'opacity-50 cursor-not-allowed'
+      : [INTERACTIVE[props.variant], 'active:scale-[0.98]'],
+    props.loading && 'cursor-progress'
+  )
 )
 </script>
