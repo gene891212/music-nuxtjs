@@ -1,62 +1,21 @@
 <template>
-  <div class="translations-page min-h-screen" style="color: var(--ink-primary)">
-    <div class="max-w-4xl mx-auto px-4 sm:px-7 pt-8 pb-20 space-y-8">
-      <!-- Header -->
-      <header
-        class="pb-5 border-b flex flex-wrap items-end justify-between gap-4"
-        style="border-color: var(--rule)"
-      >
-        <div class="space-y-1.5">
-          <NuxtLink
-            to="/upload"
-            class="inline-flex items-center gap-1.5 text-xs font-mono tracking-wider hover:underline underline-offset-4"
-            style="color: var(--ink-secondary)"
-          >
-            <span>←</span>
-            <span>返回管理工作台</span>
-          </NuxtLink>
-          <h1
-            class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight pt-1"
-            style="color: var(--ink-primary)"
-          >
-            版本標題與授權速管
-          </h1>
-          <p class="text-sm" style="color: var(--ink-secondary)">
-            快速管理歌曲各歌詞版本的譯名、標籤、授權狀態、譯者與預設版本；逐句歌詞內容可直連編輯器。
-          </p>
-        </div>
+  <UiPage width="form" class="space-y-8">
+    <UiPageHeader back-to="/upload" back-label="返回管理工作台" title="版本標題與授權速管">
+      <p>
+        快速管理歌曲各歌詞版本的譯名、標籤、授權狀態、譯者與預設版本；逐句歌詞內容可直連編輯器。
+      </p>
+      <template v-if="selectedSongId" #actions>
+        <UiButton :to="`/upload/lyrics/new?songId=${selectedSongId}`" variant="soft">
+          前往逐句歌詞編輯器 →
+        </UiButton>
+        <UiButton :to="`/player/${selectedSongId}`" class="font-mono">播放頁 ↗</UiButton>
+      </template>
+    </UiPageHeader>
 
-        <div v-if="selectedSongId" class="flex flex-wrap items-center gap-2 text-xs">
-          <NuxtLink
-            :to="`/upload/lyrics/new?songId=${selectedSongId}`"
-            class="inline-flex items-center min-h-[36px] px-3.5 py-2 font-medium border rounded-[var(--radius-control)] no-underline"
-            style="
-              border-color: var(--accent);
-              color: var(--accent);
-              background: var(--accent-soft);
-            "
-          >
-            前往逐句歌詞編輯器 →
-          </NuxtLink>
-          <NuxtLink :to="`/player/${selectedSongId}`" class="btn-editorial font-mono no-underline">
-            播放頁 ↗
-          </NuxtLink>
-        </div>
-      </header>
-
-      <!-- Song Picker -->
-      <section
-        class="p-6 border rounded-[var(--radius-card)] space-y-3"
-        style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
-      >
-        <label
-          for="song-select"
-          class="block text-xs font-mono tracking-wider uppercase"
-          style="color: var(--accent)"
-        >
-          選擇歌曲 *
-        </label>
-        <div class="flex gap-2">
+    <!-- Song Picker -->
+    <UiSectionCard>
+      <UiField label="選擇歌曲" for="song-select" required>
+        <div class="flex flex-col sm:flex-row gap-2">
           <select
             id="song-select"
             v-model="selectedSongId"
@@ -69,415 +28,318 @@
               {{ song.title }}{{ song.artist ? ` (${song.artist})` : '' }}
             </option>
           </select>
-          <NuxtLink
-            to="/upload/songs/new"
-            class="px-4 py-2 text-xs font-medium border rounded-[var(--radius-control)] no-underline whitespace-nowrap inline-flex items-center"
-            style="
-              border-color: var(--accent);
-              color: var(--accent);
-              background: var(--accent-soft);
-            "
-          >
-            + 新增歌曲
-          </NuxtLink>
+          <UiButton to="/upload/songs/new" variant="soft">+ 新增歌曲</UiButton>
         </div>
-      </section>
+      </UiField>
+    </UiSectionCard>
 
-      <!-- Feedback -->
-      <div
-        v-if="errorMessage"
-        class="p-4 border rounded-[var(--radius-card)] text-sm"
-        style="border-color: var(--danger); background: var(--danger-soft); color: var(--danger)"
-      >
-        {{ errorMessage }}
-      </div>
-      <div
-        v-if="successMessage"
-        class="p-4 border rounded-[var(--radius-card)] text-sm"
-        style="border-color: var(--accent); background: var(--accent-soft); color: var(--accent)"
-      >
-        {{ successMessage }}
-      </div>
+    <!-- Feedback -->
+    <UiAlert v-if="errorMessage" tone="danger" class="text-sm">{{ errorMessage }}</UiAlert>
+    <UiAlert v-if="successMessage" tone="accent" class="text-sm">{{ successMessage }}</UiAlert>
 
-      <template v-if="selectedSongDetail">
-        <!-- Lyric Versions Quick Manager -->
-        <section
-          class="p-6 border rounded-[var(--radius-card)] space-y-5"
-          style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
-        >
+    <template v-if="selectedSongDetail">
+      <!-- Lyric Versions Quick Manager -->
+      <UiSectionCard eyebrow="01" :title="`歌詞版本詮釋資料 (${versionForms.length})`">
+        <template #actions>
+          <NuxtLink
+            :to="`/upload/lyrics/new?songId=${selectedSongId}`"
+            class="inline-flex items-center [@media(pointer:coarse)]:min-h-[44px] text-xs font-mono underline underline-offset-4 text-accent"
+          >
+            開啟逐句雙語編輯器 ↗
+          </NuxtLink>
+        </template>
+
+        <p class="text-xs text-ink-muted">
+          直接修改任一版本的譯名、標籤、授權狀態、譯者與預設狀態，或建立空版本佔位紀錄。
+        </p>
+
+        <UiAsyncState
+          v-if="versionForms.length === 0"
+          state="empty"
+          message="此歌曲尚無任何歌詞版本。可直接於下方快速建立版本，或前往逐句歌詞編輯器匯入內容。"
+        />
+
+        <div v-else class="space-y-4">
           <div
-            class="flex flex-wrap items-center justify-between gap-3 border-b pb-3"
-            style="border-color: var(--rule)"
+            v-for="vf in versionForms"
+            :key="vf.id"
+            class="p-4 border rounded-card space-y-4 bg-canvas"
           >
-            <div>
-              <h2
-                class="text-xs font-mono tracking-[0.14em] uppercase"
-                style="color: var(--accent)"
-              >
-                01 · 歌詞版本詮釋資料 ({{ versionForms.length }})
-              </h2>
-              <p class="text-xs mt-1" style="color: var(--ink-muted)">
-                直接修改任一版本的譯名、標籤、授權狀態、譯者與預設狀態，或建立空版本佔位紀錄。
-              </p>
-            </div>
-            <NuxtLink
-              :to="`/upload/lyrics/new?songId=${selectedSongId}`"
-              class="text-xs font-mono underline underline-offset-4"
-              style="color: var(--accent)"
-            >
-              開啟逐句雙語編輯器 ↗
-            </NuxtLink>
-          </div>
-
-          <div
-            v-if="versionForms.length === 0"
-            class="py-8 text-center border rounded-[var(--radius-card)] text-sm"
-            style="border-color: var(--rule); color: var(--ink-muted)"
-          >
-            此歌曲尚無任何歌詞版本。可直接於下方快速建立版本，或前往逐句歌詞編輯器匯入內容。
-          </div>
-
-          <div v-else class="space-y-4">
-            <div
-              v-for="vf in versionForms"
-              :key="vf.id"
-              class="p-4 border rounded-[var(--radius-card)] space-y-4"
-              style="background: var(--bg-clean); border-color: var(--rule)"
-            >
-              <div
-                class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b"
-                style="border-color: var(--rule)"
-              >
-                <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-                  <span style="color: var(--accent)">#{{ vf.id }}</span>
-                  <span style="color: var(--ink-muted)">{{ vf.line_count }} 句歌詞</span>
-                  <span
-                    v-if="vf.is_default"
-                    class="px-1.5 py-0.5 text-[11px] rounded-[var(--radius-control)]"
-                    style="background: var(--accent); color: var(--on-accent)"
-                  >
-                    預設版本
-                  </span>
-                </div>
-
-                <div class="flex items-center gap-2 text-xs">
-                  <NuxtLink
-                    :to="`/upload/lyrics/new?songId=${selectedSongId}&versionId=${vf.id}`"
-                    class="px-2.5 py-1 border rounded-[var(--radius-control)] no-underline"
-                    style="
-                      border-color: var(--accent);
-                      color: var(--accent);
-                      background: var(--accent-soft);
-                    "
-                  >
-                    編輯逐句歌詞 →
-                  </NuxtLink>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                    語言代碼
-                  </label>
-                  <select
-                    v-model="vf.language_code"
-                    class="editorial-input w-full"
-                    :disabled="savingId === vf.id"
-                  >
-                    <option
-                      v-for="lang in getLangOptions(vf.language_code)"
-                      :key="lang"
-                      :value="lang"
-                    >
-                      {{ getLanguageName(lang) }} ({{ lang }})
-                    </option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                    版本標籤
-                  </label>
-                  <input
-                    v-model="vf.label"
-                    type="text"
-                    placeholder="日文+官方中譯"
-                    class="editorial-input w-full"
-                    :disabled="savingId === vf.id"
-                  />
-                </div>
-
-                <div>
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                    翻譯標題
-                  </label>
-                  <input
-                    v-model="vf.translated_title"
-                    type="text"
-                    placeholder="譯名"
-                    class="editorial-input w-full"
-                    :disabled="savingId === vf.id"
-                  />
-                </div>
-
-                <div>
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                    授權狀態
-                  </label>
-                  <select
-                    v-model="vf.license_status"
-                    class="editorial-input w-full"
-                    :disabled="savingId === vf.id"
-                  >
-                    <option v-for="opt in LICENSE_OPTIONS" :key="opt.value" :value="opt.value">
-                      {{ opt.label }}
-                    </option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                    譯者
-                  </label>
-                  <input
-                    v-model="vf.translator"
-                    type="text"
-                    placeholder="譯者名稱"
-                    class="editorial-input w-full"
-                    :disabled="savingId === vf.id"
-                  />
-                </div>
-
-                <div>
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                    來源
-                  </label>
-                  <input
-                    v-model="vf.source"
-                    type="text"
-                    placeholder="URL 或來源"
-                    class="editorial-input w-full"
-                    :disabled="savingId === vf.id"
-                  />
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none">
-                  <input
-                    v-model="vf.is_default"
-                    type="checkbox"
-                    class="h-4 w-4 accent-[var(--accent)]"
-                    :disabled="savingId === vf.id"
-                  />
-                  <span style="color: var(--ink-primary)">設為此歌曲預設顯示版本</span>
-                </label>
-
-                <div class="flex items-center gap-2">
-                  <button
-                    type="button"
-                    :disabled="savingId === vf.id"
-                    class="px-3.5 py-1.5 text-xs font-semibold border rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
-                    style="
-                      background: var(--accent);
-                      color: var(--on-accent);
-                      border-color: var(--accent);
-                    "
-                    @click="handleUpdateVersion(vf)"
-                  >
-                    {{ savingId === vf.id ? '儲存中…' : '儲存版本設定' }}
-                  </button>
-                  <button
-                    type="button"
-                    :disabled="savingId === vf.id"
-                    class="px-3 py-1.5 text-xs border rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
-                    style="
-                      border-color: var(--rule-strong);
-                      color: var(--danger);
-                      background: transparent;
-                    "
-                    @click="handleDeleteVersion(vf.id)"
-                  >
-                    刪除
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Quick Create Version Metadata -->
-          <form
-            class="p-4 border rounded-[var(--radius-card)] space-y-4"
-            style="border-color: var(--rule-strong); background: var(--band-b)"
-            @submit.prevent="handleCreateVersion"
-          >
-            <h3 class="text-xs font-mono tracking-wider uppercase" style="color: var(--accent)">
-              + 快速建立新歌詞版本紀錄
-            </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                  語言代碼 *
-                </label>
-                <select
-                  v-model="newVersion.language_code"
-                  class="editorial-input w-full"
-                  :disabled="creatingVersion"
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                <span class="text-accent">#{{ vf.id }}</span>
+                <span class="text-ink-muted">{{ vf.line_count }} 句歌詞</span>
+                <span
+                  v-if="vf.is_default"
+                  class="px-1.5 py-0.5 text-label rounded-control bg-accent text-on-accent"
                 >
-                  <option v-for="lang in ALL_LANGUAGES" :key="lang" :value="lang">
+                  預設版本
+                </span>
+              </div>
+
+              <UiButton
+                size="sm"
+                variant="soft"
+                :to="`/upload/lyrics/new?songId=${selectedSongId}&versionId=${vf.id}`"
+              >
+                編輯逐句歌詞 →
+              </UiButton>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <UiField label="語言代碼" :for="`vf-${vf.id}-lang`">
+                <select
+                  :id="`vf-${vf.id}-lang`"
+                  v-model="vf.language_code"
+                  class="editorial-input"
+                  :disabled="savingId === vf.id"
+                >
+                  <option
+                    v-for="lang in getLangOptions(vf.language_code)"
+                    :key="lang"
+                    :value="lang"
+                  >
                     {{ getLanguageName(lang) }} ({{ lang }})
                   </option>
                 </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                  版本標籤
-                </label>
+              </UiField>
+
+              <UiField label="版本標籤" :for="`vf-${vf.id}-label`">
                 <input
-                  v-model="newVersion.label"
+                  :id="`vf-${vf.id}-label`"
+                  v-model="vf.label"
                   type="text"
-                  placeholder="例如：繁體中譯 / Live 版"
-                  class="editorial-input w-full"
-                  :disabled="creatingVersion"
+                  placeholder="日文+官方中譯"
+                  class="editorial-input"
+                  :disabled="savingId === vf.id"
                 />
-              </div>
-              <div>
-                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                  翻譯標題
-                </label>
+              </UiField>
+
+              <UiField label="翻譯標題" :for="`vf-${vf.id}-title`">
                 <input
-                  v-model="newVersion.translated_title"
+                  :id="`vf-${vf.id}-title`"
+                  v-model="vf.translated_title"
                   type="text"
                   placeholder="譯名"
-                  class="editorial-input w-full"
-                  :disabled="creatingVersion"
+                  class="editorial-input"
+                  :disabled="savingId === vf.id"
                 />
-              </div>
-              <div>
-                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                  授權狀態
-                </label>
+              </UiField>
+
+              <UiField label="授權狀態" :for="`vf-${vf.id}-license`">
                 <select
-                  v-model="newVersion.license_status"
-                  class="editorial-input w-full"
-                  :disabled="creatingVersion"
+                  :id="`vf-${vf.id}-license`"
+                  v-model="vf.license_status"
+                  class="editorial-input"
+                  :disabled="savingId === vf.id"
                 >
                   <option v-for="opt in LICENSE_OPTIONS" :key="opt.value" :value="opt.value">
                     {{ opt.label }}
                   </option>
                 </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                  譯者
-                </label>
+              </UiField>
+
+              <UiField label="譯者" :for="`vf-${vf.id}-translator`">
                 <input
-                  v-model="newVersion.translator"
+                  :id="`vf-${vf.id}-translator`"
+                  v-model="vf.translator"
                   type="text"
-                  placeholder="譯者"
-                  class="editorial-input w-full"
-                  :disabled="creatingVersion"
+                  placeholder="譯者名稱"
+                  class="editorial-input"
+                  :disabled="savingId === vf.id"
                 />
-              </div>
-              <div>
-                <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                  來源
-                </label>
+              </UiField>
+
+              <UiField label="來源" :for="`vf-${vf.id}-source`">
                 <input
-                  v-model="newVersion.source"
+                  :id="`vf-${vf.id}-source`"
+                  v-model="vf.source"
                   type="text"
                   placeholder="URL 或來源"
-                  class="editorial-input w-full"
-                  :disabled="creatingVersion"
+                  class="editorial-input"
+                  :disabled="savingId === vf.id"
                 />
-              </div>
+              </UiField>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none">
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label
+                class="inline-flex items-center gap-2 min-h-[30px] [@media(pointer:coarse)]:min-h-[44px] text-xs cursor-pointer select-none"
+              >
                 <input
-                  v-model="newVersion.is_default"
+                  v-model="vf.is_default"
                   type="checkbox"
-                  class="h-4 w-4 accent-[var(--accent)]"
-                  :disabled="creatingVersion"
+                  class="h-4 w-4"
+                  :disabled="savingId === vf.id"
                 />
-                <span style="color: var(--ink-primary)">建立後設為預設版本</span>
+                <span class="text-ink">設為此歌曲預設顯示版本</span>
               </label>
 
-              <button
-                type="submit"
-                :disabled="creatingVersion"
-                class="btn-editorial-accent cursor-pointer disabled:opacity-50"
-              >
-                {{ creatingVersion ? '建立中…' : '+ 建立版本紀錄' }}
-              </button>
+              <div class="flex items-center gap-2">
+                <UiButton
+                  size="sm"
+                  variant="accent"
+                  :loading="savingId === vf.id"
+                  @click="handleUpdateVersion(vf)"
+                >
+                  {{ savingId === vf.id ? '儲存中…' : '儲存版本設定' }}
+                </UiButton>
+                <UiButton
+                  size="sm"
+                  variant="danger"
+                  :disabled="savingId === vf.id"
+                  @click="handleDeleteVersion(vf.id)"
+                >
+                  刪除
+                </UiButton>
+              </div>
             </div>
-          </form>
-        </section>
+          </div>
+        </div>
 
-        <!-- Song Search Aliases Companion -->
-        <section
-          class="p-6 border rounded-[var(--radius-card)] space-y-4"
-          style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
+        <!-- Quick Create Version Metadata -->
+        <form
+          class="p-4 border rounded-card space-y-4 border-rule-strong bg-band-b"
+          @submit.prevent="handleCreateVersion"
         >
-          <div class="border-b pb-3" style="border-color: var(--rule)">
-            <h2 class="text-xs font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
-              02 · 搜尋別名與羅馬拼音 ({{ aliases.length }})
-            </h2>
-          </div>
-
-          <form class="flex flex-col sm:flex-row gap-2" @submit.prevent="handleAddAliases">
-            <input
-              v-model="aliasInput"
-              type="text"
-              placeholder="輸入以逗號分隔的別名或羅馬拼音，例如：hoshikuzu venus, 星塵維納斯"
-              class="editorial-input flex-1"
-              :disabled="savingAliases"
-            />
-            <button
-              type="submit"
-              :disabled="savingAliases || !aliasInput.trim()"
-              class="px-4 py-2 text-xs font-medium border rounded-[var(--radius-control)] cursor-pointer disabled:opacity-45 whitespace-nowrap"
-              style="
-                border-color: var(--accent);
-                color: var(--accent);
-                background: var(--accent-soft);
-              "
-            >
-              {{ savingAliases ? '儲存中…' : '+ 新增別名' }}
-            </button>
-          </form>
-
-          <div v-if="aliases.length > 0" class="flex flex-wrap gap-2">
-            <span
-              v-for="alias in aliases"
-              :key="alias"
-              class="inline-flex items-center gap-2 px-3 py-1 text-xs border rounded-[var(--radius-control)]"
-              style="
-                border-color: var(--rule);
-                background: var(--bg-clean);
-                color: var(--ink-primary);
-              "
-            >
-              <span>{{ alias }}</span>
-              <button
-                type="button"
-                class="bg-transparent border-0 cursor-pointer leading-none"
-                style="color: var(--ink-muted)"
-                :disabled="savingAliases"
-                :aria-label="`移除別名 ${alias}`"
-                @click="removeAlias(alias)"
+          <h3 class="text-label font-mono uppercase tracking-eyebrow text-accent">
+            + 快速建立新歌詞版本紀錄
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <UiField label="語言代碼" for="new-version-lang" required>
+              <select
+                id="new-version-lang"
+                v-model="newVersion.language_code"
+                class="editorial-input"
+                :disabled="creatingVersion"
               >
-                ×
-              </button>
-            </span>
+                <option v-for="lang in ALL_LANGUAGES" :key="lang" :value="lang">
+                  {{ getLanguageName(lang) }} ({{ lang }})
+                </option>
+              </select>
+            </UiField>
+
+            <UiField label="版本標籤" for="new-version-label">
+              <input
+                id="new-version-label"
+                v-model="newVersion.label"
+                type="text"
+                placeholder="例如：繁體中譯 / Live 版"
+                class="editorial-input"
+                :disabled="creatingVersion"
+              />
+            </UiField>
+
+            <UiField label="翻譯標題" for="new-version-title">
+              <input
+                id="new-version-title"
+                v-model="newVersion.translated_title"
+                type="text"
+                placeholder="譯名"
+                class="editorial-input"
+                :disabled="creatingVersion"
+              />
+            </UiField>
+
+            <UiField label="授權狀態" for="new-version-license">
+              <select
+                id="new-version-license"
+                v-model="newVersion.license_status"
+                class="editorial-input"
+                :disabled="creatingVersion"
+              >
+                <option v-for="opt in LICENSE_OPTIONS" :key="opt.value" :value="opt.value">
+                  {{ opt.label }}
+                </option>
+              </select>
+            </UiField>
+
+            <UiField label="譯者" for="new-version-translator">
+              <input
+                id="new-version-translator"
+                v-model="newVersion.translator"
+                type="text"
+                placeholder="譯者"
+                class="editorial-input"
+                :disabled="creatingVersion"
+              />
+            </UiField>
+
+            <UiField label="來源" for="new-version-source">
+              <input
+                id="new-version-source"
+                v-model="newVersion.source"
+                type="text"
+                placeholder="URL 或來源"
+                class="editorial-input"
+                :disabled="creatingVersion"
+              />
+            </UiField>
           </div>
-          <p v-else class="text-xs" style="color: var(--ink-muted)">尚未設定搜尋別名。</p>
-        </section>
-      </template>
-    </div>
-  </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label
+              class="inline-flex items-center gap-2 min-h-[30px] [@media(pointer:coarse)]:min-h-[44px] text-xs cursor-pointer select-none"
+            >
+              <input
+                v-model="newVersion.is_default"
+                type="checkbox"
+                class="h-4 w-4"
+                :disabled="creatingVersion"
+              />
+              <span class="text-ink">建立後設為預設版本</span>
+            </label>
+
+            <UiButton type="submit" variant="accent" :loading="creatingVersion">
+              {{ creatingVersion ? '建立中…' : '+ 建立版本紀錄' }}
+            </UiButton>
+          </div>
+        </form>
+      </UiSectionCard>
+
+      <!-- Song Search Aliases Companion -->
+      <UiSectionCard eyebrow="02" :title="`搜尋別名與羅馬拼音 (${aliases.length})`">
+        <form class="flex flex-col sm:flex-row gap-2" @submit.prevent="handleAddAliases">
+          <input
+            v-model="aliasInput"
+            type="text"
+            placeholder="輸入以逗號分隔的別名或羅馬拼音，例如：hoshikuzu venus, 星塵維納斯"
+            aria-label="新增搜尋別名"
+            class="editorial-input flex-1"
+            :disabled="savingAliases"
+          />
+          <UiButton
+            type="submit"
+            variant="soft"
+            :disabled="!aliasInput.trim()"
+            :loading="savingAliases"
+          >
+            {{ savingAliases ? '儲存中…' : '+ 新增別名' }}
+          </UiButton>
+        </form>
+
+        <div v-if="aliases.length > 0" class="flex flex-wrap gap-2">
+          <span
+            v-for="alias in aliases"
+            :key="alias"
+            class="inline-flex items-center gap-1 pl-3 pr-1 py-0.5 text-xs border rounded-control bg-canvas text-ink"
+          >
+            <span>{{ alias }}</span>
+            <button
+              type="button"
+              class="inline-flex items-center justify-center w-6 h-6 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:-my-2.5 bg-transparent border-0 cursor-pointer leading-none text-ink-muted hover:text-danger disabled:opacity-50 disabled:cursor-not-allowed"
+              :disabled="savingAliases"
+              :aria-label="`移除別名 ${alias}`"
+              @click="removeAlias(alias)"
+            >
+              ×
+            </button>
+          </span>
+        </div>
+        <p v-else class="text-xs text-ink-muted">尚未設定搜尋別名。</p>
+      </UiSectionCard>
+    </template>
+  </UiPage>
 </template>
 
 <script setup lang="ts">

@@ -1,450 +1,316 @@
 <template>
-  <div class="concert-editor-page min-h-screen" style="color: var(--ink-primary)">
-    <div class="max-w-4xl mx-auto px-4 sm:px-7 pt-8 pb-20 space-y-8">
-      <!-- Header -->
-      <header
-        class="pb-5 border-b flex flex-wrap items-end justify-between gap-4"
-        style="border-color: var(--rule)"
-      >
-        <div class="space-y-1.5">
-          <NuxtLink
-            to="/upload"
-            class="inline-flex items-center gap-1.5 text-xs font-mono tracking-wider hover:underline underline-offset-4"
-            style="color: var(--ink-secondary)"
-          >
-            <span>←</span>
-            <span>返回管理工作台</span>
-          </NuxtLink>
-          <h1
-            class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight pt-1"
-            style="color: var(--ink-primary)"
-          >
-            {{ isEditMode ? '編輯現場演出歌單' : '新增現場演出歌單' }}
-          </h1>
+  <UiPage width="form" class="space-y-8">
+    <UiPageHeader
+      back-to="/upload"
+      back-label="返回管理工作台"
+      :title="isEditMode ? '編輯現場演出歌單' : '新增現場演出歌單'"
+    >
+      <template #actions>
+        <UiButton v-if="isEditMode && editingId" :to="`/concerts/${editingId}`" class="font-mono">
+          檢視場刊 ↗
+        </UiButton>
+        <UiButton to="/concerts" class="font-mono text-ink-secondary">所有演出</UiButton>
+      </template>
+    </UiPageHeader>
+
+    <UiAsyncState
+      v-if="loadingInitial"
+      state="loading"
+      size="page"
+      message="載入演出資料與曲庫清單中…"
+    />
+
+    <form v-else class="space-y-8" @submit.prevent="handleSubmit">
+      <!-- Concert Metadata -->
+      <UiSectionCard eyebrow="01" title="演出基本資訊">
+        <template #actions>
+          <span class="text-label text-ink-muted">標有 * 為必填</span>
+        </template>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <UiField label="巡演 / 專場標題" for="concert-title" required class="sm:col-span-2">
+            <input
+              id="concert-title"
+              v-model="form.title"
+              type="text"
+              required
+              placeholder="例如：Aimer 3 nuits tour 2024"
+              class="editorial-input"
+              :disabled="saving"
+            />
+          </UiField>
+
+          <UiField label="演出藝人" for="concert-artist">
+            <input
+              id="concert-artist"
+              v-model="form.artist"
+              type="text"
+              placeholder="例如：Aimer"
+              class="editorial-input"
+              :disabled="saving"
+            />
+          </UiField>
+
+          <UiField label="演出日期" for="concert-date" required>
+            <input
+              id="concert-date"
+              v-model="form.concert_date"
+              type="text"
+              required
+              placeholder="例如：2024-06-22 或 2024.06.22"
+              class="editorial-input font-mono"
+              :disabled="saving"
+            />
+          </UiField>
+
+          <UiField label="演出場館" for="concert-venue" class="sm:col-span-2">
+            <input
+              id="concert-venue"
+              v-model="form.venue"
+              type="text"
+              placeholder="例如：林口體育館 NTSU Arena · Taipei"
+              class="editorial-input"
+              :disabled="saving"
+            />
+          </UiField>
+
+          <UiField label="封面圖片網址（選填）" for="concert-cover" class="sm:col-span-2">
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <input
+                id="concert-cover"
+                v-model="form.cover_image_url"
+                type="text"
+                placeholder="例如：https://... 或 /images/concerts/poster.jpg"
+                aria-describedby="concert-cover-note"
+                class="editorial-input flex-1 min-w-0 font-mono sm:text-xs"
+                :disabled="saving"
+              />
+              <input
+                ref="coverFileInputRef"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                class="hidden"
+                @change="handleCoverFileChange"
+              />
+              <UiButton
+                class="shrink-0 min-h-[38px] [@media(pointer:coarse)]:min-h-[44px]"
+                :disabled="saving"
+                :loading="uploadingCover"
+                @click="triggerCoverFilePicker"
+              >
+                {{ uploadingCover ? '上傳中…' : '上傳圖片' }}
+              </UiButton>
+            </div>
+            <p v-if="coverUploadError" role="alert" class="text-xs text-danger">
+              {{ coverUploadError }}
+            </p>
+            <p id="concert-cover-note" class="text-xs text-ink-muted">
+              可上傳 JPG / PNG / WebP 圖片（將自動縮放並轉為
+              WebP），或直接貼上外部圖片網址；若留空，票券與場刊將自動使用歌單中第一首已串連歌曲的封面作為備援。
+            </p>
+
+            <div v-if="form.cover_image_url.trim()" class="pt-1 flex items-start gap-3">
+              <div
+                class="h-24 w-40 border rounded-media overflow-hidden flex-shrink-0 flex items-center justify-center border-rule-strong bg-band-b"
+              >
+                <img
+                  v-if="!coverPreviewError"
+                  :src="form.cover_image_url.trim()"
+                  alt="演出封面預覽"
+                  class="w-full h-full object-cover block"
+                  @error="coverPreviewError = true"
+                />
+                <span v-else class="px-2 text-center text-label leading-snug text-danger">
+                  圖片無法載入，請確認網址是否正確
+                </span>
+              </div>
+
+              <UiButton
+                size="sm"
+                class="text-ink-secondary"
+                :disabled="saving"
+                @click="form.cover_image_url = ''"
+              >
+                清除
+              </UiButton>
+            </div>
+          </UiField>
+
+          <UiField label="演出場記 / 備註" for="concert-note" class="sm:col-span-2">
+            <textarea
+              id="concert-note"
+              v-model="form.note"
+              rows="3"
+              placeholder="記錄當晚編制、特別橋段或巡演脈絡…"
+              class="editorial-input"
+              :disabled="saving"
+            />
+          </UiField>
         </div>
+      </UiSectionCard>
 
-        <div class="flex items-center gap-2">
-          <NuxtLink
-            v-if="isEditMode && editingId"
-            :to="`/concerts/${editingId}`"
-            class="btn-editorial font-mono no-underline"
-          >
-            檢視場刊 ↗
-          </NuxtLink>
-          <NuxtLink
-            to="/concerts"
-            class="btn-editorial font-mono no-underline"
-            style="color: var(--ink-secondary)"
-          >
-            所有演出
-          </NuxtLink>
-        </div>
-      </header>
+      <!-- Dynamic Setlist Builder -->
+      <UiSectionCard eyebrow="02" :title="`曲序編排器 (${items.length} 首)`">
+        <template #actions>
+          <UiButton size="sm" variant="soft" :disabled="saving" @click="addRow()">
+            + 新增曲目列
+          </UiButton>
+        </template>
 
-      <div
-        v-if="loadingInitial"
-        class="py-16 text-center text-sm font-mono"
-        style="color: var(--ink-muted)"
-      >
-        載入演出資料與曲庫清單中…
-      </div>
+        <p class="text-xs text-ink-muted">
+          可串連曲庫中的歌曲（選擇曲庫後若曲名為空將自動填入），未串連的曲目會保留為純文字典藏紀錄。
+        </p>
 
-      <form v-else class="space-y-8" @submit.prevent="handleSubmit">
-        <!-- Concert Metadata -->
-        <section
-          class="p-6 border rounded-[var(--radius-card)] space-y-5"
-          style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
-        >
+        <UiAsyncState
+          v-if="items.length === 0"
+          state="empty"
+          message="尚未加入任何曲目，點擊上方「+ 新增曲目列」開始編排。"
+        />
+
+        <div v-else class="space-y-3">
           <div
-            class="flex items-center justify-between border-b pb-3"
-            style="border-color: var(--rule)"
+            v-for="(row, index) in items"
+            :key="row._uid"
+            class="p-3.5 border rounded-card space-y-3 bg-canvas"
           >
-            <h2 class="text-xs font-mono tracking-[0.14em] uppercase" style="color: var(--accent)">
-              01 · 演出基本資訊
-            </h2>
-            <span class="text-[11px]" style="color: var(--ink-muted)">標有 * 為必填</span>
-          </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-xs font-semibold text-accent">
+                  #{{ String(index + 1).padStart(2, '0') }}
+                </span>
+                <select
+                  v-model="row.section"
+                  class="editorial-input w-auto min-h-[30px] h-8 [@media(pointer:coarse)]:h-11 py-1 text-xs font-mono"
+                  :disabled="saving"
+                  aria-label="演出段落"
+                >
+                  <option value="MAIN">MAIN</option>
+                  <option value="ENCORE">ENCORE</option>
+                  <option value="MC">MC</option>
+                  <option
+                    v-if="row.section && !['MAIN', 'ENCORE', 'MC'].includes(row.section)"
+                    :value="row.section"
+                  >
+                    {{ row.section }}
+                  </option>
+                </select>
+              </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="sm:col-span-2">
-              <label
-                for="concert-title"
-                class="block text-xs font-medium mb-1.5"
-                style="color: var(--ink-secondary)"
-              >
-                巡演 / 專場標題 *
-              </label>
-              <input
-                id="concert-title"
-                v-model="form.title"
-                type="text"
-                required
-                placeholder="例如：Aimer 3 nuits tour 2024"
-                class="editorial-input w-full"
-                :disabled="saving"
-              />
+              <div class="flex items-center gap-1">
+                <UiButton
+                  size="sm"
+                  class="w-8 [@media(pointer:coarse)]:w-11 px-0 text-ink-secondary"
+                  :disabled="saving || index === 0"
+                  title="上移"
+                  aria-label="上移"
+                  @click="moveRow(index, -1)"
+                >
+                  ↑
+                </UiButton>
+                <UiButton
+                  size="sm"
+                  class="w-8 [@media(pointer:coarse)]:w-11 px-0 text-ink-secondary"
+                  :disabled="saving || index === items.length - 1"
+                  title="下移"
+                  aria-label="下移"
+                  @click="moveRow(index, 1)"
+                >
+                  ↓
+                </UiButton>
+                <UiButton
+                  size="sm"
+                  class="w-8 [@media(pointer:coarse)]:w-11 px-0 text-ink-secondary"
+                  :disabled="saving"
+                  title="在此列下方插入"
+                  aria-label="在此列下方插入"
+                  @click="addRow(index + 1, row.section)"
+                >
+                  +
+                </UiButton>
+                <UiButton
+                  size="sm"
+                  variant="danger"
+                  class="w-8 [@media(pointer:coarse)]:w-11 px-0"
+                  :disabled="saving"
+                  title="移除此列"
+                  aria-label="移除此列"
+                  @click="removeRow(index)"
+                >
+                  ×
+                </UiButton>
+              </div>
             </div>
 
-            <div>
-              <label
-                for="concert-artist"
-                class="block text-xs font-medium mb-1.5"
-                style="color: var(--ink-secondary)"
-              >
-                演出藝人
-              </label>
-              <input
-                id="concert-artist"
-                v-model="form.artist"
-                type="text"
-                placeholder="例如：Aimer"
-                class="editorial-input w-full"
-                :disabled="saving"
-              />
-            </div>
-
-            <div>
-              <label
-                for="concert-date"
-                class="block text-xs font-medium mb-1.5"
-                style="color: var(--ink-secondary)"
-              >
-                演出日期 *
-              </label>
-              <input
-                id="concert-date"
-                v-model="form.concert_date"
-                type="text"
-                required
-                placeholder="例如：2024-06-22 或 2024.06.22"
-                class="editorial-input w-full font-mono"
-                :disabled="saving"
-              />
-            </div>
-
-            <div class="sm:col-span-2">
-              <label
-                for="concert-venue"
-                class="block text-xs font-medium mb-1.5"
-                style="color: var(--ink-secondary)"
-              >
-                演出場館
-              </label>
-              <input
-                id="concert-venue"
-                v-model="form.venue"
-                type="text"
-                placeholder="例如：林口體育館 NTSU Arena · Taipei"
-                class="editorial-input w-full"
-                :disabled="saving"
-              />
-            </div>
-
-            <div class="sm:col-span-2">
-              <label
-                for="concert-cover"
-                class="block text-xs font-medium mb-1.5"
-                style="color: var(--ink-secondary)"
-              >
-                封面圖片網址（選填）
-              </label>
-              <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <UiField label="曲名" :for="`row-${row._uid}-title`" required class="md:col-span-5">
                 <input
-                  id="concert-cover"
-                  v-model="form.cover_image_url"
+                  :id="`row-${row._uid}-title`"
+                  v-model="row.display_title"
                   type="text"
-                  placeholder="例如：https://... 或 /images/concerts/poster.jpg"
-                  class="editorial-input flex-1 min-w-0 font-mono text-xs"
+                  placeholder="現場顯示曲名"
+                  class="editorial-input"
                   :disabled="saving"
                 />
+              </UiField>
+
+              <UiField label="串連曲庫（選填）" :for="`row-${row._uid}-song`" class="md:col-span-4">
+                <select
+                  :id="`row-${row._uid}-song`"
+                  v-model="row.song_id"
+                  class="editorial-input"
+                  :disabled="saving"
+                  @change="onSongLinkChange(row)"
+                >
+                  <option value="">— 純曲目紀錄 —</option>
+                  <option v-for="song in songs" :key="song.id" :value="String(song.id)">
+                    {{ song.title }}{{ song.artist ? ` (${song.artist})` : '' }}
+                  </option>
+                </select>
+              </UiField>
+
+              <UiField label="單曲備註" :for="`row-${row._uid}-note`" class="md:col-span-3">
                 <input
-                  ref="coverFileInputRef"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  class="hidden"
-                  @change="handleCoverFileChange"
-                />
-                <button
-                  type="button"
-                  class="px-3 min-h-[38px] text-xs font-medium border border-[var(--rule-strong)] text-[var(--ink-primary)] bg-[var(--bg-clean)] rounded-[var(--radius-control)] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors hover:border-[var(--accent)]"
-                  :disabled="saving || uploadingCover"
-                  @click="triggerCoverFilePicker"
-                >
-                  {{ uploadingCover ? '上傳中…' : '上傳圖片' }}
-                </button>
-              </div>
-              <p v-if="coverUploadError" class="text-[11px] mt-1.5" style="color: var(--danger)">
-                {{ coverUploadError }}
-              </p>
-              <p class="text-[11px] mt-1.5" style="color: var(--ink-muted)">
-                可上傳 JPG / PNG / WebP 圖片（將自動縮放並轉為
-                WebP），或直接貼上外部圖片網址；若留空，票券與場刊將自動使用歌單中第一首已串連歌曲的封面作為備援。
-              </p>
-
-              <div v-if="form.cover_image_url.trim()" class="mt-2.5 flex items-start gap-3">
-                <div
-                  class="h-24 w-40 border rounded-[var(--radius-media)] overflow-hidden flex-shrink-0 flex items-center justify-center"
-                  style="border-color: var(--rule-strong); background: var(--band-b)"
-                >
-                  <img
-                    v-if="!coverPreviewError"
-                    :src="form.cover_image_url.trim()"
-                    alt="演出封面預覽"
-                    class="w-full h-full object-cover block"
-                    @error="coverPreviewError = true"
-                  />
-                  <span
-                    v-else
-                    class="px-2 text-center text-[11px] leading-snug"
-                    style="color: var(--danger)"
-                  >
-                    圖片無法載入，請確認網址是否正確
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  class="px-2.5 py-1 text-xs border rounded-[var(--radius-control)] cursor-pointer"
-                  style="
-                    border-color: var(--rule-strong);
-                    color: var(--ink-secondary);
-                    background: var(--bg-clean);
-                  "
+                  :id="`row-${row._uid}-note`"
+                  v-model="row.note"
+                  type="text"
+                  placeholder="Acoustic / 大合唱"
+                  class="editorial-input"
                   :disabled="saving"
-                  @click="form.cover_image_url = ''"
-                >
-                  清除
-                </button>
-              </div>
-            </div>
-
-            <div class="sm:col-span-2">
-              <label
-                for="concert-note"
-                class="block text-xs font-medium mb-1.5"
-                style="color: var(--ink-secondary)"
-              >
-                演出場記 / 備註
-              </label>
-              <textarea
-                id="concert-note"
-                v-model="form.note"
-                rows="3"
-                placeholder="記錄當晚編制、特別橋段或巡演脈絡…"
-                class="editorial-input w-full"
-                :disabled="saving"
-              />
+                />
+              </UiField>
             </div>
           </div>
-        </section>
+        </div>
+      </UiSectionCard>
 
-        <!-- Dynamic Setlist Builder -->
-        <section
-          class="p-6 border rounded-[var(--radius-card)] space-y-5"
-          style="background: var(--bg-elevated, var(--band-a)); border-color: var(--rule)"
-        >
-          <div
-            class="flex flex-wrap items-center justify-between gap-3 border-b pb-3"
-            style="border-color: var(--rule)"
+      <!-- Error / Success Messages -->
+      <UiAlert v-if="errorMessage" tone="danger" class="text-sm">{{ errorMessage }}</UiAlert>
+
+      <!-- Submit & Delete Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div class="flex flex-wrap items-center gap-3">
+          <UiButton type="submit" variant="accent" :loading="saving">
+            {{ saving ? '儲存中…' : isEditMode ? '儲存歌單變更' : '建立演出歌單' }}
+          </UiButton>
+          <UiButton
+            :to="isEditMode && editingId ? `/concerts/${editingId}` : '/concerts'"
+            class="text-ink-secondary"
           >
-            <div>
-              <h2
-                class="text-xs font-mono tracking-[0.14em] uppercase"
-                style="color: var(--accent)"
-              >
-                02 · 曲序編排器 ({{ items.length }} 首)
-              </h2>
-              <p class="text-xs mt-1" style="color: var(--ink-muted)">
-                可串連曲庫中的歌曲（選擇曲庫後若曲名為空將自動填入），未串連的曲目會保留為純文字典藏紀錄。
-              </p>
-            </div>
-            <button
-              type="button"
-              class="px-3 py-1.5 text-xs font-medium border rounded-[var(--radius-control)] cursor-pointer"
-              style="
-                border-color: var(--accent);
-                color: var(--accent);
-                background: var(--accent-soft);
-              "
-              :disabled="saving"
-              @click="addRow()"
-            >
-              + 新增曲目列
-            </button>
-          </div>
-
-          <div
-            v-if="items.length === 0"
-            class="py-8 text-center border rounded-[var(--radius-card)] text-sm"
-            style="border-color: var(--rule); color: var(--ink-muted)"
-          >
-            尚未加入任何曲目，點擊上方「+ 新增曲目列」開始編排。
-          </div>
-
-          <div v-else class="space-y-3">
-            <div
-              v-for="(row, index) in items"
-              :key="row._uid"
-              class="p-3.5 border rounded-[var(--radius-card)] space-y-3"
-              style="background: var(--bg-clean); border-color: var(--rule)"
-            >
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="font-mono text-xs font-semibold" style="color: var(--accent)">
-                    #{{ String(index + 1).padStart(2, '0') }}
-                  </span>
-                  <select
-                    v-model="row.section"
-                    class="editorial-input h-8 py-1 text-xs font-mono"
-                    :disabled="saving"
-                    aria-label="演出段落"
-                  >
-                    <option value="MAIN">MAIN</option>
-                    <option value="ENCORE">ENCORE</option>
-                    <option value="MC">MC</option>
-                    <option
-                      v-if="row.section && !['MAIN', 'ENCORE', 'MC'].includes(row.section)"
-                      :value="row.section"
-                    >
-                      {{ row.section }}
-                    </option>
-                  </select>
-                </div>
-
-                <div class="flex items-center gap-1 text-xs">
-                  <button
-                    type="button"
-                    :disabled="saving || index === 0"
-                    class="px-2 py-1 border rounded-[var(--radius-control)] cursor-pointer disabled:opacity-35"
-                    style="border-color: var(--rule); color: var(--ink-secondary)"
-                    title="上移"
-                    @click="moveRow(index, -1)"
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    :disabled="saving || index === items.length - 1"
-                    class="px-2 py-1 border rounded-[var(--radius-control)] cursor-pointer disabled:opacity-35"
-                    style="border-color: var(--rule); color: var(--ink-secondary)"
-                    title="下移"
-                    @click="moveRow(index, 1)"
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    :disabled="saving"
-                    class="px-2 py-1 border rounded-[var(--radius-control)] cursor-pointer"
-                    style="border-color: var(--rule); color: var(--ink-secondary)"
-                    title="在此列下方插入"
-                    @click="addRow(index + 1, row.section)"
-                  >
-                    +
-                  </button>
-                  <button
-                    type="button"
-                    :disabled="saving"
-                    class="px-2 py-1 border rounded-[var(--radius-control)] cursor-pointer"
-                    style="border-color: var(--rule); color: var(--danger)"
-                    title="移除此列"
-                    @click="removeRow(index)"
-                  >
-                    ×
-                  </button>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-                <div class="md:col-span-5">
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                    曲名 *
-                  </label>
-                  <input
-                    v-model="row.display_title"
-                    type="text"
-                    placeholder="現場顯示曲名"
-                    class="editorial-input w-full"
-                    :disabled="saving"
-                  />
-                </div>
-
-                <div class="md:col-span-4">
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                    串連曲庫（選填）
-                  </label>
-                  <select
-                    v-model="row.song_id"
-                    class="editorial-input w-full"
-                    :disabled="saving"
-                    @change="onSongLinkChange(row)"
-                  >
-                    <option value="">— 純曲目紀錄 —</option>
-                    <option v-for="song in songs" :key="song.id" :value="String(song.id)">
-                      {{ song.title }}{{ song.artist ? ` (${song.artist})` : '' }}
-                    </option>
-                  </select>
-                </div>
-
-                <div class="md:col-span-3">
-                  <label class="block text-[11px] font-mono mb-1" style="color: var(--ink-muted)">
-                    單曲備註
-                  </label>
-                  <input
-                    v-model="row.note"
-                    type="text"
-                    placeholder="Acoustic / 大合唱"
-                    class="editorial-input w-full"
-                    :disabled="saving"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Error / Success Messages -->
-        <div
-          v-if="errorMessage"
-          class="p-4 border rounded-[var(--radius-card)] text-sm"
-          style="border-color: var(--danger); background: var(--danger-soft); color: var(--danger)"
-        >
-          {{ errorMessage }}
+            取消
+          </UiButton>
         </div>
 
-        <!-- Submit & Delete Actions -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <div class="flex flex-wrap items-center gap-3">
-            <button
-              type="submit"
-              :disabled="saving"
-              class="btn-editorial-accent cursor-pointer disabled:opacity-50"
-            >
-              {{ saving ? '儲存中…' : isEditMode ? '儲存歌單變更' : '建立演出歌單' }}
-            </button>
-            <NuxtLink
-              :to="isEditMode && editingId ? `/concerts/${editingId}` : '/concerts'"
-              class="btn-editorial no-underline"
-              style="color: var(--ink-secondary)"
-            >
-              取消
-            </NuxtLink>
-          </div>
-
-          <button
-            v-if="isEditMode && editingId"
-            type="button"
-            :disabled="saving"
-            class="px-4 py-2 text-xs font-medium border rounded-[var(--radius-control)] min-h-[36px] inline-flex items-center cursor-pointer disabled:opacity-50"
-            style="border-color: var(--rule-strong); color: var(--danger); background: transparent"
-            @click="handleDelete"
-          >
-            刪除此演出歌單
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+        <UiButton
+          v-if="isEditMode && editingId"
+          variant="danger"
+          :disabled="saving"
+          @click="handleDelete"
+        >
+          刪除此演出歌單
+        </UiButton>
+      </div>
+    </form>
+  </UiPage>
 </template>
 
 <script setup lang="ts">

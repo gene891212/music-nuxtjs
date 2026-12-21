@@ -1,5 +1,10 @@
 <template>
-  <div v-if="sortedArtists.length > 0" class="artist-filter-bar" role="group" :aria-label="label">
+  <div
+    v-if="sortedArtists.length > 0"
+    class="flex flex-wrap items-center gap-2"
+    role="group"
+    :aria-label="label"
+  >
     <button
       type="button"
       class="chip-editorial artist-chip"
@@ -24,15 +29,12 @@
       <span class="font-mono opacity-75">({{ artist.count }})</span>
     </button>
 
-    <div v-if="overflowArtists.length > 0" class="artist-more-wrap">
+    <div v-if="overflowArtists.length > 0" class="relative">
       <button
         ref="triggerRef"
         type="button"
-        class="chip-editorial artist-chip artist-more-trigger"
-        :class="{
-          'is-active': selectedOverflowArtist !== null,
-          'is-open': isMenuOpen,
-        }"
+        class="chip-editorial artist-chip"
+        :class="{ 'is-active': selectedOverflowArtist !== null }"
         aria-haspopup="listbox"
         :aria-expanded="isMenuOpen"
         aria-label="展開更多歌手篩選"
@@ -47,7 +49,14 @@
         <span class="font-mono opacity-75">
           ({{ selectedOverflowArtist ? selectedOverflowArtist.count : overflowArtists.length }})
         </span>
-        <ChevronDown class="artist-more-chevron" aria-hidden="true" />
+        <ChevronDown
+          class="w-3.5 h-3.5 flex-shrink-0 motion-safe:transition-[transform,color] motion-safe:duration-150"
+          :class="[
+            { 'rotate-180': isMenuOpen },
+            selectedOverflowArtist ? 'text-accent' : isMenuOpen ? 'text-ink' : 'text-ink-muted',
+          ]"
+          aria-hidden="true"
+        />
       </button>
 
       <Teleport to="body">
@@ -56,14 +65,16 @@
           ref="menuRef"
           role="listbox"
           aria-label="更多歌手清單"
-          class="artist-more-menu"
+          class="artist-more-menu fixed z-popover flex flex-col gap-1 p-1 bg-elevated border border-rule-strong rounded-card"
           :style="menuStyle"
           @keydown.escape.prevent="closeMenu(true)"
         >
-          <div v-if="overflowArtists.length > 6" class="artist-more-search search-line">
+          <div
+            v-if="overflowArtists.length > 6"
+            class="search-line flex items-center gap-2 mx-1.5 mt-0.5 mb-1 border-b border-rule-strong transition-[border-color,box-shadow] duration-150"
+          >
             <Search
-              class="w-3.5 h-3.5 flex-shrink-0 pointer-events-none"
-              style="color: var(--ink-muted)"
+              class="w-3.5 h-3.5 flex-shrink-0 pointer-events-none text-ink-muted"
               aria-hidden="true"
             />
             <input
@@ -71,13 +82,13 @@
               v-model="filterQuery"
               type="search"
               placeholder="快速篩選歌手…"
-              class="artist-more-input w-full h-8 bg-transparent outline-none border-0 focus:ring-0 px-0"
+              class="artist-more-input w-full h-8 px-0 bg-transparent border-0 text-sm text-ink placeholder:text-ink-muted outline-none focus:ring-0 focus-visible:outline-none"
               aria-label="快速篩選更多歌手"
             />
             <button
               v-if="filterQuery"
               type="button"
-              class="artist-more-clear"
+              class="artist-more-clear inline-flex items-center justify-center flex-shrink-0 p-1 border-0 bg-transparent text-ink-muted cursor-pointer"
               aria-label="清除歌手篩選"
               @click="clearFilterQuery"
             >
@@ -85,20 +96,24 @@
             </button>
           </div>
 
-          <div class="artist-more-list">
+          <div class="flex flex-col gap-0.5 max-h-60 overflow-y-auto overscroll-contain">
             <button
               v-for="artist in filteredOverflowArtists"
               :key="artist.name"
               type="button"
               role="option"
-              class="artist-more-option"
-              :class="{ 'is-selected': selectedArtist === artist.name }"
+              class="artist-more-option w-full min-h-9 [@media(pointer:coarse)]:min-h-[44px] flex items-center justify-between gap-2.5 px-2.5 py-1.5 border-0 rounded-control text-sm leading-[1.35] text-left cursor-pointer"
+              :class="
+                selectedArtist === artist.name
+                  ? 'is-selected bg-accent-soft text-accent font-semibold'
+                  : 'bg-transparent text-ink font-normal'
+              "
               :aria-selected="selectedArtist === artist.name"
               @click="selectArtist(artist.name)"
             >
               <span lang="ja" class="truncate">{{ artist.name }}</span>
-              <span class="artist-more-option-meta">
-                <span class="text-[11px] font-mono opacity-70">{{ artist.count }}</span>
+              <span class="inline-flex items-center gap-1.5 flex-shrink-0">
+                <span class="text-label font-mono opacity-70">{{ artist.count }}</span>
                 <Check
                   v-if="selectedArtist === artist.name"
                   class="w-3.5 h-3.5 flex-shrink-0"
@@ -107,7 +122,10 @@
               </span>
             </button>
 
-            <p v-if="filteredOverflowArtists.length === 0" class="artist-more-empty">
+            <p
+              v-if="filteredOverflowArtists.length === 0"
+              class="m-0 px-2.5 py-3 text-xs text-center text-ink-muted"
+            >
               找不到符合的歌手
             </p>
           </div>
@@ -261,6 +279,9 @@ const syncCompactViewport = () => {
   isCompactViewport.value = window.matchMedia('(max-width: 639px)').matches
   if (isMenuOpen.value && overflowArtists.value.length === 0) {
     closeMenu()
+  } else if (isMenuOpen.value) {
+    // The trigger moves once the compact/full layout re-renders
+    nextTick(updateMenuPosition)
   }
 }
 
@@ -281,93 +302,10 @@ onBeforeUnmount(() => {
 })
 </script>
 
+<!-- Scoped: Vue keeps the scope attribute on teleported nodes, so the menu rules cannot leak. -->
 <style scoped>
-.artist-filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.artist-more-wrap {
-  position: relative;
-}
-
-.artist-more-trigger {
-  gap: 4px;
-}
-
-.artist-more-chevron {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-  color: var(--ink-muted);
-}
-
-.artist-more-trigger.is-open .artist-more-chevron {
-  transform: rotate(180deg);
-  color: var(--ink-primary);
-}
-
-.artist-more-trigger.is-active .artist-more-chevron {
-  color: var(--accent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .artist-more-chevron {
-    transition:
-      transform 0.16s ease,
-      color 0.15s ease;
-  }
-
-  .artist-chip:active {
-    transform: scale(0.97);
-  }
-}
-
-@media (pointer: coarse) {
-  .artist-chip {
-    min-block-size: 40px;
-  }
-}
-</style>
-
-<style>
 .artist-more-menu {
-  position: fixed;
-  z-index: 60;
-  padding: 4px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-card);
   box-shadow: var(--cover-shadow);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.artist-more-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 2px 6px 4px;
-  border-bottom: 1px solid var(--rule-strong);
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.artist-more-input {
-  font-size: 13px;
-  color: var(--ink-primary);
-  outline: none;
-  box-shadow: none;
-}
-
-.artist-more-input:focus,
-.artist-more-input:focus-visible {
-  outline: none;
-  box-shadow: none;
 }
 
 .artist-more-input::-webkit-search-cancel-button,
@@ -376,84 +314,25 @@ onBeforeUnmount(() => {
   appearance: none;
 }
 
-.artist-more-input::placeholder {
-  color: var(--ink-muted);
-}
-
-.artist-more-clear {
-  padding: 4px;
-  border: 0;
-  background: transparent;
-  color: var(--ink-muted);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.artist-more-clear:hover {
-  color: var(--ink-primary);
-}
-
-.artist-more-list {
-  max-height: 240px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.artist-more-option {
-  width: 100%;
-  min-block-size: 36px;
-  padding: 6px 10px;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--ink-primary);
-  font-size: 13px;
-  line-height: 1.35;
-  font-weight: 400;
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.artist-more-option.is-selected {
-  color: var(--accent);
-  background: var(--accent-soft);
-  font-weight: 600;
-}
-
-.artist-more-option-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.artist-more-empty {
-  margin: 0;
-  padding: 12px 10px;
-  font-size: 12px;
-  text-align: center;
-  color: var(--ink-muted);
+@media (prefers-reduced-motion: no-preference) {
+  .artist-chip:active {
+    transform: scale(0.97);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .artist-more-clear:hover {
+    color: var(--ink-primary);
+  }
+
   .artist-more-option:not(.is-selected):hover {
     background: var(--hover-surface);
   }
 }
 
 @media (pointer: coarse) {
-  .artist-more-option {
-    min-block-size: 42px;
+  .artist-chip {
+    min-block-size: 44px;
   }
 }
 </style>

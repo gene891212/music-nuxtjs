@@ -21,16 +21,15 @@
         />
         <div
           v-else
-          class="w-full h-full flex flex-col items-center justify-center gap-2 p-3 text-center"
-          style="background: var(--band-b)"
+          class="w-full h-full flex flex-col items-center justify-center gap-2 p-3 text-center bg-band-b"
           aria-hidden="true"
         >
           <span class="inline-flex h-6 w-7 gap-0.5 items-end">
-            <span class="flex-1 h-4 rounded-[1px]" style="background: var(--rule-strong)" />
-            <span class="flex-1 h-6 rounded-[1px]" style="background: var(--accent)" />
-            <span class="flex-1 h-5 rounded-[1px]" style="background: var(--ink-muted); opacity: 0.45" />
+            <span class="flex-1 h-4 rounded-[1px] bg-rule-strong" />
+            <span class="flex-1 h-6 rounded-[1px] bg-accent" />
+            <span class="flex-1 h-5 rounded-[1px] bg-ink-muted opacity-45" />
           </span>
-          <span class="font-editorial text-xs" style="color: var(--ink-muted)">音帖</span>
+          <span class="font-editorial text-xs text-ink-muted">音帖</span>
         </div>
       </div>
 
@@ -40,13 +39,12 @@
           <component
             :is="headingTag"
             lang="ja"
-            class="font-editorial text-xl sm:text-2xl font-bold leading-[1.3] line-clamp-2 group-hover:underline underline-offset-4"
-            style="color: var(--ink-primary)"
+            class="font-editorial text-xl sm:text-2xl font-bold leading-[1.3] line-clamp-2 group-hover:underline underline-offset-4 text-ink"
           >
             {{ concert.title }}
           </component>
 
-          <p v-if="concert.note" class="text-xs line-clamp-1" style="color: var(--ink-secondary)">
+          <p v-if="concert.note" class="text-xs line-clamp-1 text-ink-secondary">
             {{ concert.note }}
           </p>
         </div>
@@ -54,14 +52,14 @@
         <div
           v-if="visiblePreviewSongs.length > 0"
           ref="songStripRef"
-          class="ticket-songs"
+          class="flex items-center gap-2 pt-0.5 overflow-hidden"
           aria-hidden="true"
         >
           <span
             v-for="song in visiblePreviewSongs"
             :key="song.id"
-            class="ticket-song-thumb"
-            :class="{ 'is-square': song.cover_aspect === '1:1' }"
+            class="ticket-song-thumb relative h-8 md:h-9 rounded-media overflow-hidden flex-shrink-0 bg-band-b"
+            :class="song.cover_aspect === '1:1' ? 'w-8 md:w-9' : 'w-[57px] md:w-16'"
             :title="song.title"
           >
             <img
@@ -69,11 +67,15 @@
               :data-yt-thumb="song.youtube_video_id || undefined"
               alt=""
               loading="lazy"
+              class="w-full h-full object-cover block"
               @load="handleThumbLoad($event, song.youtube_video_id)"
               @error="advanceThumbFallback(song.youtube_video_id, $event)"
             />
           </span>
-          <span v-if="remainingCount > 0" class="ticket-song-more">
+          <span
+            v-if="remainingCount > 0"
+            class="flex-shrink-0 text-xs text-ink-muted whitespace-nowrap"
+          >
             還有 {{ remainingCount }} 首
           </span>
         </div>
@@ -81,26 +83,20 @@
         <!-- Ticket Metadata Fields -->
         <div class="ticket-fields">
           <div class="min-w-0">
-            <p class="text-[11px] font-mono tracking-[0.06em]" style="color: var(--ink-muted)">
-              ARTIST / 演出
-            </p>
+            <p class="text-label font-mono tracking-[0.06em] text-ink-muted">ARTIST / 演出</p>
             <p
               :lang="concert.artist ? 'ja' : undefined"
-              class="text-xs sm:text-sm font-medium truncate mt-0.5"
-              style="color: var(--ink-primary)"
+              class="text-xs sm:text-sm font-medium truncate mt-0.5 text-ink"
             >
               {{ concert.artist || '現場演出' }}
             </p>
           </div>
 
           <div class="min-w-0">
-            <p class="text-[11px] font-mono tracking-[0.06em]" style="color: var(--ink-muted)">
-              VENUE / 場館
-            </p>
+            <p class="text-label font-mono tracking-[0.06em] text-ink-muted">VENUE / 場館</p>
             <p
               :lang="concert.venue ? 'ja' : undefined"
-              class="text-xs sm:text-sm font-medium truncate mt-0.5"
-              style="color: var(--ink-primary)"
+              class="text-xs sm:text-sm font-medium truncate mt-0.5 text-ink"
             >
               {{ concert.venue || '未標註場館' }}
             </p>
@@ -112,10 +108,10 @@
     <!-- Right Perforated Stub -->
     <div class="ticket-stub-right">
       <div>
-        <p class="font-editorial text-2xl font-bold leading-none tabular-nums" style="color: var(--accent)">
+        <p class="font-editorial text-2xl font-bold leading-none tabular-nums text-accent">
           {{ formattedMonthDay }}
         </p>
-        <p class="text-xs font-mono mt-1.5" style="color: var(--ink-muted)">
+        <p class="text-xs font-mono mt-1.5 text-ink-muted">
           {{ formattedYear }} · {{ concert.linked_count ?? 0 }}/{{ concert.item_count ?? 0 }} 首
         </p>
       </div>
@@ -138,10 +134,8 @@
         </div>
 
         <div class="ticket-stub-action font-mono">
-          <span class="text-xs" style="color: var(--ink-muted)">{{ serialCode }}</span>
-          <span class="ticket-cta text-xs font-medium" style="color: var(--accent)">
-            進入場刊 ↗
-          </span>
+          <span class="text-xs text-ink-muted">{{ serialCode }}</span>
+          <span class="ticket-cta text-xs font-medium text-accent"> 進入場刊 ↗ </span>
         </div>
       </div>
     </div>
@@ -194,7 +188,7 @@ const isMobileTicket = useMediaQuery('(max-width: 767px)')
 const songPreviewLimit = computed(() => {
   const list = previewSongs.value
   if (list.length === 0) return 0
-  // Keep SSR and initial client hydration identical to prevent Vue from reusing a thumb <span> for .ticket-song-more
+  // Keep SSR and initial client hydration identical to prevent Vue from reusing a thumb <span> for the "還有 N 首" label
   if (!isHydrated.value || !songStripWidth.value) return Math.min(list.length, 4)
 
   const gap = 8
@@ -282,24 +276,7 @@ const serialCode = computed(() => {
 </script>
 
 <style scoped>
-.ticket-songs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-top: 2px;
-  overflow: hidden;
-}
-
-.ticket-song-thumb {
-  position: relative;
-  width: 64px;
-  height: 36px;
-  border-radius: var(--radius-media);
-  overflow: hidden;
-  flex-shrink: 0;
-  background: var(--band-b);
-}
-
+/* Hairline cover edge over the thumbnail */
 .ticket-song-thumb::after {
   content: '';
   position: absolute;
@@ -307,34 +284,5 @@ const serialCode = computed(() => {
   pointer-events: none;
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px var(--cover-edge);
-}
-
-.ticket-song-thumb.is-square {
-  width: 36px;
-}
-
-.ticket-song-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.ticket-song-more {
-  flex-shrink: 0;
-  font-size: 12px;
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-
-@media (max-width: 767px) {
-  .ticket-song-thumb {
-    width: 57px;
-    height: 32px;
-  }
-
-  .ticket-song-thumb.is-square {
-    width: 32px;
-  }
 }
 </style>

@@ -1,55 +1,37 @@
 <template>
-  <main class="max-w-[1320px] mx-auto px-4 sm:px-7 py-8 sm:py-10 space-y-6">
-    <!-- Header & Display Controls -->
-    <div
-      class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b pb-5"
-      style="border-color: var(--rule)"
-    >
-      <div class="space-y-1.5">
-        <h1
-          class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight"
-          style="color: var(--ink-primary)"
-        >
-          全部曲庫
-        </h1>
-        <p class="text-xs sm:text-sm" style="color: var(--ink-secondary)">
-          共收錄 {{ allSongs.length }} 首曲目
-          <span v-if="filteredSongs.length !== allSongs.length">
-            （目前顯示 {{ filteredSongs.length }} 首）
-          </span>
-        </p>
-      </div>
+  <UiPage width="wide" class="space-y-6">
+    <UiPageHeader title="全部曲庫">
+      共收錄 {{ allSongs.length }} 首曲目
+      <span v-if="filteredSongs.length !== allSongs.length">
+        （目前顯示 {{ filteredSongs.length }} 首）
+      </span>
 
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-mono" style="color: var(--ink-muted)">版型</span>
-          <UiSegmentedControl v-model="layoutMode" :options="layoutOptions" label="曲庫版型" />
-        </div>
+      <template #actions>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-mono text-ink-muted">版型</span>
+            <UiSegmentedControl v-model="layoutMode" :options="layoutOptions" label="曲庫版型" />
+          </div>
 
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-mono" style="color: var(--ink-muted)">排序</span>
-          <UiSegmentedControl v-model="sortBy" :options="sortOptions" label="曲庫排序方式" />
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-mono text-ink-muted">排序</span>
+            <UiSegmentedControl v-model="sortBy" :options="sortOptions" label="曲庫排序方式" />
+          </div>
         </div>
-      </div>
-    </div>
+      </template>
+    </UiPageHeader>
 
     <!-- Active Search Indicator -->
     <div
       v-if="searchQuery.trim()"
-      class="px-3.5 py-2 border rounded-[var(--radius-card)] flex items-center justify-between gap-3 text-xs"
-      style="
-        border-color: var(--rule-strong);
-        background-color: var(--band-b);
-        color: var(--ink-secondary);
-      "
+      class="px-3.5 py-2 border rounded-card flex items-center justify-between gap-3 text-xs border-rule-strong bg-band-b text-ink-secondary"
     >
       <span class="truncate">
-        正在搜尋：<strong style="color: var(--ink-primary)">「{{ searchQuery.trim() }}」</strong>
+        正在搜尋：<strong class="text-ink">「{{ searchQuery.trim() }}」</strong>
       </span>
       <button
         type="button"
-        class="font-mono underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer flex-shrink-0"
-        style="color: var(--accent)"
+        class="font-mono underline underline-offset-4 bg-transparent border-0 p-0 cursor-pointer flex-shrink-0 text-accent"
         @click="searchQuery = ''"
       >
         清除搜尋
@@ -66,22 +48,17 @@
     <!-- Balanced Waterfall Masonry / Index List -->
     <SongMasonryGrid v-if="filteredSongs.length > 0" :songs="filteredSongs" :mode="layoutMode" />
 
-    <!-- Empty State -->
-    <div
+    <UiAsyncState
       v-else
-      class="py-16 text-center border-t border-b space-y-3"
-      style="border-color: var(--rule)"
+      state="empty"
+      size="page"
+      :message="allSongs.length === 0 ? '目前尚無歌曲紀錄' : '找不到符合搜尋或篩選條件的歌曲'"
     >
-      <p class="text-sm" style="color: var(--ink-secondary)">
-        {{ allSongs.length === 0 ? '目前尚無歌曲紀錄' : '找不到符合搜尋或篩選條件的歌曲' }}
-      </p>
-      <div v-if="allSongs.length > 0" class="flex items-center justify-center">
-        <button type="button" class="btn-editorial cursor-pointer" @click="resetFilters">
-          顯示全部曲目
-        </button>
-      </div>
-    </div>
-  </main>
+      <template v-if="allSongs.length > 0" #actions>
+        <UiButton @click="resetFilters">顯示全部曲目</UiButton>
+      </template>
+    </UiAsyncState>
+  </UiPage>
 </template>
 
 <script setup lang="ts">

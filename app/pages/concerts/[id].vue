@@ -1,304 +1,304 @@
 <template>
-  <main
+  <UiPage
     ref="pageRootRef"
-    class="concert-stage-page min-h-screen"
-    style="background: var(--bg-clean); color: var(--ink-primary)"
+    width="wide"
+    class="concert-stage-page min-h-screen overflow-x-clip bg-canvas text-ink"
   >
-    <div class="max-w-[1320px] mx-auto px-4 sm:px-7 pt-8 pb-20">
-      <!-- Loading -->
-      <div
-        v-if="pending"
-        class="py-24 text-center text-sm font-mono"
-        style="color: var(--ink-muted)"
-      >
-        載入演出場刊中…
-      </div>
+    <UiAsyncState v-if="pending" state="loading" title="載入演出場刊中…" size="page" />
 
-      <!-- Concert Content；找不到演出時由 app/error.vue 顯示 -->
-      <article
-        v-else-if="concert"
-        class="concert-layout"
-        :class="{ 'has-no-stage': linkedCoverItems.length === 0 }"
+    <!-- Concert Content；找不到演出時由 app/error.vue 顯示 -->
+    <!-- Mobile (< sm): centered stage header · Tablet (sm–lg): horizontal masthead · Desktop (lg+): 300px sticky sidebar -->
+    <article
+      v-else-if="concert"
+      class="flex flex-col lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-x-10"
+    >
+      <header
+        class="flex min-w-0 flex-col gap-5 max-sm:pb-5 sm:max-lg:flex-row sm:max-lg:items-start sm:max-lg:gap-6 sm:max-lg:pb-6 lg:sticky lg:top-20 lg:col-start-1 lg:row-span-2 lg:row-start-1"
       >
-        <!-- Concert Program Header (Desktop Left Sticky Sidebar / Tablet Horizontal / Mobile Centered Stage) -->
-        <header class="concert-header-area">
-          <div v-if="validCoverUrl" class="poster-frame concert-poster">
-            <img :src="validCoverUrl" :alt="concert.title" @error="coverLoadFailed = true" />
-          </div>
+        <div
+          v-if="validCoverUrl"
+          class="poster-frame relative shrink-0 overflow-hidden rounded-card bg-band-b max-sm:mx-auto max-sm:w-fit max-sm:max-w-full sm:max-lg:h-[180px] sm:max-lg:w-fit sm:max-lg:min-w-20 sm:max-lg:max-w-[min(320px,42%)] lg:w-full"
+        >
+          <img
+            :src="validCoverUrl"
+            :alt="concert.title"
+            class="block object-cover max-sm:max-h-[288px] max-sm:max-w-full max-sm:object-contain sm:max-lg:h-full sm:max-lg:max-w-full lg:max-h-[452px] lg:w-full"
+            @error="coverLoadFailed = true"
+          />
+        </div>
 
-          <div class="concert-identity space-y-4 min-w-0">
-            <div class="concert-title-group space-y-2.5">
-              <h1
+        <div
+          class="min-w-0 space-y-4 max-sm:mx-auto max-sm:w-full max-sm:max-w-[340px] max-sm:text-center sm:max-lg:flex-1"
+        >
+          <div class="space-y-2.5">
+            <h1
+              lang="ja"
+              class="font-editorial text-2xl font-bold leading-[1.32] text-ink max-sm:text-balance"
+            >
+              {{ concert.title }}
+            </h1>
+
+            <!-- Mobile-only compact centered inline metadata -->
+            <div class="hidden max-sm:block max-sm:pt-0.5">
+              <p class="text-sm leading-normal text-ink-secondary">
+                <span v-if="concert.artist" lang="ja" class="font-medium text-ink">
+                  {{ concert.artist }}
+                </span>
+                <span
+                  v-if="concert.artist && concert.concert_date"
+                  class="mx-1.5 text-ink-muted"
+                  aria-hidden="true"
+                  >·</span
+                >
+                <span v-if="concert.concert_date" class="font-mono tabular-nums">
+                  {{ concert.concert_date }}
+                </span>
+                <span
+                  v-if="concert.artist || concert.concert_date"
+                  class="mx-1.5 text-ink-muted"
+                  aria-hidden="true"
+                  >·</span
+                >
+                <span class="font-mono tabular-nums">
+                  {{ items.length }} 首<template
+                    v-if="linkedCount > 0 && linkedCount < items.length"
+                    >（{{ linkedCount }} 首可播）</template
+                  >
+                </span>
+              </p>
+              <p
+                v-if="concert.venue"
                 lang="ja"
-                class="concert-title font-editorial text-2xl font-bold leading-[1.32]"
-                style="color: var(--ink-primary)"
+                class="mt-0.5 text-sm leading-normal text-ink-secondary"
               >
-                {{ concert.title }}
-              </h1>
-
-              <!-- Mobile-only compact centered inline metadata -->
-              <div class="concert-mobile-meta">
-                <p class="concert-mobile-meta-primary">
-                  <span
-                    v-if="concert.artist"
-                    lang="ja"
-                    class="font-medium"
-                    style="color: var(--ink-primary)"
-                  >
-                    {{ concert.artist }}
-                  </span>
-                  <span
-                    v-if="concert.artist && concert.concert_date"
-                    class="meta-dot"
-                    aria-hidden="true"
-                    >·</span
-                  >
-                  <span v-if="concert.concert_date" class="font-mono tabular-nums">
-                    {{ concert.concert_date }}
-                  </span>
-                  <span
-                    v-if="concert.artist || concert.concert_date"
-                    class="meta-dot"
-                    aria-hidden="true"
-                    >·</span
-                  >
-                  <span class="font-mono tabular-nums">
-                    {{ items.length }} 首<template
-                      v-if="linkedCount > 0 && linkedCount < items.length"
-                      >（{{ linkedCount }} 首可播）</template
-                    >
-                  </span>
-                </p>
-                <p v-if="concert.venue" lang="ja" class="concert-mobile-meta-venue">
-                  {{ concert.venue }}
-                </p>
-              </div>
-
-              <p v-if="concert.note" class="concert-note text-[13px] leading-relaxed">
-                {{ concert.note }}
+                {{ concert.venue }}
               </p>
             </div>
 
-            <dl class="concert-meta-list">
-              <div v-if="concert.artist" class="concert-meta-row">
-                <dt>演出</dt>
-                <dd lang="ja">{{ concert.artist }}</dd>
-              </div>
-              <div v-if="concert.concert_date" class="concert-meta-row">
-                <dt>日期</dt>
-                <dd class="font-mono tabular-nums">{{ concert.concert_date }}</dd>
-              </div>
-              <div v-if="concert.venue" class="concert-meta-row">
-                <dt>場館</dt>
-                <dd lang="ja">{{ concert.venue }}</dd>
-              </div>
-              <div class="concert-meta-row">
-                <dt>曲目</dt>
-                <dd class="font-mono tabular-nums">
-                  <span>{{ items.length }} 首</span>
-                  <span
-                    v-if="linkedCount > 0 && linkedCount < items.length"
-                    class="font-normal"
-                    style="color: var(--ink-muted)"
-                  >
-                    （{{ linkedCount }} 首可播）
-                  </span>
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </header>
-
-        <!-- Visual Stage: Blue Period Mirror Memory Wall -->
-        <section
-          v-if="linkedCoverItems.length > 0"
-          class="concert-stage-area"
-          aria-label="演出曲目鏡面記憶牆"
-        >
-          <div class="stage-row">
-            <!-- Method 02: Blue Period Mirror Memory Wall -->
-            <div
-              ref="mirrorStageRef"
-              class="mirror-stage"
-              :class="{
-                'has-active': activeSongId !== null,
-                'is-dense-slits': linkedCoverItems.length > 10,
-              }"
-              aria-label="本場演出收錄曲目鏡面記憶牆"
-              @pointerdown="handleStagePointerDown"
-              @pointermove="handleStagePointerMove"
-              @pointerup="handleStagePointerUp"
-              @pointercancel="handleStagePointerUp"
-              @pointerleave="handleStagePointerLeave"
+            <p
+              v-if="concert.note"
+              class="text-sm leading-relaxed text-ink-secondary max-sm:text-xs max-sm:text-ink-muted"
             >
-              <NuxtLink
-                v-for="(entry, idx) in linkedCoverItems"
-                :key="entry.id"
-                v-slot="{ href, navigate }"
-                custom
-                :to="`/player/${entry.song_id}`"
+              {{ concert.note }}
+            </p>
+          </div>
+
+          <dl class="m-0 flex flex-col gap-2 border-t border-rule pt-4 max-sm:hidden">
+            <div v-if="concert.artist" :class="META_ROW">
+              <dt :class="META_TERM">演出</dt>
+              <dd lang="ja" :class="META_VALUE">{{ concert.artist }}</dd>
+            </div>
+            <div v-if="concert.concert_date" :class="META_ROW">
+              <dt :class="META_TERM">日期</dt>
+              <dd :class="META_VALUE" class="font-mono tabular-nums">{{ concert.concert_date }}</dd>
+            </div>
+            <div v-if="concert.venue" :class="META_ROW">
+              <dt :class="META_TERM">場館</dt>
+              <dd lang="ja" :class="META_VALUE">{{ concert.venue }}</dd>
+            </div>
+            <div :class="META_ROW">
+              <dt :class="META_TERM">曲目</dt>
+              <dd :class="META_VALUE" class="font-mono tabular-nums">
+                <span>{{ items.length }} 首</span>
+                <span
+                  v-if="linkedCount > 0 && linkedCount < items.length"
+                  class="font-normal text-ink-muted"
+                >
+                  （{{ linkedCount }} 首可播）
+                </span>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </header>
+
+      <!-- Visual Stage: Blue Period Mirror Memory Wall -->
+      <section
+        v-if="linkedCoverItems.length > 0"
+        class="min-w-0 lg:col-start-2 lg:row-start-1"
+        aria-label="演出曲目鏡面記憶牆"
+      >
+        <div class="flex items-stretch gap-4">
+          <!-- Method 02: Blue Period Mirror Memory Wall -->
+          <div
+            ref="mirrorStageRef"
+            class="mirror-stage relative flex h-[216px] w-full min-w-0 flex-1 overflow-hidden rounded-card bg-band-b max-sm:h-[164px] max-sm:touch-pan-y"
+            :class="{
+              'has-active': activeSongId !== null,
+              'is-dense-slits': linkedCoverItems.length > 10,
+            }"
+            aria-label="本場演出收錄曲目鏡面記憶牆"
+            @pointerdown="handleStagePointerDown"
+            @pointermove="handleStagePointerMove"
+            @pointerup="handleStagePointerUp"
+            @pointercancel="handleStagePointerUp"
+            @pointerleave="handleStagePointerLeave"
+          >
+            <NuxtLink
+              v-for="(entry, idx) in linkedCoverItems"
+              :key="entry.id"
+              v-slot="{ href, navigate }"
+              custom
+              :to="`/player/${entry.song_id}`"
+            >
+              <a
+                :href="href"
+                class="stage-slit relative block h-full overflow-hidden"
+                :class="{ 'is-highlighted': activeSongId === entry.song_id }"
+                :data-num="String(entry.sort_order).padStart(2, '0')"
+                :style="getSlitStyle(idx, entry)"
+                :title="`${entry.display_title} — 前往雙語播放器`"
+                @click="handleSlitClick($event, entry, navigate)"
+                @focus="handleSlitFocus($event, entry)"
+                @blur="handleSlitBlur"
               >
-                <a
-                  :href="href"
-                  class="stage-slit"
-                  :class="{ 'is-highlighted': activeSongId === entry.song_id }"
-                  :data-num="String(entry.sort_order).padStart(2, '0')"
-                  :style="getSlitStyle(idx, entry)"
-                  :title="`${entry.display_title} — 前往雙語播放器`"
-                  @click="handleSlitClick($event, entry, navigate)"
-                  @focus="handleSlitFocus($event, entry)"
-                  @blur="handleSlitBlur"
+                <img
+                  :src="getThumbUrl(entry.song!.youtube_video_id)"
+                  :data-yt-thumb="entry.song!.youtube_video_id || undefined"
+                  :alt="entry.display_title"
+                  @load="handleThumbLoad($event, entry.song!.youtube_video_id)"
+                  @error="advanceThumbFallback(entry.song!.youtube_video_id, $event)"
+                />
+
+                <div class="slit-scrim-caption" aria-hidden="true">
+                  <span class="slit-scrim-num"
+                    >#{{ String(entry.sort_order).padStart(2, '0') }}</span
+                  >
+                  <span lang="ja" class="slit-scrim-title">{{ entry.display_title }}</span>
+                  <span class="slit-scrim-arrow">↗</span>
+                </div>
+              </a>
+            </NuxtLink>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sectioned Setlist List -->
+      <section
+        class="min-w-0 space-y-10 lg:col-start-2"
+        :class="linkedCoverItems.length > 0 ? 'pt-6 lg:row-start-2 lg:pt-8' : 'lg:row-start-1'"
+        aria-label="演出曲目表"
+      >
+        <UiAsyncState
+          v-if="groupedSections.length === 0"
+          state="empty"
+          message="這場演出尚未收錄任何曲目。"
+        />
+
+        <div v-for="group in groupedSections" :key="group.section" class="space-y-3">
+          <div class="flex items-baseline justify-between gap-2 pb-2 border-b border-rule-strong">
+            <h2 class="text-xs font-mono font-medium text-accent">
+              {{ group.section }}
+            </h2>
+            <span class="text-xs font-mono text-ink-muted"> {{ group.items.length }} 首 </span>
+          </div>
+
+          <div class="divide-y divide-rule">
+            <component
+              :is="item.song_id ? NuxtLinkComponent : 'div'"
+              v-for="item in group.items"
+              :key="item.id"
+              :to="item.song_id ? `/player/${item.song_id}` : undefined"
+              class="setlist-row group grid grid-cols-[max-content_68px_minmax(0,1fr)_auto] items-center gap-4 px-2 py-3 no-underline max-sm:grid-cols-[max-content_60px_minmax(0,1fr)_auto] max-sm:gap-3 max-sm:px-1"
+              :class="{
+                'is-linked cursor-pointer': Boolean(item.song_id),
+                'is-synced': item.song_id !== null && activeSongId === item.song_id,
+              }"
+              @pointerenter="item.song_id ? (activeSongId = item.song_id) : undefined"
+              @pointerleave="
+                item.song_id && activeSongId === item.song_id ? (activeSongId = null) : undefined
+              "
+            >
+              <!-- Track Order -->
+              <span
+                class="min-w-[2ch] text-center font-mono text-label leading-none tabular-nums"
+                :class="item.song_id ? 'text-accent' : 'text-ink-muted'"
+              >
+                {{ String(item.sort_order).padStart(2, '0') }}
+              </span>
+
+              <!-- Thumbnail (fills column width cleanly at 16:9, zero overflow into title gap) -->
+              <div class="w-full">
+                <div
+                  v-if="item.song?.youtube_video_id"
+                  class="art-frame w-full aspect-video overflow-hidden"
                 >
                   <img
-                    :src="getThumbUrl(entry.song!.youtube_video_id)"
-                    :data-yt-thumb="entry.song!.youtube_video_id || undefined"
-                    :alt="entry.display_title"
-                    @load="handleThumbLoad($event, entry.song!.youtube_video_id)"
-                    @error="advanceThumbFallback(entry.song!.youtube_video_id, $event)"
+                    :src="getThumbUrl(item.song.youtube_video_id)"
+                    :data-yt-thumb="item.song.youtube_video_id || undefined"
+                    :alt="item.display_title"
+                    loading="lazy"
+                    class="w-full h-full object-cover block group-hover:opacity-90"
+                    @load="handleThumbLoad($event, item.song.youtube_video_id)"
+                    @error="advanceThumbFallback(item.song.youtube_video_id, $event)"
                   />
-
-                  <div class="slit-scrim-caption" aria-hidden="true">
-                    <span class="slit-scrim-num"
-                      >#{{ String(entry.sort_order).padStart(2, '0') }}</span
-                    >
-                    <span lang="ja" class="slit-scrim-title">{{ entry.display_title }}</span>
-                    <span class="slit-scrim-arrow">↗</span>
-                  </div>
-                </a>
-              </NuxtLink>
-            </div>
-          </div>
-        </section>
-
-        <!-- Sectioned Setlist List -->
-        <section class="concert-setlist-area space-y-10" aria-label="演出曲目表">
-          <div
-            v-if="groupedSections.length === 0"
-            class="py-12 text-center border rounded-[var(--radius-card)] text-sm"
-            style="border-color: var(--rule); color: var(--ink-muted)"
-          >
-            這場演出尚未收錄任何曲目。
-          </div>
-
-          <div v-for="group in groupedSections" :key="group.section" class="space-y-3">
-            <div
-              class="flex items-baseline justify-between gap-2 pb-2 border-b"
-              style="border-color: var(--rule-strong)"
-            >
-              <h2 class="text-xs font-mono font-medium" style="color: var(--accent)">
-                {{ group.section }}
-              </h2>
-              <span class="text-xs font-mono" style="color: var(--ink-muted)">
-                {{ group.items.length }} 首
-              </span>
-            </div>
-
-            <div class="divide-y" style="border-color: var(--rule)">
-              <component
-                :is="item.song_id ? NuxtLinkComponent : 'div'"
-                v-for="item in group.items"
-                :key="item.id"
-                :to="item.song_id ? `/player/${item.song_id}` : undefined"
-                class="setlist-row group no-underline"
-                :class="{
-                  'is-linked': Boolean(item.song_id),
-                  'is-synced': item.song_id !== null && activeSongId === item.song_id,
-                }"
-                style="border-color: var(--rule)"
-                @pointerenter="item.song_id ? (activeSongId = item.song_id) : undefined"
-                @pointerleave="
-                  item.song_id && activeSongId === item.song_id ? (activeSongId = null) : undefined
-                "
-              >
-                <!-- Track Order -->
-                <span
-                  class="setlist-order font-mono text-[11px] tabular-nums"
-                  :style="{ color: item.song_id ? 'var(--accent)' : 'var(--ink-muted)' }"
+                </div>
+                <div
+                  v-else
+                  class="w-full aspect-video flex items-center justify-center border rounded-media text-xs font-mono border-rule text-ink-muted bg-band-a"
                 >
-                  {{ String(item.sort_order).padStart(2, '0') }}
+                  —
+                </div>
+              </div>
+
+              <!-- Title & Note -->
+              <div class="min-w-0">
+                <p
+                  lang="ja"
+                  class="text-sm sm:text-base truncate"
+                  :class="
+                    item.song_id
+                      ? 'font-medium text-ink group-hover:underline underline-offset-4'
+                      : 'text-ink-secondary'
+                  "
+                >
+                  {{ item.display_title }}
+                </p>
+
+                <p
+                  v-if="item.note || (item.song && item.song.title !== item.display_title)"
+                  class="text-xs mt-0.5 truncate text-ink-muted"
+                >
+                  <span v-if="item.note">{{ item.note }}</span>
+                  <span
+                    v-if="item.note && item.song && item.song.title !== item.display_title"
+                    class="mx-1.5 opacity-60"
+                    aria-hidden="true"
+                    >·</span
+                  >
+                  <span v-if="item.song && item.song.title !== item.display_title">
+                    收錄曲目：<span lang="ja">{{ item.song.title }}</span>
+                  </span>
+                </p>
+              </div>
+
+              <!-- Action / Archival Status (mobile: quiet arrow only; desktop: quiet label) -->
+              <div class="flex-shrink-0 text-right">
+                <span
+                  v-if="item.song_id"
+                  class="setlist-play-cue inline-flex items-center gap-1 py-1 text-xs font-medium"
+                  aria-hidden="true"
+                >
+                  <span class="hidden sm:inline">播放</span>
+                  <span>↗</span>
                 </span>
-
-                <!-- Thumbnail (fills column width cleanly at 16:9, zero overflow into title gap) -->
-                <div class="w-full">
-                  <div
-                    v-if="item.song?.youtube_video_id"
-                    class="art-frame w-full aspect-video overflow-hidden"
-                  >
-                    <img
-                      :src="getThumbUrl(item.song.youtube_video_id)"
-                      :data-yt-thumb="item.song.youtube_video_id || undefined"
-                      :alt="item.display_title"
-                      loading="lazy"
-                      class="w-full h-full object-cover block group-hover:opacity-90"
-                      @load="handleThumbLoad($event, item.song.youtube_video_id)"
-                      @error="advanceThumbFallback(item.song.youtube_video_id, $event)"
-                    />
-                  </div>
-                  <div
-                    v-else
-                    class="w-full aspect-video flex items-center justify-center border rounded-[var(--radius-media)] text-xs font-mono"
-                    style="
-                      border-color: var(--rule);
-                      color: var(--ink-muted);
-                      background: var(--band-a);
-                    "
-                  >
-                    —
-                  </div>
-                </div>
-
-                <!-- Title & Note -->
-                <div class="min-w-0">
-                  <p
-                    lang="ja"
-                    class="text-sm sm:text-base truncate"
-                    :class="
-                      item.song_id ? 'font-medium group-hover:underline underline-offset-4' : ''
-                    "
-                    :style="{ color: item.song_id ? 'var(--ink-primary)' : 'var(--ink-secondary)' }"
-                  >
-                    {{ item.display_title }}
-                  </p>
-
-                  <p
-                    v-if="item.note || (item.song && item.song.title !== item.display_title)"
-                    class="text-xs mt-0.5 truncate"
-                    style="color: var(--ink-muted)"
-                  >
-                    <span v-if="item.note">{{ item.note }}</span>
-                    <span
-                      v-if="item.note && item.song && item.song.title !== item.display_title"
-                      class="mx-1.5 opacity-60"
-                      aria-hidden="true"
-                      >·</span
-                    >
-                    <span v-if="item.song && item.song.title !== item.display_title">
-                      收錄曲目：<span lang="ja">{{ item.song.title }}</span>
-                    </span>
-                  </p>
-                </div>
-
-                <!-- Action / Archival Status (mobile: quiet arrow only; desktop: quiet label) -->
-                <div class="flex-shrink-0 text-right">
-                  <span v-if="item.song_id" class="setlist-play-cue" aria-hidden="true">
-                    <span class="hidden sm:inline">播放</span>
-                    <span>↗</span>
-                  </span>
-                  <span v-else class="hidden sm:inline text-xs" style="color: var(--ink-muted)">
-                    純曲目紀錄
-                  </span>
-                </div>
-              </component>
-            </div>
+                <span v-else class="hidden sm:inline text-xs text-ink-muted"> 純曲目紀錄 </span>
+              </div>
+            </component>
           </div>
-        </section>
-      </article>
-    </div>
-  </main>
+        </div>
+      </section>
+    </article>
+  </UiPage>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import type { ConcertItemRecord } from '~/composables/useDatabase'
+
+const META_ROW = 'grid grid-cols-[40px_minmax(0,1fr)] items-baseline gap-3 text-sm leading-normal'
+const META_TERM = 'whitespace-nowrap text-xs text-ink-muted'
+const META_VALUE = 'm-0 min-w-0 break-words font-medium text-ink'
 
 definePageMeta({
   validate: route => isPositiveIntParam(route.params.id),
@@ -327,7 +327,9 @@ watch(error, err => {
   if (err) showError(createPageError(err, 'concert'))
 })
 
-const pageRootRef = ref<HTMLElement | null>(null)
+// UiPage renders the <main>; its $el is the root the thumbnail repair scans
+const pageRootRef = ref<ComponentPublicInstance | null>(null)
+const pageRootEl = () => pageRootRef.value?.$el as HTMLElement | undefined
 const activeSongId = ref<number | null>(null)
 const coverLoadFailed = ref(false)
 
@@ -486,7 +488,7 @@ const slitRanges = computed(() => {
 })
 
 const isCompactStage = () =>
-  typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches
+  typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches
 
 let touchStartX = 0
 let touchStartY = 0
@@ -619,7 +621,7 @@ const handleDocumentPointerDown = (event: PointerEvent) => {
 }
 
 onMounted(() => {
-  repairBrokenThumbnails(pageRootRef.value)
+  repairBrokenThumbnails(pageRootEl())
   document.addEventListener('pointerdown', handleDocumentPointerDown)
 })
 
@@ -628,7 +630,7 @@ onBeforeUnmount(() => {
 })
 
 watch(concert, () => {
-  nextTick(() => repairBrokenThumbnails(pageRootRef.value))
+  nextTick(() => repairBrokenThumbnails(pageRootEl()))
 })
 
 usePageSeo({
@@ -658,45 +660,7 @@ usePageSeo({
 </script>
 
 <style scoped>
-.concert-stage-page {
-  overflow-x: clip;
-}
-
-/* Concert Program Layout: Desktop Left Sticky Sidebar + Right Mirror Wall & Setlist */
-.concert-layout {
-  display: flex;
-  flex-direction: column;
-}
-
-.concert-header-area {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.concert-stage-area {
-  min-width: 0;
-}
-
-.concert-setlist-area {
-  min-width: 0;
-  padding-top: 24px;
-}
-
-.concert-layout.has-no-stage .concert-setlist-area {
-  padding-top: 0;
-}
-
-/* Poster Frame (inset hairline matching .mirror-stage) */
-.poster-frame {
-  position: relative;
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  background: var(--band-b);
-  flex-shrink: 0;
-}
-
+/* Inset hairline over the poster, matching .mirror-stage */
 .poster-frame::after {
   content: '';
   position: absolute;
@@ -705,213 +669,6 @@ usePageSeo({
   box-shadow: inset 0 0 0 1px var(--cover-edge);
   pointer-events: none;
   z-index: 2;
-}
-
-.poster-frame img {
-  display: block;
-}
-
-/* Editorial Metadata Definition List */
-.concert-meta-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 16px;
-  border-top: 1px solid var(--rule);
-  margin: 0;
-}
-
-.concert-meta-row {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  gap: 12px;
-  align-items: baseline;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.concert-meta-row dt {
-  font-size: 12px;
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-
-.concert-meta-row dd {
-  margin: 0;
-  min-width: 0;
-  color: var(--ink-primary);
-  font-weight: 500;
-  overflow-wrap: break-word;
-}
-
-/* Stage Row */
-.stage-row {
-  display: flex;
-  align-items: stretch;
-  gap: 16px;
-}
-
-.stage-row .mirror-stage {
-  flex: 1;
-  min-width: 0;
-}
-
-/* Desktop (>= 1024px): Left 300px Sticky Sidebar + Right Stage & Setlist */
-@media (min-width: 1024px) {
-  .concert-layout {
-    display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
-    column-gap: 40px;
-    align-items: start;
-  }
-
-  .concert-header-area {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    position: sticky;
-    top: 80px;
-    padding-bottom: 0;
-  }
-
-  .concert-poster {
-    width: 100%;
-  }
-
-  .concert-poster img {
-    width: 100%;
-    height: auto;
-    max-height: 452px;
-    object-fit: cover;
-  }
-
-  .concert-stage-area {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .concert-setlist-area {
-    grid-column: 2;
-    grid-row: 2;
-    padding-top: 32px;
-  }
-
-  .concert-layout.has-no-stage .concert-setlist-area {
-    grid-row: 1;
-    padding-top: 0;
-  }
-}
-
-/* Tablet (640px – 1023px): Balanced Horizontal Masthead above Full-width Stage */
-@media (min-width: 640px) and (max-width: 1023px) {
-  .concert-header-area {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 24px;
-    padding-bottom: 24px;
-  }
-
-  .concert-poster {
-    height: 180px;
-    width: fit-content;
-    max-width: min(320px, 42%);
-    min-width: 80px;
-  }
-
-  .concert-poster img {
-    height: 100%;
-    width: auto;
-    max-width: 100%;
-    object-fit: cover;
-  }
-
-  .concert-identity {
-    flex: 1;
-  }
-}
-
-/* Mobile-only inline metadata (hidden on tablet/desktop) */
-.concert-note {
-  color: var(--ink-secondary);
-}
-
-.concert-mobile-meta {
-  display: none;
-}
-
-.concert-mobile-meta-primary {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ink-secondary);
-}
-
-.concert-mobile-meta-primary .meta-dot {
-  margin-inline: 6px;
-  color: var(--ink-muted);
-}
-
-.concert-mobile-meta-venue {
-  margin-top: 2px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--ink-secondary);
-}
-
-/* Mobile (< 640px): Centered Poster + Centered Compact Stage Header (echoing player/[id].vue) */
-@media (max-width: 639px) {
-  .concert-header-area {
-    gap: 20px;
-    padding-bottom: 20px;
-  }
-
-  .concert-poster {
-    margin-inline: auto;
-    width: fit-content;
-    max-width: 100%;
-  }
-
-  .concert-poster img {
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    max-height: 288px;
-    object-fit: contain;
-  }
-
-  .concert-identity {
-    max-width: 340px;
-    width: 100%;
-    margin-inline: auto;
-    text-align: center;
-  }
-
-  .concert-title {
-    text-wrap: balance;
-  }
-
-  .concert-mobile-meta {
-    display: block;
-    padding-top: 2px;
-  }
-
-  .concert-note {
-    font-size: 12px;
-    color: var(--ink-muted);
-  }
-
-  .concert-meta-list {
-    display: none;
-  }
-}
-
-.mirror-stage {
-  position: relative;
-  width: 100%;
-  height: 216px;
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  background: var(--band-b);
-  display: flex;
-  gap: 0;
 }
 
 .mirror-stage::after {
@@ -924,22 +681,14 @@ usePageSeo({
   z-index: 5;
 }
 
-@media (max-width: 720px) {
-  .mirror-stage {
-    height: 164px;
-    touch-action: pan-y;
-  }
-
+/* Below sm (Tailwind max-sm): dense walls drop the per-slit number chips */
+@media (max-width: 639px) {
   .mirror-stage.is-dense-slits .stage-slit::before {
     opacity: 0;
   }
 }
 
 .stage-slit {
-  position: relative;
-  height: 100%;
-  overflow: hidden;
-  display: block;
   transition:
     flex-grow 0.62s var(--ease-out),
     filter 0.52s var(--ease-out),
@@ -968,6 +717,7 @@ usePageSeo({
   transition: opacity 0.56s var(--ease-out);
 }
 
+/* Number chip over the photo (always on a dark image) */
 .stage-slit::before {
   content: attr(data-num);
   position: absolute;
@@ -1016,7 +766,7 @@ usePageSeo({
   opacity: 0;
 }
 
-/* B1: Ultra-light single-line bottom scrim with soft off-white text */
+/* B1: Ultra-light single-line bottom scrim with soft off-white text (over-photo colors) */
 .slit-scrim-caption {
   position: absolute;
   inset-inline: 0;
@@ -1074,50 +824,29 @@ usePageSeo({
 }
 
 .setlist-row {
-  display: grid;
-  grid-template-columns: max-content 68px minmax(0, 1fr) auto;
-  gap: 16px;
-  align-items: center;
-  padding: 12px 8px;
   transition: background-color 0.16s var(--ease-out);
 }
 
-.setlist-order {
-  min-width: 2ch;
-  text-align: center;
-  line-height: 1;
-}
-
-.setlist-row.is-linked {
-  cursor: pointer;
-}
-
-.setlist-row.is-linked:hover,
 .setlist-row.is-synced {
   background-color: var(--hover-surface);
 }
 
 .setlist-play-cue {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 0;
-  font-size: 12px;
-  font-weight: 500;
   color: var(--ink-muted);
   transition: color 0.16s var(--ease-out);
 }
 
-.setlist-row.is-linked:hover .setlist-play-cue,
 .setlist-row.is-synced .setlist-play-cue {
   color: var(--accent);
 }
 
-@media (max-width: 639px) {
-  .setlist-row {
-    grid-template-columns: max-content 60px minmax(0, 1fr) auto;
-    gap: 12px;
-    padding: 12px 4px;
+@media (hover: hover) and (pointer: fine) {
+  .setlist-row.is-linked:hover {
+    background-color: var(--hover-surface);
+  }
+
+  .setlist-row.is-linked:hover .setlist-play-cue {
+    color: var(--accent);
   }
 }
 </style>

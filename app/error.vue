@@ -2,38 +2,30 @@
   <div class="relative min-h-screen overflow-x-clip">
     <div class="hero-glow-bg" aria-hidden="true" />
     <AppHeader />
-    <main
-      class="relative z-[2] max-w-[1320px] mx-auto px-4 sm:px-7 py-16 sm:py-24 flex justify-center"
-    >
-      <div class="error-card text-center space-y-4 p-8 max-w-md w-full">
-        <p class="text-[13px] font-mono" style="color: var(--ink-muted)">
+    <UiPage width="wide" class="relative z-[2] flex justify-center">
+      <div
+        class="mt-8 sm:mt-14 w-full max-w-md p-8 text-center space-y-4 bg-elevated border border-rule rounded-card"
+      >
+        <p class="text-label font-mono uppercase tracking-eyebrow text-ink-muted">
           {{ statusCode }} · {{ copy.eyebrow }}
         </p>
         <h1
-          class="font-editorial text-2xl sm:text-3xl font-bold"
-          style="color: var(--ink-primary); text-wrap: balance"
+          class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight text-ink text-balance"
         >
           {{ copy.heading }}
         </h1>
-        <p class="text-sm leading-relaxed" style="color: var(--ink-secondary)">
+        <p class="text-sm leading-relaxed text-ink-secondary">
           {{ copy.body }}
         </p>
         <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <button
-            v-if="isNotFound"
-            type="button"
-            class="btn-editorial-primary"
-            @click="leave(copy.primaryTo)"
-          >
+          <UiButton v-if="isNotFound" variant="primary" @click="leave(copy.primaryTo)">
             {{ copy.primaryLabel }}
-          </button>
-          <button v-else type="button" class="btn-editorial-primary" @click="reload">
-            重新整理
-          </button>
-          <button type="button" class="btn-editorial" @click="leave('/')">返回首頁</button>
+          </UiButton>
+          <UiButton v-else variant="primary" @click="reload">重新整理</UiButton>
+          <UiButton @click="leave('/')">返回首頁</UiButton>
         </div>
       </div>
-    </main>
+    </UiPage>
   </div>
 </template>
 
@@ -105,11 +97,3 @@ useHead({
   ],
 })
 </script>
-
-<style scoped>
-.error-card {
-  background: var(--bg-elevated);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-card);
-}
-</style>

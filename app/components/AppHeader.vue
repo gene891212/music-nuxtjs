@@ -1,26 +1,18 @@
 <template>
   <header
-    class="sticky top-0 z-40 border-b backdrop-blur-md transition-colors"
-    style="background-color: var(--bg-bar); border-color: var(--rule)"
+    class="sticky top-0 z-header border-b backdrop-blur-md transition-colors bg-bar border-rule"
   >
     <div
       class="max-w-[1320px] mx-auto px-4 sm:px-7 h-14 flex items-center justify-between md:grid md:grid-cols-[180px_1fr_auto] gap-3 sm:gap-5"
     >
       <NuxtLink
         to="/"
-        class="inline-flex items-center gap-2 min-h-[36px] no-underline flex-shrink-0"
-        style="color: var(--ink-primary)"
+        class="inline-flex items-center gap-2 min-h-[36px] no-underline flex-shrink-0 text-ink"
       >
-        <span
-          class="inline-flex h-4 w-4 overflow-hidden rounded-[var(--radius-control)]"
-          aria-hidden="true"
-        >
-          <span class="w-1/3 h-full" style="background-color: var(--ink-primary); opacity: 0.85" />
-          <span class="w-1/3 h-full" style="background-color: var(--accent)" />
-          <span
-            class="w-1/3 h-full"
-            style="background-color: var(--ink-secondary); opacity: 0.45"
-          />
+        <span class="inline-flex h-4 w-4 overflow-hidden rounded-control" aria-hidden="true">
+          <span class="w-1/3 h-full bg-ink" style="opacity: 0.85" />
+          <span class="w-1/3 h-full bg-accent" />
+          <span class="w-1/3 h-full bg-ink-secondary" style="opacity: 0.45" />
         </span>
         <span class="font-editorial font-bold text-base tracking-[0.04em]">音帖</span>
       </NuxtLink>
@@ -32,28 +24,24 @@
         @submit.prevent="handleSearchSubmit"
       >
         <div
-          class="search-line relative flex items-center border-b transition-colors"
-          style="border-color: var(--rule-strong)"
+          class="search-line relative flex items-center border-b transition-colors border-rule-strong"
         >
           <Search
-            class="w-4 h-4 mr-2 flex-shrink-0 pointer-events-none"
+            class="w-4 h-4 mr-2 flex-shrink-0 pointer-events-none text-ink-muted"
             :stroke-width="1.5"
-            style="color: var(--ink-muted)"
             aria-hidden="true"
           />
           <input
             v-model="searchQuery"
             type="search"
             placeholder="搜尋歌曲或歌手"
-            class="header-search-input w-full h-9 bg-transparent text-sm outline-none border-0 focus:ring-0 px-0"
-            style="color: var(--ink-primary)"
+            class="header-search-input w-full h-9 bg-transparent text-sm outline-none border-0 focus:ring-0 px-0 text-ink"
             aria-label="搜尋歌曲或歌手"
           />
           <button
             v-if="searchQuery"
             type="button"
-            class="p-1 bg-transparent border-0 cursor-pointer flex items-center justify-center transition-opacity hover:opacity-75"
-            style="color: var(--ink-muted)"
+            class="p-1 bg-transparent border-0 cursor-pointer flex items-center justify-center transition-opacity hover:opacity-75 text-ink-muted"
             aria-label="清除搜尋"
             @click="clearSearch"
           >
@@ -68,32 +56,28 @@
       >
         <NuxtLink
           to="/songs"
-          class="inline-flex items-center min-h-[36px] px-1 no-underline whitespace-nowrap transition-colors"
-          :class="isSongsActive ? 'font-semibold' : 'hover:opacity-80'"
-          :style="{
-            color: isSongsActive ? 'var(--accent)' : 'var(--ink-secondary)',
-          }"
+          class="inline-flex items-center min-h-[36px] [@media(pointer:coarse)]:min-h-[44px] px-1 no-underline whitespace-nowrap transition-colors"
+          :class="
+            isSongsActive ? 'font-semibold text-accent' : 'text-ink-secondary hover:opacity-80'
+          "
         >
           曲庫
         </NuxtLink>
 
         <NuxtLink
           to="/concerts"
-          class="inline-flex items-center min-h-[36px] px-1 no-underline whitespace-nowrap transition-colors"
-          :class="isConcertsActive ? 'font-semibold' : 'hover:opacity-80'"
-          :style="{
-            color: isConcertsActive ? 'var(--accent)' : 'var(--ink-secondary)',
-          }"
+          class="inline-flex items-center min-h-[36px] [@media(pointer:coarse)]:min-h-[44px] px-1 no-underline whitespace-nowrap transition-colors"
+          :class="
+            isConcertsActive ? 'font-semibold text-accent' : 'text-ink-secondary hover:opacity-80'
+          "
         >
           現場歌單
         </NuxtLink>
 
         <button
           type="button"
-          class="md:hidden inline-flex items-center justify-center min-w-[36px] min-h-[36px] w-9 h-9 rounded-[var(--radius-control)] border-0 bg-transparent cursor-pointer transition-opacity hover:opacity-75"
-          :style="{
-            color: mobileSearchOpen || searchQuery ? 'var(--accent)' : 'var(--ink-primary)',
-          }"
+          class="md:hidden inline-flex items-center justify-center w-9 h-9 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:h-11 rounded-control border-0 bg-transparent cursor-pointer transition-opacity hover:opacity-75"
+          :class="mobileSearchOpen || searchQuery ? 'text-accent' : 'text-ink'"
           aria-label="搜尋曲目"
           :aria-expanded="mobileSearchOpen"
           @click="toggleMobileSearch"
@@ -103,8 +87,7 @@
 
         <button
           type="button"
-          class="inline-flex items-center justify-center min-w-[36px] min-h-[36px] w-9 h-9 rounded-[var(--radius-control)] border-0 bg-transparent cursor-pointer transition-opacity hover:opacity-75"
-          style="color: var(--ink-primary)"
+          class="inline-flex items-center justify-center w-9 h-9 [@media(pointer:coarse)]:w-11 [@media(pointer:coarse)]:h-11 rounded-control border-0 bg-transparent cursor-pointer transition-opacity hover:opacity-75 text-ink"
           title="切換亮暗主題"
           @click="toggleTheme"
         >
@@ -123,19 +106,14 @@
     <!-- Mobile Collapsible Search Bar -->
     <form
       v-if="mobileSearchOpen"
-      class="md:hidden px-4 pb-2.5 pt-1 border-t"
-      style="border-color: var(--rule)"
+      class="md:hidden px-4 pb-2.5 pt-1 border-t border-rule"
       role="search"
       @submit.prevent="handleSearchSubmit"
     >
-      <div
-        class="search-line relative flex items-center border-b"
-        style="border-color: var(--rule-strong)"
-      >
+      <div class="search-line relative flex items-center border-b border-rule-strong">
         <Search
-          class="w-4 h-4 mr-2 flex-shrink-0 pointer-events-none"
+          class="w-4 h-4 mr-2 flex-shrink-0 pointer-events-none text-ink-muted"
           :stroke-width="1.5"
-          style="color: var(--ink-muted)"
           aria-hidden="true"
         />
         <input
@@ -143,15 +121,13 @@
           v-model="searchQuery"
           type="search"
           placeholder="搜尋歌曲或歌手"
-          class="header-search-input w-full h-10 bg-transparent text-base outline-none border-0 focus:ring-0 px-0"
-          style="color: var(--ink-primary)"
+          class="header-search-input w-full h-10 bg-transparent text-base outline-none border-0 focus:ring-0 px-0 text-ink"
           aria-label="手機版搜尋歌曲或歌手"
         />
         <button
           v-if="searchQuery"
           type="button"
-          class="p-1.5 bg-transparent border-0 cursor-pointer flex items-center justify-center"
-          style="color: var(--ink-muted)"
+          class="min-w-[44px] min-h-[40px] -mr-2 bg-transparent border-0 cursor-pointer flex items-center justify-center text-ink-muted"
           aria-label="清除搜尋"
           @click="clearSearch"
         >
