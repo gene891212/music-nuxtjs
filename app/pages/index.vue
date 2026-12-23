@@ -212,7 +212,6 @@
       <div class="flex flex-wrap items-end justify-between gap-3 border-b pb-3 border-rule">
         <div class="flex items-baseline gap-3">
           <h2 class="font-editorial text-xl font-bold text-ink">現場歌單</h2>
-          <span class="text-xs font-mono text-ink-muted"> {{ concerts.length }} 場專場紀錄 </span>
         </div>
       </div>
 
@@ -259,7 +258,6 @@
       <div class="flex flex-wrap items-end justify-between gap-3 border-b pb-3 border-rule">
         <div class="flex items-baseline gap-3">
           <h2 class="font-editorial text-xl font-bold text-ink">精選曲目</h2>
-          <span class="text-xs font-mono text-ink-muted"> {{ filteredSongs.length }} 首 </span>
         </div>
 
         <div class="flex items-center gap-3 self-start sm:self-auto">

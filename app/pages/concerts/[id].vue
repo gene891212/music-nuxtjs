@@ -188,7 +188,6 @@
             <h2 class="text-xs font-mono font-medium text-accent">
               {{ group.section }}
             </h2>
-            <span class="text-xs font-mono text-ink-muted"> {{ group.items.length }} 首 </span>
           </div>
 
           <div class="divide-y divide-rule">

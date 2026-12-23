@@ -28,9 +28,6 @@
               <h3
                 class="text-sm font-semibold truncate group-hover:underline underline-offset-4 text-ink"
               >
-                <span class="font-mono text-xs mr-1.5 text-accent">
-                  {{ String(item.index + 1).padStart(2, '0') }}
-                </span>
                 <span lang="ja">{{ item.song.title }}</span>
               </h3>
               <p class="text-xs truncate text-ink-secondary">
@@ -51,14 +48,11 @@
     <!-- Dense Editorial Index Rows -->
     <div v-else class="pt-1">
       <NuxtLink
-        v-for="(song, idx) in songs"
+        v-for="song in songs"
         :key="song.id"
         :to="`/player/${song.id}`"
-        class="group hover-row no-underline grid grid-cols-[72px_minmax(0,1fr)] sm:grid-cols-[34px_72px_minmax(0,1fr)_auto] items-center gap-3 sm:gap-4 px-1.5 py-2.5 border-t border-rule last:border-b"
+        class="group hover-row no-underline grid grid-cols-[72px_minmax(0,1fr)] sm:grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 sm:gap-4 px-1.5 py-2.5 border-t border-rule last:border-b"
       >
-        <span class="hidden sm:block font-mono text-xs text-accent">
-          {{ String(idx + 1).padStart(2, '0') }}
-        </span>
         <div class="cover-frame w-full aspect-video">
           <img
             :src="getThumbUrl(song.youtube_video_id)"

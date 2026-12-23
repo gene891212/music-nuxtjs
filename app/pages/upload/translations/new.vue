@@ -68,7 +68,6 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b">
               <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
                 <span class="text-accent">#{{ vf.id }}</span>
-                <span class="text-ink-muted">{{ vf.line_count }} 句歌詞</span>
                 <span
                   v-if="vf.is_default"
                   class="px-1.5 py-0.5 text-label rounded-control bg-accent text-on-accent"

@@ -303,9 +303,6 @@
               @click="mobileTab = 'lyrics'"
             >
               <span>同步歌詞</span>
-              <span v-if="activeLines.length > 0" class="font-mono text-label opacity-70">
-                {{ activeLines.length }}
-              </span>
             </button>
             <button
               type="button"

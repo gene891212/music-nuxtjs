@@ -92,9 +92,6 @@
                       {{ getLicenseLabel(version.license_status) }}
                     </span>
                   </div>
-                  <span class="text-label font-mono text-ink-muted">
-                    {{ version.line_count }} 句
-                  </span>
                 </div>
 
                 <p class="text-sm font-semibold truncate text-ink">
@@ -120,7 +117,7 @@
                     :disabled="loading"
                   >
                     <option v-for="v in existingVersions" :key="v.id" :value="String(v.id)">
-                      {{ v.label || getLanguageName(v.language_code) }} ({{ v.line_count }} 句)
+                      {{ v.label || getLanguageName(v.language_code) }}
                     </option>
                   </select>
                   <UiButton
