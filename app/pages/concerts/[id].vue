@@ -38,10 +38,10 @@
               {{ concert.title }}
             </h1>
 
-            <!-- Mobile-only compact centered inline metadata -->
+            <!-- Mobile-only compact centered inline metadata; same colors as the desktop <dl> values -->
             <div class="hidden max-sm:block max-sm:pt-0.5">
-              <p class="text-sm leading-normal text-ink-secondary">
-                <span v-if="concert.artist" lang="ja" class="font-medium text-ink">
+              <p class="text-sm leading-normal text-ink">
+                <span v-if="concert.artist" lang="ja">
                   {{ concert.artist }}
                 </span>
                 <span
@@ -60,25 +60,23 @@
                   >·</span
                 >
                 <span class="font-mono tabular-nums">
-                  {{ items.length }} 首<template
+                  {{ items.length }} 首<span
                     v-if="linkedCount > 0 && linkedCount < items.length"
-                    >（{{ linkedCount }} 首可播）</template
+                    class="font-normal text-ink-muted"
+                    >（{{ linkedCount }} 首可播）</span
                   >
                 </span>
               </p>
               <p
                 v-if="concert.venue"
                 lang="ja"
-                class="mt-0.5 text-sm leading-normal text-ink-secondary"
+                class="mt-0.5 text-sm leading-normal text-ink"
               >
                 {{ concert.venue }}
               </p>
             </div>
 
-            <p
-              v-if="concert.note"
-              class="text-sm leading-relaxed text-ink-secondary max-sm:text-xs max-sm:text-ink-muted"
-            >
+            <p v-if="concert.note" class="text-sm leading-relaxed text-ink-secondary">
               {{ concert.note }}
             </p>
           </div>
@@ -248,7 +246,7 @@
                   class="text-sm sm:text-base truncate"
                   :class="
                     item.song_id
-                      ? 'font-medium text-ink group-hover:underline underline-offset-4'
+                      ? 'text-ink group-hover:underline underline-offset-4'
                       : 'text-ink-secondary'
                   "
                 >
@@ -298,7 +296,7 @@ import type { ConcertItemRecord } from '~/composables/useDatabase'
 
 const META_ROW = 'grid grid-cols-[40px_minmax(0,1fr)] items-baseline gap-3 text-sm leading-normal'
 const META_TERM = 'whitespace-nowrap text-xs text-ink-muted'
-const META_VALUE = 'm-0 min-w-0 break-words font-medium text-ink'
+const META_VALUE = 'm-0 min-w-0 break-words text-ink'
 
 definePageMeta({
   validate: route => isPositiveIntParam(route.params.id),

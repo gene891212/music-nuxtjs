@@ -241,7 +241,7 @@
               </template>
             </h1>
 
-            <p v-if="currentTitleTranslation" class="text-sm leading-snug text-ink-secondary">
+            <p v-if="currentTitleTranslation" class="text-base leading-snug text-ink-secondary">
               {{ currentTitleTranslation }}
             </p>
 
@@ -253,7 +253,7 @@
                 v-if="currentSongData.artist"
                 lang="ja"
                 :to="{ path: '/songs', query: { q: currentSongData.artist } }"
-                class="song-artist font-medium text-accent no-underline underline-offset-4"
+                class="song-artist text-accent no-underline underline-offset-4"
               >
                 {{ currentSongData.artist }}
               </NuxtLink>
@@ -264,7 +264,7 @@
                   aria-hidden="true"
                   >·</span
                 >
-                <span lang="ja" class="inline-flex items-baseline text-ink-secondary"
+                <span lang="ja" class="inline-flex items-baseline text-ink"
                   ><span class="song-album-bracket" aria-hidden="true">《</span
                   ><span class="px-0.5">{{ currentSongData.album_title }}</span
                   ><span class="song-album-bracket" aria-hidden="true">》</span></span
@@ -279,15 +279,15 @@
             >
               <div v-if="currentSongData.composer" class="inline-flex items-baseline gap-1.5">
                 <dt class="text-ink-muted">作曲</dt>
-                <dd lang="ja" class="font-medium text-ink">{{ currentSongData.composer }}</dd>
+                <dd lang="ja" class="text-ink">{{ currentSongData.composer }}</dd>
               </div>
               <div v-if="currentSongData.lyricist" class="inline-flex items-baseline gap-1.5">
                 <dt class="text-ink-muted">作詞</dt>
-                <dd lang="ja" class="font-medium text-ink">{{ currentSongData.lyricist }}</dd>
+                <dd lang="ja" class="text-ink">{{ currentSongData.lyricist }}</dd>
               </div>
               <div v-if="currentSongData.arranger" class="inline-flex items-baseline gap-1.5">
                 <dt class="text-ink-muted">編曲</dt>
-                <dd lang="ja" class="font-medium text-ink">{{ currentSongData.arranger }}</dd>
+                <dd lang="ja" class="text-ink">{{ currentSongData.arranger }}</dd>
               </div>
             </dl>
           </header>
