@@ -17,11 +17,14 @@
     </button>
 
     <button
-      v-for="artist in visibleArtists"
+      v-for="(artist, index) in inlineArtists"
       :key="artist.name"
       type="button"
       class="artist-chip"
-      :class="chipClass(selectedArtist === artist.name)"
+      :class="[
+        chipClass(selectedArtist === artist.name),
+        { 'max-sm:hidden': index >= mobileLimit, 'sm:hidden': index >= desktopLimit },
+      ]"
       :aria-pressed="selectedArtist === artist.name"
       @click="selectArtist(artist.name)"
     >
@@ -29,7 +32,14 @@
       <span class="font-mono opacity-75">({{ artist.count }})</span>
     </button>
 
-    <div v-if="overflowArtists.length > 0" class="relative">
+    <div
+      v-if="sortedArtists.length > Math.min(mobileLimit, desktopLimit)"
+      class="relative"
+      :class="{
+        'max-sm:hidden': sortedArtists.length <= mobileLimit,
+        'sm:hidden': sortedArtists.length <= desktopLimit,
+      }"
+    >
       <button
         ref="triggerRef"
         type="button"
@@ -46,9 +56,17 @@
           {{ selectedOverflowArtist.name }}
         </span>
         <span v-else>更多歌手</span>
-        <span class="font-mono opacity-75">
-          ({{ selectedOverflowArtist ? selectedOverflowArtist.count : overflowArtists.length }})
+        <span v-if="selectedOverflowArtist" class="font-mono opacity-75">
+          ({{ selectedOverflowArtist.count }})
         </span>
+        <template v-else>
+          <span class="font-mono opacity-75 sm:hidden">
+            ({{ sortedArtists.length - mobileLimit }})
+          </span>
+          <span class="font-mono opacity-75 max-sm:hidden">
+            ({{ sortedArtists.length - desktopLimit }})
+          </span>
+        </template>
         <ChevronDown
           class="w-3.5 h-3.5 flex-shrink-0 motion-safe:transition-[transform,color] motion-safe:duration-150"
           :class="[
@@ -178,7 +196,11 @@ const visibleLimit = computed(() =>
   isCompactViewport.value ? props.mobileLimit : props.desktopLimit
 )
 
-const visibleArtists = computed(() => sortedArtists.value.slice(0, visibleLimit.value))
+// Rendered for both widths and hidden by CSS, so the row is right before hydration.
+// isCompactViewport only decides what the menu lists.
+const inlineArtists = computed(() =>
+  sortedArtists.value.slice(0, Math.max(props.mobileLimit, props.desktopLimit))
+)
 const overflowArtists = computed(() => sortedArtists.value.slice(visibleLimit.value))
 
 const selectedOverflowArtist = computed(
