@@ -114,6 +114,37 @@ export default defineNuxtConfig({
     ],
   },
 
+  hooks: {
+    // @nuxt/fonts also emits each Google font as one full .woff for old browsers. It has no
+    // unicode-range and comes last, so browsers download it (3-4 MB per CJK weight) instead of
+    // the small woff2 subsets. Keep only the subsets.
+    'fonts:providers': providers => {
+      const google = providers.google
+      if (typeof google !== 'function') return
+
+      providers.google = options => {
+        const provider = google(options)
+        const subsetsOnly: typeof provider = Object.assign(
+          async (ctx: Parameters<typeof provider>[0]) => {
+            const instance = await provider(ctx)
+            if (!instance) return instance
+            return {
+              ...instance,
+              resolveFont: async (...args: Parameters<typeof instance.resolveFont>) => {
+                const result = await instance.resolveFont(...args)
+                return (
+                  result && { ...result, fonts: result.fonts.filter(f => f.unicodeRange?.length) }
+                )
+              },
+            }
+          },
+          { _name: provider._name }
+        )
+        return subsetsOnly
+      }
+    },
+  },
+
   vue: {
     compilerOptions: {
       isCustomElement: tag => tag === 'rb',
