@@ -1,23 +1,18 @@
 <template>
   <UiPage width="wide" class="space-y-6">
-    <UiPageHeader title="全部曲庫">
+    <UiPageHeader title="全部曲庫" actions-class="ml-auto">
       共收錄 {{ allSongs.length }} 首曲目
       <span v-if="filteredSongs.length !== allSongs.length">
         （目前顯示 {{ filteredSongs.length }} 首）
       </span>
 
       <template #actions>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-mono text-ink-muted">版型</span>
-            <UiSegmentedControl v-model="layoutMode" :options="layoutOptions" label="曲庫版型" />
-          </div>
-
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-mono text-ink-muted">排序</span>
-            <UiSegmentedControl v-model="sortBy" :options="sortOptions" label="曲庫排序方式" />
-          </div>
-        </div>
+        <SongViewSettings
+          v-model:layout="layoutMode"
+          v-model:sort="sortBy"
+          :layout-options="layoutOptions"
+          :sort-options="sortOptions"
+        />
       </template>
     </UiPageHeader>
 

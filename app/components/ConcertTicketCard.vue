@@ -135,7 +135,7 @@
 
         <div class="ticket-stub-action font-mono">
           <span class="text-xs text-ink-muted">{{ serialCode }}</span>
-          <span class="ticket-cta text-xs font-medium text-accent"> 進入場刊 ↗ </span>
+          <span class="ticket-cta text-xs font-medium text-accent"> 查看歌單 ↗ </span>
         </div>
       </div>
     </div>

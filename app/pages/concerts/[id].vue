@@ -4,7 +4,7 @@
     width="wide"
     class="concert-stage-page min-h-screen overflow-x-clip bg-canvas text-ink"
   >
-    <UiAsyncState v-if="pending" state="loading" title="載入演出場刊中…" size="page" />
+    <UiAsyncState v-if="pending" state="loading" title="載入現場歌單中…" size="page" />
 
     <!-- Concert Content；找不到演出時由 app/error.vue 顯示 -->
     <!-- Mobile (< sm): centered stage header · Tablet (sm–lg): horizontal masthead · Desktop (lg+): 300px sticky sidebar -->
@@ -67,11 +67,7 @@
                   >
                 </span>
               </p>
-              <p
-                v-if="concert.venue"
-                lang="ja"
-                class="mt-0.5 text-sm leading-normal text-ink"
-              >
+              <p v-if="concert.venue" lang="ja" class="mt-0.5 text-sm leading-normal text-ink">
                 {{ concert.venue }}
               </p>
             </div>

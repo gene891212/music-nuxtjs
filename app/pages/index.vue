@@ -260,16 +260,12 @@
           <h2 class="font-editorial text-xl font-bold text-ink">精選曲目</h2>
         </div>
 
-        <div class="flex items-center gap-3 self-start sm:self-auto">
-          <UiSegmentedControl v-model="layoutMode" :options="layoutOptions" label="曲庫版型切換" />
-
-          <NuxtLink
-            to="/songs"
-            class="text-xs font-mono whitespace-nowrap no-underline hover:underline underline-offset-4 text-accent"
-          >
-            查看全部 →
-          </NuxtLink>
-        </div>
+        <NuxtLink
+          to="/songs"
+          class="text-xs font-mono whitespace-nowrap no-underline hover:underline underline-offset-4 text-accent"
+        >
+          查看全部 →
+        </NuxtLink>
       </div>
 
       <!-- Artist Filter Bar -->
@@ -279,9 +275,9 @@
         :total-count="songs.length"
       />
 
-      <!-- Balanced Waterfall Masonry / Index List -->
+      <!-- Balanced Waterfall Masonry -->
       <div v-if="displayedSongs.length > 0" class="space-y-6">
-        <SongMasonryGrid :songs="displayedSongs" :mode="layoutMode" />
+        <SongMasonryGrid :songs="displayedSongs" mode="masonry" />
 
         <div v-if="remainingSongsCount > 0" class="pt-2 flex justify-center">
           <UiButton @click="loadMoreSongs">
@@ -307,7 +303,7 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, LayoutGrid, List } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import type { ConcertRecord, SongListRecord } from '~/composables/useDatabase'
 
 interface MirrorStrip {
@@ -335,11 +331,6 @@ const songs = computed<SongListRecord[]>(() => homeData.value?.[0] ?? [])
 const concerts = computed<ConcertRecord[]>(() => homeData.value?.[1] ?? [])
 
 const { searchQuery } = useSongSearch()
-const layoutOptions = [
-  { value: 'masonry', label: '瀑布流', icon: LayoutGrid },
-  { value: 'list', label: '清單', icon: List },
-] as const
-const layoutMode = ref<'masonry' | 'list'>('masonry')
 const selectedArtist = ref('ALL')
 const heroIndex = ref(0)
 const mirrorPointerX = ref('0')

@@ -696,7 +696,7 @@
                 >
                   <span class="text-accent">{{ concert.concert_date }}</span>
                   <span class="mini-stub-cta inline-flex items-center gap-0.5 text-ink-muted">
-                    票券詳情 <span class="mini-stub-arrow inline-block" aria-hidden="true">↗</span>
+                    查看歌單 <span class="mini-stub-arrow inline-block" aria-hidden="true">↗</span>
                   </span>
                 </div>
               </NuxtLink>

@@ -246,7 +246,7 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5 flex-shrink-0">
-            <UiButton size="sm" :to="`/concerts/${concert.id}`">場刊</UiButton>
+            <UiButton size="sm" :to="`/concerts/${concert.id}`">查看歌單</UiButton>
             <UiButton size="sm" variant="soft" :to="`/upload/concerts/new?id=${concert.id}`">
               編輯
             </UiButton>

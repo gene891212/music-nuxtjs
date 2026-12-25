@@ -7,7 +7,7 @@
     >
       <template #actions>
         <UiButton v-if="isEditMode && editingId" :to="`/concerts/${editingId}`" class="font-mono">
-          檢視場刊 ↗
+          查看歌單 ↗
         </UiButton>
         <UiButton to="/concerts" class="font-mono text-ink-secondary">所有演出</UiButton>
       </template>
@@ -106,7 +106,7 @@
             </p>
             <p id="concert-cover-note" class="text-xs text-ink-muted">
               可上傳 JPG / PNG / WebP 圖片（將自動縮放並轉為
-              WebP），或直接貼上外部圖片網址；若留空，票券與場刊將自動使用歌單中第一首已串連歌曲的封面作為備援。
+              WebP），或直接貼上外部圖片網址；若留空，票根卡片與現場歌單頁將自動使用歌單中第一首已串連歌曲的封面作為備援。
             </p>
 
             <div v-if="form.cover_image_url.trim()" class="pt-1 flex items-start gap-3">
