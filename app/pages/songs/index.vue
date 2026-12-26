@@ -74,6 +74,7 @@ const sortOptions: Array<{ value: SortKey; label: string }> = [
 ]
 
 const route = useRoute()
+const router = useRouter()
 const { getSongs, searchSongs } = useDatabase()
 const { searchQuery } = useSongSearch()
 
@@ -104,6 +105,13 @@ watch(searchQuery, value => {
   }
 
   const trimmed = value.trim()
+
+  // Once the search is cleared or edited, drop the old ?q= so a reload does not bring it back
+  const { q, ...otherQuery } = route.query
+  if (typeof q === 'string' && q.trim() !== trimmed) {
+    router.replace({ query: otherQuery })
+  }
+
   if (!trimmed) {
     latestSearchToken++
     serverSearchResults.value = null
