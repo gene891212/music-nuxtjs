@@ -122,8 +122,12 @@ export default defineNuxtConfig({
       const google = providers.google
       if (typeof google !== 'function') return
 
-      providers.google = options => {
-        const provider = google(options)
+      // Typed as taking no arguments, but it is called with the provider's options
+      const createGoogle = google as (
+        options?: unknown
+      ) => ReturnType<Extract<typeof google, () => unknown>>
+      providers.google = (options?: unknown) => {
+        const provider = createGoogle(options)
         const subsetsOnly: typeof provider = Object.assign(
           async (ctx: Parameters<typeof provider>[0]) => {
             const instance = await provider(ctx)
