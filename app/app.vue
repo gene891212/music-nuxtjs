@@ -1,5 +1,5 @@
 <template>
-  <div class="relative min-h-screen overflow-x-clip">
+  <div class="relative min-h-svh overflow-x-clip">
     <NuxtRouteAnnouncer />
     <div class="page-veil" aria-hidden="true" />
     <AppHeader />

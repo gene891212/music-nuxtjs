@@ -3,374 +3,522 @@
     <!-- Main Player Layout (Desktop 1:1 Split / Mobile Tabbed Flow)；找不到曲目時由 app/error.vue 顯示 -->
     <main v-if="currentSongData" class="page-wrap">
       <div class="player-grid" data-enter>
-        <!-- Block 1: Primary Media, Compact Deck, Centered Song Identity & Mobile Tabs -->
-        <section class="media-primary" aria-label="影片與播放控制">
-          <!-- Video Viewport (Always full-width 16:9 like v1) -->
-          <div class="video-stage">
-            <YouTubePlayer
-              v-if="currentSongData.youtube_video_id"
-              ref="youtubePlayerRef"
-              :video-id="currentSongData.youtube_video_id"
-              aspect-ratio="16:9"
-              :autoplay="false"
-              @ready="onPlayerReady"
-              @state-change="onPlayerStateChange"
-              @error="onPlayerError"
-            />
+        <!-- Left column scrolls as one piece; on mobile it dissolves (display: contents) -->
+        <div class="media-column">
+          <!-- Block 1: Primary Media, Compact Deck, Centered Song Identity & Mobile Tabs -->
+          <section class="media-primary" aria-label="影片與播放控制">
+            <!-- Video Viewport (Always full-width 16:9 like v1) -->
+            <div class="video-stage">
+              <YouTubePlayer
+                v-if="currentSongData.youtube_video_id"
+                ref="youtubePlayerRef"
+                :video-id="currentSongData.youtube_video_id"
+                aspect-ratio="16:9"
+                :autoplay="false"
+                @ready="onPlayerReady"
+                @state-change="onPlayerStateChange"
+                @error="onPlayerError"
+              />
 
-            <div
-              v-else
-              class="w-full h-full flex flex-col items-center justify-center px-6 text-center bg-band-b"
-            >
-              <p
-                lang="ja"
-                class="font-editorial text-2xl sm:text-3xl font-bold opacity-35 mb-2 text-ink"
-              >
-                {{ currentSongData.title }}
-              </p>
-              <p class="text-sm font-mono text-ink-muted">尚未設定 YouTube 影片</p>
-            </div>
-          </div>
-
-          <!-- Tactile 2-Row Player Deck (v2) -->
-          <div ref="playerDeckRef" class="player-deck" aria-label="播放控制台">
-            <!-- Row 1: Scrubber & Timecode -->
-            <div class="flex flex-col gap-1">
               <div
-                ref="scrubberTrackRef"
-                class="scrubber-track"
-                :class="{ 'is-dragging': isDraggingScrubber }"
-                role="slider"
-                tabindex="0"
-                aria-label="播放進度條"
-                :aria-valuemin="0"
-                :aria-valuemax="effectiveDurationMs"
-                :aria-valuenow="Math.round(displayTimeMs)"
-                :aria-valuetext="`${formatShortMs(displayTimeMs)} / ${formatShortMs(effectiveDurationMs)}`"
-                @pointerdown="onScrubberPointerDown"
-                @pointermove="onScrubberPointerMove"
-                @pointerup="onScrubberPointerUp"
-                @pointercancel="onScrubberPointerUp"
-                @keydown="onScrubberKeydown"
+                v-else
+                class="w-full h-full flex flex-col items-center justify-center px-6 text-center bg-band-b"
               >
-                <div class="scrubber-rail">
-                  <div
-                    class="scrubber-fill"
-                    :style="{ transform: `scaleX(${scrubberPercent / 100})` }"
-                  />
-                  <div class="scrubber-thumb" :style="{ left: `${scrubberPercent}%` }" />
+                <p
+                  lang="ja"
+                  class="font-editorial text-2xl sm:text-3xl font-bold opacity-35 mb-2 text-ink"
+                >
+                  {{ currentSongData.title }}
+                </p>
+                <p class="text-sm font-mono text-ink-muted">尚未設定 YouTube 影片</p>
+              </div>
+            </div>
+
+            <!-- Tactile 2-Row Player Deck (v2) -->
+            <div ref="playerDeckRef" class="player-deck" aria-label="播放控制台">
+              <!-- Row 1: Scrubber & Timecode -->
+              <div class="flex flex-col gap-1">
+                <div
+                  ref="scrubberTrackRef"
+                  class="scrubber-track"
+                  :class="{ 'is-dragging': isDraggingScrubber }"
+                  role="slider"
+                  tabindex="0"
+                  aria-label="播放進度條"
+                  :aria-valuemin="0"
+                  :aria-valuemax="effectiveDurationMs"
+                  :aria-valuenow="Math.round(displayTimeMs)"
+                  :aria-valuetext="`${formatShortMs(displayTimeMs)} / ${formatShortMs(effectiveDurationMs)}`"
+                  @pointerdown="onScrubberPointerDown"
+                  @pointermove="onScrubberPointerMove"
+                  @pointerup="onScrubberPointerUp"
+                  @pointercancel="onScrubberPointerUp"
+                  @keydown="onScrubberKeydown"
+                >
+                  <div class="scrubber-rail">
+                    <div
+                      class="scrubber-fill"
+                      :style="{ transform: `scaleX(${scrubberPercent / 100})` }"
+                    />
+                    <div class="scrubber-thumb" :style="{ left: `${scrubberPercent}%` }" />
+                  </div>
+                </div>
+
+                <div class="timecode-row font-mono">
+                  <span>{{ formatShortMs(displayTimeMs) }}</span>
+                  <span>{{ formatShortMs(effectiveDurationMs) }}</span>
                 </div>
               </div>
 
-              <div class="timecode-row font-mono">
-                <span>{{ formatShortMs(displayTimeMs) }}</span>
-                <span>{{ formatShortMs(effectiveDurationMs) }}</span>
-              </div>
-            </div>
-
-            <!-- Row 2: Unified Transport & Audio/Sync Controls -->
-            <div class="transport-row">
-              <!-- Left: Repeat-1 & Playback Speed -->
-              <div class="transport-side justify-start">
-                <button
-                  type="button"
-                  class="transport-icon-btn transport-repeat-btn"
-                  :aria-pressed="isRepeatCurrentLine"
-                  :disabled="!hasTimedLines"
-                  title="單句循環重複"
-                  aria-label="單句循環重複"
-                  @click="toggleRepeatCurrentLine"
-                >
-                  <Repeat1 class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
-                  class="deck-pill-btn font-mono"
-                  :class="{ 'is-active': playbackRate !== 1 }"
-                  title="切換播放倍速"
-                  :aria-label="`切換播放倍速，目前 ${formattedPlaybackRate}`"
-                  @click="cyclePlaybackRate"
-                >
-                  {{ formattedPlaybackRate }}
-                </button>
-              </div>
-
-              <!-- Center: Prev / Play-Pause / Next -->
-              <div class="transport-center">
-                <button
-                  type="button"
-                  class="transport-icon-btn"
-                  :disabled="!hasTimedLines"
-                  title="上一句歌詞"
-                  aria-label="上一句歌詞"
-                  @click="goToPreviousLine"
-                >
-                  <ChevronsLeft class="w-[18px] h-[18px]" :stroke-width="1.5" aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
-                  class="transport-play-btn"
-                  :disabled="!currentSongData.youtube_video_id"
-                  :aria-label="isPlaying ? '暫停播放' : '開始播放'"
-                  @click="togglePlayPause"
-                >
-                  <Pause v-if="isPlaying" class="w-5 h-5" fill="currentColor" aria-hidden="true" />
-                  <Play v-else class="w-5 h-5 ml-0.5" fill="currentColor" aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
-                  class="transport-icon-btn"
-                  :disabled="!hasTimedLines"
-                  title="下一句歌詞"
-                  aria-label="下一句歌詞"
-                  @click="goToNextLine"
-                >
-                  <ChevronsRight class="w-[18px] h-[18px]" :stroke-width="1.5" aria-hidden="true" />
-                </button>
-              </div>
-
-              <!-- Right: Desktop Volume + On-Demand Sync Offset Trigger -->
-              <div class="transport-side justify-end">
-                <div class="vol-control-group">
+              <!-- Row 2: Unified Transport & Audio/Sync Controls -->
+              <div class="transport-row">
+                <!-- Left: Repeat-1 & Playback Speed -->
+                <div class="transport-side justify-start">
                   <button
                     type="button"
-                    class="vol-mute-btn"
-                    aria-label="靜音切換"
-                    title="靜音切換"
-                    @click="toggleMute"
+                    class="transport-icon-btn transport-repeat-btn"
+                    :aria-pressed="isRepeatCurrentLine"
+                    :disabled="!hasTimedLines"
+                    title="單句循環重複"
+                    aria-label="單句循環重複"
+                    @click="toggleRepeatCurrentLine"
                   >
-                    <VolumeX
-                      v-if="effectiveVolume === 0"
-                      class="w-4 h-4"
+                    <Repeat1 class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    class="deck-pill-btn font-mono"
+                    :class="{ 'is-active': playbackRate !== 1 }"
+                    title="切換播放倍速"
+                    :aria-label="`切換播放倍速，目前 ${formattedPlaybackRate}`"
+                    @click="cyclePlaybackRate"
+                  >
+                    {{ formattedPlaybackRate }}
+                  </button>
+                </div>
+
+                <!-- Center: Prev / Play-Pause / Next -->
+                <div class="transport-center">
+                  <button
+                    type="button"
+                    class="transport-icon-btn"
+                    :disabled="!hasTimedLines"
+                    title="上一句歌詞"
+                    aria-label="上一句歌詞"
+                    @click="goToPreviousLine"
+                  >
+                    <ChevronsLeft
+                      class="w-[18px] h-[18px]"
                       :stroke-width="1.5"
                       aria-hidden="true"
                     />
-                    <Volume2 v-else class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
                   </button>
-                  <input
-                    type="range"
-                    min="0"
-                    max="100"
-                    :value="effectiveVolume"
-                    :style="{ '--vol-pct': `${effectiveVolume}%` }"
-                    class="vol-slider"
-                    aria-label="音量大小"
-                    :aria-valuetext="`${effectiveVolume}%`"
-                    @input="onVolumeInput"
-                  />
+
+                  <button
+                    type="button"
+                    class="transport-play-btn"
+                    :disabled="!currentSongData.youtube_video_id"
+                    :aria-label="isPlaying ? '暫停播放' : '開始播放'"
+                    @click="togglePlayPause"
+                  >
+                    <Pause
+                      v-if="isPlaying"
+                      class="w-5 h-5"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    />
+                    <Play v-else class="w-5 h-5 ml-0.5" fill="currentColor" aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    class="transport-icon-btn"
+                    :disabled="!hasTimedLines"
+                    title="下一句歌詞"
+                    aria-label="下一句歌詞"
+                    @click="goToNextLine"
+                  >
+                    <ChevronsRight
+                      class="w-[18px] h-[18px]"
+                      :stroke-width="1.5"
+                      aria-hidden="true"
+                    />
+                  </button>
                 </div>
 
-                <div class="relative shrink-0">
-                  <button
-                    ref="syncTriggerRef"
-                    type="button"
-                    class="deck-pill-btn font-mono"
-                    :class="{ 'is-active': lyricOffsetMs !== 0 || isSyncPanelOpen }"
-                    :aria-expanded="isSyncPanelOpen"
-                    aria-label="調整歌詞時間軸偏移"
-                    title="調整歌詞同步時間偏移"
-                    @click="toggleSyncPanel"
-                  >
-                    <span>{{ lyricOffsetMs === 0 ? '對時' : formattedOffset }}</span>
-                  </button>
+                <!-- Right: Desktop Volume + On-Demand Sync Offset Trigger -->
+                <div class="transport-side justify-end">
+                  <div class="vol-control-group">
+                    <button
+                      type="button"
+                      class="vol-mute-btn"
+                      aria-label="靜音切換"
+                      title="靜音切換"
+                      @click="toggleMute"
+                    >
+                      <VolumeX
+                        v-if="effectiveVolume === 0"
+                        class="w-4 h-4"
+                        :stroke-width="1.5"
+                        aria-hidden="true"
+                      />
+                      <Volume2 v-else class="w-4 h-4" :stroke-width="1.5" aria-hidden="true" />
+                    </button>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      :value="effectiveVolume"
+                      :style="{ '--vol-pct': `${effectiveVolume}%` }"
+                      class="vol-slider"
+                      aria-label="音量大小"
+                      :aria-valuetext="`${effectiveVolume}%`"
+                      @input="onVolumeInput"
+                    />
+                  </div>
 
-                  <!-- Inline Anchored Sync Adjuster Panel -->
-                  <div
-                    v-if="isSyncPanelOpen"
-                    ref="syncPanelRef"
-                    role="group"
-                    aria-label="歌詞時間軸偏移微調"
-                    class="sync-panel z-overlay"
-                  >
-                    <div class="flex items-center justify-between text-[13px]">
-                      <span class="font-medium text-ink-secondary">歌詞時間軸微調</span>
-                      <span class="font-mono font-semibold text-accent">{{ formattedOffset }}</span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-1.5 font-mono">
-                      <button
-                        type="button"
-                        class="sync-action-btn"
-                        :disabled="isSavingOffset"
-                        aria-label="歌詞時間軸提前 0.5 秒"
-                        @click="adjustLyricOffset(-500)"
-                      >
-                        -0.5s
-                      </button>
-                      <button
-                        type="button"
-                        class="sync-action-btn is-reset"
-                        :disabled="isSavingOffset || lyricOffsetMs === 0"
-                        aria-label="歌詞時間軸歸零"
-                        @click="resetLyricOffset"
-                      >
-                        歸零
-                      </button>
-                      <button
-                        type="button"
-                        class="sync-action-btn"
-                        :disabled="isSavingOffset"
-                        aria-label="歌詞時間軸延後 0.5 秒"
-                        @click="adjustLyricOffset(500)"
-                      >
-                        +0.5s
-                      </button>
+                  <div class="relative shrink-0">
+                    <button
+                      ref="syncTriggerRef"
+                      type="button"
+                      class="deck-pill-btn font-mono"
+                      :class="{ 'is-active': lyricOffsetMs !== 0 || isSyncPanelOpen }"
+                      :aria-expanded="isSyncPanelOpen"
+                      aria-label="調整歌詞時間軸偏移"
+                      title="調整歌詞同步時間偏移"
+                      @click="toggleSyncPanel"
+                    >
+                      <span>{{ lyricOffsetMs === 0 ? '對時' : formattedOffset }}</span>
+                    </button>
+
+                    <!-- Inline Anchored Sync Adjuster Panel -->
+                    <div
+                      v-if="isSyncPanelOpen"
+                      ref="syncPanelRef"
+                      role="group"
+                      aria-label="歌詞時間軸偏移微調"
+                      class="sync-panel z-overlay"
+                    >
+                      <div class="flex items-center justify-between text-[13px]">
+                        <span class="font-medium text-ink-secondary">歌詞時間軸微調</span>
+                        <span class="font-mono font-semibold text-accent">{{
+                          formattedOffset
+                        }}</span>
+                      </div>
+                      <div class="grid grid-cols-3 gap-1.5 font-mono">
+                        <button
+                          type="button"
+                          class="sync-action-btn"
+                          :disabled="isSavingOffset"
+                          aria-label="歌詞時間軸提前 0.5 秒"
+                          @click="adjustLyricOffset(-500)"
+                        >
+                          -0.5s
+                        </button>
+                        <button
+                          type="button"
+                          class="sync-action-btn is-reset"
+                          :disabled="isSavingOffset || lyricOffsetMs === 0"
+                          aria-label="歌詞時間軸歸零"
+                          @click="resetLyricOffset"
+                        >
+                          歸零
+                        </button>
+                        <button
+                          type="button"
+                          class="sync-action-btn"
+                          :disabled="isSavingOffset"
+                          aria-label="歌詞時間軸延後 0.5 秒"
+                          @click="adjustLyricOffset(500)"
+                        >
+                          +0.5s
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- Centered Editorial Song Identity -->
-          <header class="flex flex-col items-center gap-1.5 pt-0.5 text-center">
-            <h1 lang="ja" class="song-title font-editorial">
-              <template
-                v-for="(part, partIndex) in parseInlineRuby(
-                  currentSongData.title_ruby || currentSongData.title
-                )"
-                :key="partIndex"
+            <!-- Centered Editorial Song Identity -->
+            <header class="flex flex-col items-center gap-1.5 pt-0.5 text-center">
+              <h1 lang="ja" class="song-title font-editorial">
+                <template
+                  v-for="(part, partIndex) in parseInlineRuby(
+                    currentSongData.title_ruby || currentSongData.title
+                  )"
+                  :key="partIndex"
+                >
+                  <ruby v-if="part.type === 'ruby'">
+                    <rb>{{ part.content }}</rb>
+                    <rt>{{ part.rt }}</rt>
+                  </ruby>
+                  <template v-else>{{ part.content }}</template>
+                </template>
+              </h1>
+
+              <p v-if="currentTitleTranslation" class="text-base leading-snug text-ink-secondary">
+                {{ currentTitleTranslation }}
+              </p>
+
+              <div
+                v-if="currentSongData.artist || currentSongData.album_title"
+                class="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-sm leading-normal"
               >
-                <ruby v-if="part.type === 'ruby'">
-                  <rb>{{ part.content }}</rb>
-                  <rt>{{ part.rt }}</rt>
-                </ruby>
-                <template v-else>{{ part.content }}</template>
-              </template>
-            </h1>
-
-            <p v-if="currentTitleTranslation" class="text-base leading-snug text-ink-secondary">
-              {{ currentTitleTranslation }}
-            </p>
-
-            <div
-              v-if="currentSongData.artist || currentSongData.album_title"
-              class="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-sm leading-normal"
-            >
-              <NuxtLink
-                v-if="currentSongData.artist"
-                lang="ja"
-                :to="{ path: '/songs', query: { q: currentSongData.artist } }"
-                class="song-artist text-accent no-underline underline-offset-4"
-              >
-                {{ currentSongData.artist }}
-              </NuxtLink>
-              <template v-if="currentSongData.album_title">
-                <span
+                <NuxtLink
                   v-if="currentSongData.artist"
-                  class="select-none text-ink-muted opacity-70"
-                  aria-hidden="true"
-                  >·</span
+                  lang="ja"
+                  :to="{ path: '/songs', query: { q: currentSongData.artist } }"
+                  class="song-artist text-accent no-underline underline-offset-4"
                 >
-                <span lang="ja" class="inline-flex items-baseline text-ink"
-                  ><span class="song-album-bracket" aria-hidden="true">《</span
-                  ><span class="px-0.5">{{ currentSongData.album_title }}</span
-                  ><span class="song-album-bracket" aria-hidden="true">》</span></span
+                  {{ currentSongData.artist }}
+                </NuxtLink>
+                <template v-if="currentSongData.album_title">
+                  <span
+                    v-if="currentSongData.artist"
+                    class="select-none text-ink-muted opacity-70"
+                    aria-hidden="true"
+                    >·</span
+                  >
+                  <span lang="ja" class="inline-flex items-baseline text-ink"
+                    ><span class="song-album-bracket" aria-hidden="true">《</span
+                    ><span class="px-0.5">{{ currentSongData.album_title }}</span
+                    ><span class="song-album-bracket" aria-hidden="true">》</span></span
+                  >
+                </template>
+              </div>
+
+              <!-- Inline Credits (grouped with centered stage header above divider) -->
+              <dl
+                v-if="hasCredits"
+                class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm leading-normal"
+              >
+                <div v-if="currentSongData.composer" class="inline-flex items-baseline gap-1.5">
+                  <dt class="text-ink-muted">作曲</dt>
+                  <dd lang="ja" class="text-ink">{{ currentSongData.composer }}</dd>
+                </div>
+                <div v-if="currentSongData.lyricist" class="inline-flex items-baseline gap-1.5">
+                  <dt class="text-ink-muted">作詞</dt>
+                  <dd lang="ja" class="text-ink">{{ currentSongData.lyricist }}</dd>
+                </div>
+                <div v-if="currentSongData.arranger" class="inline-flex items-baseline gap-1.5">
+                  <dt class="text-ink-muted">編曲</dt>
+                  <dd lang="ja" class="text-ink">{{ currentSongData.arranger }}</dd>
+                </div>
+              </dl>
+            </header>
+
+            <!-- Mobile Segmented Switcher (v3 style, hidden on desktop) -->
+            <div class="mobile-tabs" role="tablist" aria-label="播放頁檢視切換">
+              <button
+                type="button"
+                role="tab"
+                class="mobile-tab-btn"
+                :class="{ 'is-active': mobileTab === 'lyrics' }"
+                :aria-selected="mobileTab === 'lyrics'"
+                @click="mobileTab = 'lyrics'"
+              >
+                <span>同步歌詞</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="mobile-tab-btn"
+                :class="{ 'is-active': mobileTab === 'info' }"
+                :aria-selected="mobileTab === 'info'"
+                @click="mobileTab = 'info'"
+              >
+                <span>曲目檔案</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Block 2: Editorial Liner Notes (Desktop Left Bottom / Mobile '曲目檔案' tab below title) -->
+          <aside
+            class="liner-notes"
+            :class="{ 'mobile-panel-hidden': mobileTab !== 'info' }"
+            aria-label="曲目創作與典藏資訊"
+          >
+            <!-- Lyrics Version Provenance (All Available Versions) -->
+            <div v-if="availableVersions.length" class="flex min-w-0 flex-col gap-2">
+              <div class="flex items-center justify-between gap-3">
+                <h2 class="text-sm font-semibold leading-snug text-ink-muted">歌詞版本</h2>
+              </div>
+
+              <div
+                class="flex min-w-0 flex-col divide-y divide-rule rounded-card border border-rule-strong"
+              >
+                <div
+                  v-for="version in availableVersions"
+                  :key="version.id"
+                  class="flex flex-col gap-1.5 px-3 py-2.5"
                 >
-              </template>
+                  <div class="flex min-w-0 items-baseline justify-between gap-2.5">
+                    <div
+                      class="flex min-w-0 flex-auto flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-sm leading-normal"
+                    >
+                      <span class="text-ink">
+                        {{ getLanguageName(version.language_code) }}
+                      </span>
+
+                      <template v-if="hasDuplicateLanguage(version.language_code) && version.label">
+                        <span class="select-none text-ink-muted opacity-65" aria-hidden="true"
+                          >·</span
+                        >
+                        <span class="text-ink-secondary">{{ version.label }}</span>
+                      </template>
+
+                      <template v-if="getLicenseBadgeLabel(version.license_status)">
+                        <span class="select-none text-ink-muted opacity-65" aria-hidden="true"
+                          >·</span
+                        >
+                        <span class="text-ink-secondary">
+                          {{ getLicenseBadgeLabel(version.license_status) }}
+                        </span>
+                      </template>
+
+                      <template v-if="version.translator">
+                        <span class="select-none text-ink-muted opacity-65" aria-hidden="true"
+                          >·</span
+                        >
+                        <span class="text-ink-secondary">{{ version.translator }}</span>
+                      </template>
+
+                      <template v-if="version.source">
+                        <span class="select-none text-ink-muted opacity-65" aria-hidden="true"
+                          >·</span
+                        >
+                        <span class="text-ink-secondary">
+                          <a
+                            v-if="isHttpUrl(version.source)"
+                            :href="version.source"
+                            :title="version.source"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="source-link font-medium text-accent no-underline"
+                          >
+                            {{ formatSourceHost(version.source) }} ↗
+                          </a>
+                          <template v-else>{{ version.source }}</template>
+                        </span>
+                      </template>
+                    </div>
+
+                    <button
+                      v-if="version.note"
+                      type="button"
+                      class="provenance-note-btn inline-flex shrink-0 cursor-pointer items-center gap-0.5 py-0.5 text-xs leading-snug text-ink-muted"
+                      :aria-expanded="isNoteExpanded(version.id)"
+                      :aria-controls="`provenance-note-${version.id}`"
+                      @click="toggleProvenanceNote(version.id)"
+                    >
+                      <span>備註</span>
+                      <ChevronDown
+                        :size="14"
+                        :stroke-width="1.5"
+                        class="transition-transform duration-150"
+                        :class="{ 'rotate-180': isNoteExpanded(version.id) }"
+                      />
+                    </button>
+                  </div>
+
+                  <p
+                    v-if="version.note && isNoteExpanded(version.id)"
+                    :id="`provenance-note-${version.id}`"
+                    class="whitespace-pre-line border-t border-dashed border-rule pt-1.5 text-xs leading-normal text-ink-muted"
+                  >
+                    {{ version.note }}
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <!-- Inline Credits (grouped with centered stage header above divider) -->
-            <dl
-              v-if="hasCredits"
-              class="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm leading-normal"
+            <!-- Related Versions (v3 wrapping pills, does not occupy full row) -->
+            <div
+              v-if="currentSongData.related_versions?.length"
+              class="flex min-w-0 flex-col gap-2"
             >
-              <div v-if="currentSongData.composer" class="inline-flex items-baseline gap-1.5">
-                <dt class="text-ink-muted">作曲</dt>
-                <dd lang="ja" class="text-ink">{{ currentSongData.composer }}</dd>
+              <div class="flex items-center justify-between gap-3">
+                <h2 class="text-sm font-semibold leading-snug text-ink-muted">關聯版本</h2>
               </div>
-              <div v-if="currentSongData.lyricist" class="inline-flex items-baseline gap-1.5">
-                <dt class="text-ink-muted">作詞</dt>
-                <dd lang="ja" class="text-ink">{{ currentSongData.lyricist }}</dd>
-              </div>
-              <div v-if="currentSongData.arranger" class="inline-flex items-baseline gap-1.5">
-                <dt class="text-ink-muted">編曲</dt>
-                <dd lang="ja" class="text-ink">{{ currentSongData.arranger }}</dd>
-              </div>
-            </dl>
-          </header>
 
-          <!-- Mobile Segmented Switcher (v3 style, hidden on desktop) -->
-          <div class="mobile-tabs" role="tablist" aria-label="播放頁檢視切換">
-            <button
-              type="button"
-              role="tab"
-              class="mobile-tab-btn"
-              :class="{ 'is-active': mobileTab === 'lyrics' }"
-              :aria-selected="mobileTab === 'lyrics'"
-              @click="mobileTab = 'lyrics'"
-            >
-              <span>同步歌詞</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="mobile-tab-btn"
-              :class="{ 'is-active': mobileTab === 'info' }"
-              :aria-selected="mobileTab === 'info'"
-              @click="mobileTab = 'info'"
-            >
-              <span>曲目檔案</span>
-            </button>
-          </div>
-        </section>
+              <div class="flex flex-wrap gap-1.5">
+                <NuxtLink
+                  v-for="rel in currentSongData.related_versions"
+                  :key="rel.id"
+                  :to="`/player/${rel.id}`"
+                  :title="rel.title"
+                  class="ver-pill inline-flex min-h-9 max-w-full cursor-pointer flex-wrap items-center gap-1.5 rounded border border-rule-strong px-2.5 py-1.5 text-xs text-ink-secondary no-underline"
+                >
+                  <span lang="ja" class="leading-snug">{{ rel.title }}</span>
+                  <span
+                    v-if="rel.artist && rel.artist !== currentSongData.artist"
+                    lang="ja"
+                    class="opacity-70 flex-shrink-0"
+                  >
+                    · {{ rel.artist }}
+                  </span>
+                  <span class="ver-pill-arrow shrink-0 text-xs text-ink-muted" aria-hidden="true"
+                    >↗</span
+                  >
+                </NuxtLink>
+              </div>
+            </div>
 
-        <!-- Block 2: Bilingual Lyrics Reading Room (v2 toolbar + v1 lyrics list) -->
+            <!-- Live Archive Concert Stubs (v1 compact list style, without redundant artist prefix) -->
+            <div v-if="currentSongData.concerts?.length" class="flex min-w-0 flex-col gap-2">
+              <div class="flex items-center justify-between gap-3">
+                <h2 class="text-sm font-semibold leading-snug text-ink-muted">現場演出紀錄</h2>
+              </div>
+
+              <div class="flex min-w-0 flex-col gap-1.5">
+                <NuxtLink
+                  v-for="concert in currentSongData.concerts"
+                  :key="`${concert.concert_id}-${concert.sort_order}`"
+                  :to="`/concerts/${concert.concert_id}`"
+                  :title="concert.title"
+                  class="mini-stub relative flex w-full min-w-0 cursor-pointer items-stretch justify-between gap-3 rounded-card border border-rule-strong px-4 py-3 text-left no-underline"
+                >
+                  <div class="min-w-0 flex-1">
+                    <p lang="ja" class="font-editorial text-sm font-semibold truncate text-ink">
+                      {{ formatConcertTitle(concert) }}
+                    </p>
+                    <p class="text-xs truncate mt-0.5 text-ink-secondary">
+                      曲序 #{{ String(concert.sort_order).padStart(2, '0')
+                      }}{{ concert.section ? ` · ${concert.section}` : ''
+                      }}{{ concert.note ? ` · ${concert.note}` : '' }}
+                    </p>
+                  </div>
+                  <div
+                    class="flex shrink-0 flex-col items-end justify-center border-l border-dashed border-rule-strong pl-3 font-mono text-xs"
+                  >
+                    <span class="text-accent">{{ concert.concert_date }}</span>
+                    <span class="mini-stub-cta inline-flex items-center gap-0.5 text-ink-muted">
+                      查看歌單
+                      <span class="mini-stub-arrow inline-block" aria-hidden="true">↗</span>
+                    </span>
+                  </div>
+                </NuxtLink>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Block 3: Bilingual Lyrics Reading Room (v2 toolbar + v1 lyrics list) -->
         <section
           class="lyrics-room"
           :class="{ 'mobile-panel-hidden': mobileTab !== 'lyrics' }"
           aria-label="雙語同步歌詞"
         >
-          <div
-            ref="lyricsToolbarRef"
-            class="lyrics-bar"
-            role="toolbar"
-            aria-label="歌詞閱讀設定"
-            aria-controls="lyrics-scroll"
-            v-bind="toolbarFocusgroupAttrs"
-            @keydown="onToolbarKeydown"
-            @focusin="onToolbarFocusIn"
-          >
-            <div
-              class="inline-flex flex-wrap items-center gap-1.5"
-              role="group"
-              aria-label="歌詞顯示開關"
-            >
-              <button
-                type="button"
-                class="lyric-toggle-chip"
-                :aria-pressed="showRuby"
-                @click="showRuby = !showRuby"
-              >
-                振假名
-              </button>
-
-              <button
-                type="button"
-                class="lyric-toggle-chip"
-                :aria-pressed="fontSize === 'lg'"
-                title="放大歌詞字級"
-                @click="fontSize = fontSize === 'md' ? 'lg' : 'md'"
-              >
-                大字
-              </button>
-
-              <button
-                type="button"
-                class="lyric-toggle-chip"
-                :aria-pressed="lyricsMode === 'focus'"
-                title="沉浸聚焦模式（淡化非當前歌詞）"
-                @click="lyricsMode = lyricsMode === 'reading' ? 'focus' : 'reading'"
-              >
-                聚焦
-              </button>
-            </div>
+          <div ref="lyricsToolbarRef" class="lyrics-bar">
+            <LyricsViewSettings
+              v-model:ruby="lyricsDisplay.ruby"
+              v-model:size="lyricsDisplay.size"
+              v-model:focus="lyricsDisplay.focus"
+            />
 
             <template v-if="availableVersions.length > 1 || hasAnyTranslation">
-              <span class="hidden" role="separator" aria-orientation="vertical" />
-
               <div class="lyrics-version-picker">
                 <button
                   ref="versionTriggerRef"
@@ -466,11 +614,11 @@
               ref="lyricsListRef"
               class="lyrics-list"
               :class="[
-                lyricsMode === 'focus' ? 'mode-focus' : 'mode-reading',
-                fontSize === 'lg' ? 'size-lg' : 'size-md',
+                lyricsDisplay.focus === 'on' ? 'mode-focus' : 'mode-reading',
+                lyricsDisplay.size === 'lg' ? 'size-lg' : 'size-md',
                 {
                   'has-active': highlightedLineIndex !== -1,
-                  'hide-ruby': !showRuby,
+                  'hide-ruby': lyricsDisplay.ruby === 'off',
                   'hide-translation': !showTranslation,
                 },
               ]"
@@ -537,172 +685,6 @@
             </UiButton>
           </div>
         </section>
-
-        <!-- Block 3: Editorial Liner Notes (Desktop Left Bottom / Mobile '曲目檔案' tab below title) -->
-        <aside
-          class="liner-notes"
-          :class="{ 'mobile-panel-hidden': mobileTab !== 'info' }"
-          aria-label="曲目創作與典藏資訊"
-        >
-          <!-- Lyrics Version Provenance (All Available Versions) -->
-          <div v-if="availableVersions.length" class="flex min-w-0 flex-col gap-2">
-            <div class="flex items-center justify-between gap-3">
-              <h2 class="text-sm font-semibold leading-snug text-ink-muted">歌詞版本</h2>
-            </div>
-
-            <div
-              class="flex min-w-0 flex-col divide-y divide-rule rounded-card border border-rule-strong"
-            >
-              <div
-                v-for="version in availableVersions"
-                :key="version.id"
-                class="flex flex-col gap-1.5 px-3 py-2.5"
-              >
-                <div class="flex min-w-0 items-baseline justify-between gap-2.5">
-                  <div
-                    class="flex min-w-0 flex-auto flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-sm leading-normal"
-                  >
-                    <span class="text-ink">
-                      {{ getLanguageName(version.language_code) }}
-                    </span>
-
-                    <template v-if="hasDuplicateLanguage(version.language_code) && version.label">
-                      <span class="select-none text-ink-muted opacity-65" aria-hidden="true"
-                        >·</span
-                      >
-                      <span class="text-ink-secondary">{{ version.label }}</span>
-                    </template>
-
-                    <template v-if="getLicenseBadgeLabel(version.license_status)">
-                      <span class="select-none text-ink-muted opacity-65" aria-hidden="true"
-                        >·</span
-                      >
-                      <span class="text-ink-secondary">
-                        {{ getLicenseBadgeLabel(version.license_status) }}
-                      </span>
-                    </template>
-
-                    <template v-if="version.translator">
-                      <span class="select-none text-ink-muted opacity-65" aria-hidden="true"
-                        >·</span
-                      >
-                      <span class="text-ink-secondary">{{ version.translator }}</span>
-                    </template>
-
-                    <template v-if="version.source">
-                      <span class="select-none text-ink-muted opacity-65" aria-hidden="true"
-                        >·</span
-                      >
-                      <span class="text-ink-secondary">
-                        <a
-                          v-if="isHttpUrl(version.source)"
-                          :href="version.source"
-                          :title="version.source"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="source-link font-medium text-accent no-underline"
-                        >
-                          {{ formatSourceHost(version.source) }} ↗
-                        </a>
-                        <template v-else>{{ version.source }}</template>
-                      </span>
-                    </template>
-                  </div>
-
-                  <button
-                    v-if="version.note"
-                    type="button"
-                    class="provenance-note-btn inline-flex shrink-0 cursor-pointer items-center gap-0.5 py-0.5 text-xs leading-snug text-ink-muted"
-                    :aria-expanded="isNoteExpanded(version.id)"
-                    :aria-controls="`provenance-note-${version.id}`"
-                    @click="toggleProvenanceNote(version.id)"
-                  >
-                    <span>備註</span>
-                    <ChevronDown
-                      :size="14"
-                      :stroke-width="1.5"
-                      class="transition-transform duration-150"
-                      :class="{ 'rotate-180': isNoteExpanded(version.id) }"
-                    />
-                  </button>
-                </div>
-
-                <p
-                  v-if="version.note && isNoteExpanded(version.id)"
-                  :id="`provenance-note-${version.id}`"
-                  class="whitespace-pre-line border-t border-dashed border-rule pt-1.5 text-xs leading-normal text-ink-muted"
-                >
-                  {{ version.note }}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Related Versions (v3 wrapping pills, does not occupy full row) -->
-          <div v-if="currentSongData.related_versions?.length" class="flex min-w-0 flex-col gap-2">
-            <div class="flex items-center justify-between gap-3">
-              <h2 class="text-sm font-semibold leading-snug text-ink-muted">關聯版本</h2>
-            </div>
-
-            <div class="flex flex-wrap gap-1.5">
-              <NuxtLink
-                v-for="rel in currentSongData.related_versions"
-                :key="rel.id"
-                :to="`/player/${rel.id}`"
-                :title="rel.title"
-                class="ver-pill inline-flex min-h-9 max-w-full cursor-pointer flex-wrap items-center gap-1.5 rounded border border-rule-strong px-2.5 py-1.5 text-xs text-ink-secondary no-underline"
-              >
-                <span lang="ja" class="leading-snug">{{ rel.title }}</span>
-                <span
-                  v-if="rel.artist && rel.artist !== currentSongData.artist"
-                  lang="ja"
-                  class="opacity-70 flex-shrink-0"
-                >
-                  · {{ rel.artist }}
-                </span>
-                <span class="ver-pill-arrow shrink-0 text-xs text-ink-muted" aria-hidden="true"
-                  >↗</span
-                >
-              </NuxtLink>
-            </div>
-          </div>
-
-          <!-- Live Archive Concert Stubs (v1 compact list style, without redundant artist prefix) -->
-          <div v-if="currentSongData.concerts?.length" class="flex min-w-0 flex-col gap-2">
-            <div class="flex items-center justify-between gap-3">
-              <h2 class="text-sm font-semibold leading-snug text-ink-muted">現場演出紀錄</h2>
-            </div>
-
-            <div class="flex min-w-0 flex-col gap-1.5">
-              <NuxtLink
-                v-for="concert in currentSongData.concerts"
-                :key="`${concert.concert_id}-${concert.sort_order}`"
-                :to="`/concerts/${concert.concert_id}`"
-                :title="concert.title"
-                class="mini-stub relative flex w-full min-w-0 cursor-pointer items-stretch justify-between gap-3 rounded-card border border-rule-strong px-4 py-3 text-left no-underline"
-              >
-                <div class="min-w-0 flex-1">
-                  <p lang="ja" class="font-editorial text-sm font-semibold truncate text-ink">
-                    {{ formatConcertTitle(concert) }}
-                  </p>
-                  <p class="text-xs truncate mt-0.5 text-ink-secondary">
-                    曲序 #{{ String(concert.sort_order).padStart(2, '0')
-                    }}{{ concert.section ? ` · ${concert.section}` : ''
-                    }}{{ concert.note ? ` · ${concert.note}` : '' }}
-                  </p>
-                </div>
-                <div
-                  class="flex shrink-0 flex-col items-end justify-center border-l border-dashed border-rule-strong pl-3 font-mono text-xs"
-                >
-                  <span class="text-accent">{{ concert.concert_date }}</span>
-                  <span class="mini-stub-cta inline-flex items-center gap-0.5 text-ink-muted">
-                    查看歌單 <span class="mini-stub-arrow inline-block" aria-hidden="true">↗</span>
-                  </span>
-                </div>
-              </NuxtLink>
-            </div>
-          </div>
-        </aside>
       </div>
     </main>
 
@@ -771,8 +753,6 @@
               <ChevronsRight class="w-[18px] h-[18px]" aria-hidden="true" />
             </button>
           </div>
-
-          <span class="mini-time font-mono">{{ formatShortMs(displayTimeMs) }}</span>
         </div>
       </div>
     </Transition>
@@ -829,10 +809,6 @@ definePageMeta({
   validate: route => isPositiveIntParam(route.params.id),
 })
 
-const toolbarFocusgroupAttrs: Record<string, string> = {
-  focusgroup: 'toolbar wrap',
-}
-
 const route = useRoute()
 const { getSongById, updateSong } = useDatabase()
 const { adminPassword } = useAdminPassword()
@@ -858,10 +834,8 @@ const currentSongData = ref<SongDetailRecord | null>(null)
 const selectedVersionId = ref<number | null>(null)
 
 // Reading Preferences
-const showRuby = ref(true)
+const lyricsDisplay = useLyricsDisplay()
 const showTranslation = ref(true)
-const fontSize = ref<'md' | 'lg'>('md')
-const lyricsMode = ref<'reading' | 'focus'>('reading')
 
 // Mobile Tab Switcher (v3 style)
 const mobileTab = ref<'lyrics' | 'info'>('lyrics')
@@ -1193,58 +1167,6 @@ const highlightedLineIndex = computed(() => {
   return index
 })
 
-// Roving Tabindex Fallback for role="toolbar" when native focusgroup is unavailable
-const getToolbarControls = (): HTMLButtonElement[] => {
-  if (!lyricsToolbarRef.value) return []
-  return Array.from(lyricsToolbarRef.value.querySelectorAll<HTMLButtonElement>('button'))
-}
-
-const syncToolbarTabStops = (activeBtn?: HTMLButtonElement | null) => {
-  if (!import.meta.client || 'focusGroup' in HTMLElement.prototype) return
-  const items = getToolbarControls()
-  if (!items.length) return
-  const target = activeBtn && items.includes(activeBtn) ? activeBtn : items[0]
-  for (const btn of items) {
-    btn.tabIndex = btn === target ? 0 : -1
-  }
-}
-
-const onToolbarFocusIn = (event: FocusEvent) => {
-  if ('focusGroup' in HTMLElement.prototype) return
-  const target = event.target as HTMLButtonElement | null
-  if (target && target.tagName === 'BUTTON') {
-    syncToolbarTabStops(target)
-  }
-}
-
-const onToolbarKeydown = (event: KeyboardEvent) => {
-  if ('focusGroup' in HTMLElement.prototype) return
-  const items = getToolbarControls()
-  if (!items.length) return
-  const currentIdx = items.indexOf(document.activeElement as HTMLButtonElement)
-  if (currentIdx === -1) return
-
-  let nextIdx = -1
-  if (event.key === 'ArrowRight') {
-    nextIdx = (currentIdx + 1) % items.length
-  } else if (event.key === 'ArrowLeft') {
-    nextIdx = (currentIdx - 1 + items.length) % items.length
-  } else if (event.key === 'Home') {
-    nextIdx = 0
-  } else if (event.key === 'End') {
-    nextIdx = items.length - 1
-  }
-
-  if (nextIdx !== -1) {
-    event.preventDefault()
-    const nextBtn = items[nextIdx]
-    if (nextBtn) {
-      syncToolbarTabStops(nextBtn)
-      nextBtn.focus()
-    }
-  }
-}
-
 // Auto-Scroll Helper (NEVER uses scrollIntoView)
 const scrollToActiveLine = (lineIndex: number) => {
   if (!import.meta.client || lineIndex < 0) return
@@ -1382,7 +1304,6 @@ onMounted(() => {
   mobileMql = window.matchMedia(MOBILE_QUERY)
   onMobileQueryChange()
   mobileMql.addEventListener('change', onMobileQueryChange)
-  syncToolbarTabStops()
   setupDeckObserver()
 })
 
@@ -1390,7 +1311,6 @@ watch(
   () => [currentSongData.value?.id, hasAnyTranslation.value, availableVersions.value.length],
   async () => {
     await nextTick()
-    syncToolbarTabStops()
     setupDeckObserver()
   }
 )
@@ -1951,10 +1871,11 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+/* 57px = AppHeader (56px + 1px border) */
 .player-shell {
   position: relative;
   width: 100%;
-  height: calc(100dvh - 56px);
+  height: calc(100dvh - 57px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1979,22 +1900,37 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
-/* Desktop 1:1 Split Grid (Media pinned top-left, Liner Notes scroll below, Lyrics right) */
+/* Desktop 1:1 Split Grid (Media and Liner Notes scroll together left, Lyrics right) */
 .player-grid {
   flex: 1;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   column-gap: clamp(28px, 3vw, 36px);
-  row-gap: 16px;
   align-items: stretch;
   overflow: hidden;
 }
 
-.media-primary {
+.media-column {
   grid-column: 1;
-  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.media-column::-webkit-scrollbar {
+  display: none;
+}
+
+.media-primary {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -2002,19 +1938,12 @@ onBeforeUnmount(() => {
 }
 
 .liner-notes {
-  grid-column: 1;
-  grid-row: 2;
+  flex-shrink: 0;
   min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding-top: 16px;
-  padding-right: 4px;
-  padding-bottom: 16px;
+  padding-block: 16px;
   border-top: 1px solid var(--rule);
 }
 
@@ -2359,6 +2288,14 @@ onBeforeUnmount(() => {
   font-size: 0.5em;
 }
 
+/* Safari only (no other engine supports hanging-punctuation): it stacks furigana on top of the
+   serif font's tall ascent, leaving ~10px where Chrome leaves ~3px */
+@supports (hanging-punctuation: first) {
+  .song-title rt {
+    margin-bottom: -0.62em;
+  }
+}
+
 .song-album-bracket {
   font-feature-settings: 'palt' 1;
 }
@@ -2390,7 +2327,6 @@ onBeforeUnmount(() => {
 /* ───────────── Right Column: Lyrics Reading Room (v2 toolbar + v1 lyrics list) ───────────── */
 .lyrics-room {
   grid-column: 2;
-  grid-row: 1 / span 2;
   position: relative;
   height: 100%;
   min-width: 0;
@@ -2400,7 +2336,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
-/* v2 Lyrics Toolbar (Tactile Multi-Select Chips + Separate Version Picker) */
+/* Lyrics Toolbar (Display Settings + Version Picker) */
 .lyrics-bar {
   flex-shrink: 0;
   background: transparent;
@@ -2414,31 +2350,6 @@ onBeforeUnmount(() => {
   gap: 8px 10px;
 }
 
-.lyric-toggle-chip {
-  min-block-size: 32px;
-  min-inline-size: 44px;
-  padding: 0 11px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--rule-strong);
-  background: transparent;
-  font-size: 13px;
-  line-height: 1.25;
-  font-weight: 500;
-  color: var(--ink-secondary);
-  white-space: nowrap;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.lyric-toggle-chip[aria-pressed='true'] {
-  background-color: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 600;
-}
-
 .lyrics-version-picker {
   margin-left: auto;
   min-width: 0;
@@ -2446,7 +2357,8 @@ onBeforeUnmount(() => {
 
 .lyric-ver-btn {
   min-block-size: 32px;
-  padding: 0 10px;
+  /* The chevron glyph has ~2px of built-in space, so the text side gets 2px more to look even */
+  padding: 0 10px 0 12px;
   border-radius: var(--radius-control);
   border: 1px solid var(--rule-strong);
   background: transparent;
@@ -2526,25 +2438,21 @@ onBeforeUnmount(() => {
   padding-bottom: 48px;
 }
 
-.lyrics-scroll::-webkit-scrollbar,
-.liner-notes::-webkit-scrollbar {
+.lyrics-scroll::-webkit-scrollbar {
   width: 6px;
 }
 
-.lyrics-scroll::-webkit-scrollbar-track,
-.liner-notes::-webkit-scrollbar-track {
+.lyrics-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.lyrics-scroll::-webkit-scrollbar-thumb,
-.liner-notes::-webkit-scrollbar-thumb {
+.lyrics-scroll::-webkit-scrollbar-thumb {
   background: var(--rule-strong);
   border-radius: 999px;
 }
 
 @supports not selector(::-webkit-scrollbar) {
-  .lyrics-scroll,
-  .liner-notes {
+  .lyrics-scroll {
     scrollbar-width: thin;
     scrollbar-color: var(--rule-strong) transparent;
   }
@@ -2678,15 +2586,6 @@ onBeforeUnmount(() => {
   color: var(--ink-primary);
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mini-time {
-  flex-shrink: 0;
-  font-size: 13px;
-  line-height: 1.3;
-  color: var(--ink-secondary);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -2825,7 +2724,6 @@ onBeforeUnmount(() => {
   }
 
   .deck-pill-btn:hover:not(.is-active),
-  .lyric-toggle-chip:hover:not([aria-pressed='true']),
   .lyric-ver-btn:hover {
     border-color: var(--ink-primary);
     color: var(--ink-primary);
@@ -2891,7 +2789,6 @@ onBeforeUnmount(() => {
 
   .transport-icon-btn,
   .deck-pill-btn,
-  .lyric-toggle-chip,
   .lyric-ver-btn {
     transition:
       background-color 0.15s ease,
@@ -2909,8 +2806,7 @@ onBeforeUnmount(() => {
   }
 
   .transport-icon-btn:active:not(:disabled),
-  .deck-pill-btn:active,
-  .lyric-toggle-chip:active {
+  .deck-pill-btn:active {
     transform: scale(0.96);
   }
 
@@ -2967,7 +2863,6 @@ onBeforeUnmount(() => {
 
 /* Coarse Pointer Touch Sizing (WCAG 2.5.5) */
 @media (pointer: coarse) {
-  .lyric-toggle-chip,
   .lyric-ver-btn,
   .deck-pill-btn {
     min-block-size: 38px;
@@ -2994,11 +2889,41 @@ onBeforeUnmount(() => {
   }
 }
 
+/* Full-screen split layout: the page itself never moves, not even the iPadOS rubber band */
+@media (min-width: 1024px) and (min-height: 681px) {
+  :global(html:has(.player-shell)) {
+    overscroll-behavior: none;
+  }
+
+  /* The deck stays pinned while the video and notes scroll past; it can only stick within the
+     column, so the section wrapper steps aside */
+  .media-primary {
+    display: contents;
+  }
+
+  .media-primary > * {
+    flex-shrink: 0;
+  }
+
+  .player-deck {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    background: var(--bg-clean);
+  }
+
+  /* Opening upwards would be cut off once the deck is pinned */
+  .sync-panel {
+    top: calc(100% + 8px);
+    bottom: auto;
+  }
+}
+
 /* Short Desktop Windows (e.g. split screen laptops < 680px tall): allow natural page scroll */
 @media (min-width: 1024px) and (max-height: 680px) {
   .player-shell {
     height: auto;
-    min-height: calc(100dvh - 56px);
+    min-height: calc(100dvh - 57px);
     overflow: visible;
   }
 
@@ -3008,7 +2933,7 @@ onBeforeUnmount(() => {
     height: auto;
   }
 
-  .liner-notes,
+  .media-column,
   .lyrics-room {
     overflow: visible;
   }
@@ -3026,7 +2951,7 @@ onBeforeUnmount(() => {
 @media (max-width: 1023px) {
   .player-shell {
     height: auto;
-    min-height: calc(100dvh - 56px);
+    min-height: calc(100dvh - 57px);
     overflow: visible;
   }
 
@@ -3043,6 +2968,10 @@ onBeforeUnmount(() => {
     gap: 10px;
     overflow: visible;
     height: auto;
+  }
+
+  .media-column {
+    display: contents;
   }
 
   .media-primary {
@@ -3164,9 +3093,7 @@ onBeforeUnmount(() => {
 
   /* Liner Notes displayed directly below title tabs when '曲目檔案' tab is selected */
   .liner-notes {
-    overflow: visible;
     padding-top: 4px;
-    padding-right: 0;
     padding-bottom: 12px;
     border-top: 0;
     gap: 18px;
@@ -3199,22 +3126,6 @@ onBeforeUnmount(() => {
 @media (max-width: 360px) {
   .page-wrap {
     padding-inline: 12px;
-  }
-
-  .lyric-toggle-chip {
-    padding-inline: 8px;
-    min-inline-size: 38px;
-  }
-
-  .lyrics-version-picker {
-    margin-left: 0;
-    width: 100%;
-  }
-
-  .lyric-ver-btn {
-    max-width: 100%;
-    width: 100%;
-    justify-content: space-between;
   }
 
   .transport-row {
