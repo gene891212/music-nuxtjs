@@ -139,7 +139,7 @@ NuxtHub 在 Cloudflare build 時會自動開啟 Nitro 的 `deployConfig` 與 `no
 ### 8. 清理舊設定
 - [x] `.gitignore` 補上 `.wrangler`、`.dev.vars*`、`dump.sql`、`seed-data.sql`。（`.data/`，包括本機 blob，已被忽略）
 - [ ] 確定不再使用 Netlify 後移除 `netlify.toml`（內含已不使用的 `SUPABASE_*` 字樣）。
-- [ ] 評估是否移除 `data/supabase-complete-songs.json`。
+- [x] 移除 `data/supabase-complete-songs.json` 與 `scripts/seed-local.mjs`。
 - [x] 前台公開頁面的「管理／上傳」入口按鈕：已確認目前 `app/`（`pages/upload/` 以外）沒有連到 `/upload` 的入口。
 
 ---

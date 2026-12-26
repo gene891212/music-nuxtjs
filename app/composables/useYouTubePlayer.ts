@@ -3,7 +3,6 @@ import { ref } from 'vue'
 
 // YouTube IFrame API 載入狀態
 const isYouTubeAPIReady = ref(false)
-const isYouTubeAPILoading = ref(false)
 
 // 全域的 API 就緒 Promise
 let apiReadyPromise: Promise<void> | null = null
@@ -12,7 +11,7 @@ let apiReadyPromise: Promise<void> | null = null
  * 載入 YouTube IFrame API
  * 確保只載入一次，並使用 Promise 追蹤載入狀態
  */
-export function useYouTubeAPI() {
+function useYouTubeAPI() {
   const loadYouTubeAPI = (): Promise<void> => {
     if (isYouTubeAPIReady.value) {
       return Promise.resolve()
@@ -22,19 +21,15 @@ export function useYouTubeAPI() {
       return apiReadyPromise
     }
 
-    isYouTubeAPILoading.value = true
-
     apiReadyPromise = new Promise(resolve => {
       if (window.YT && window.YT.Player) {
         isYouTubeAPIReady.value = true
-        isYouTubeAPILoading.value = false
         resolve()
         return
       }
 
       window.onYouTubeIframeAPIReady = () => {
         isYouTubeAPIReady.value = true
-        isYouTubeAPILoading.value = false
         resolve()
       }
 
@@ -51,11 +46,7 @@ export function useYouTubeAPI() {
     return apiReadyPromise
   }
 
-  return {
-    loadYouTubeAPI,
-    isYouTubeAPIReady,
-    isYouTubeAPILoading,
-  }
+  return { loadYouTubeAPI }
 }
 
 /**
@@ -64,7 +55,6 @@ export function useYouTubeAPI() {
  */
 export function useYouTubePlayer() {
   const player = ref<YT.Player | null>(null)
-  const playerState = ref<YT.PlayerState | null>(null)
   const duration = ref(0)
   const currentTime = ref(0)
 
@@ -104,7 +94,6 @@ export function useYouTubePlayer() {
             resolve(event.target)
           },
           onStateChange: (event: YT.OnStateChangeEvent) => {
-            playerState.value = event.data
             if (event.data === YT.PlayerState.PLAYING) {
               duration.value = event.target.getDuration?.() ?? duration.value
             }
@@ -128,13 +117,6 @@ export function useYouTubePlayer() {
    */
   const pause = () => {
     player.value?.pauseVideo?.()
-  }
-
-  /**
-   * 停止影片
-   */
-  const stop = () => {
-    player.value?.stopVideo?.()
   }
 
   /**
@@ -228,20 +210,17 @@ export function useYouTubePlayer() {
   const destroy = () => {
     player.value?.destroy?.()
     player.value = null
-    playerState.value = null
     duration.value = 0
     currentTime.value = 0
   }
 
   return {
     player,
-    playerState,
     duration,
     currentTime,
     initPlayer,
     play,
     pause,
-    stop,
     setVolume,
     getVolume,
     mute,

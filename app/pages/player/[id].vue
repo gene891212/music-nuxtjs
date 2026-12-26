@@ -2305,10 +2305,6 @@ onBeforeUnmount(() => {
   display: none;
 }
 
-/* Liner Notes */
-
-/* Related Versions Pill (v3 style: wraps inline, never forces full row) */
-
 /* Live Archive Mini Concert Stub (v1 compact list style) */
 
 .mini-stub::before {
