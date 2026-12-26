@@ -1,9 +1,9 @@
 <template>
-  <UiPage width="wide">
+  <UiPage width="wide" class="space-y-12 sm:space-y-16">
     <!-- Hero Section: Blue Period Multi-Angle Mirror Collage -->
     <section
       v-if="!isSearching"
-      class="grid grid-cols-1 lg:grid-cols-[1.18fr_1fr] gap-8 lg:gap-12 items-center pb-8 sm:pb-12 border-b border-rule"
+      class="grid grid-cols-1 lg:grid-cols-[1.18fr_1fr] gap-8 lg:gap-12 items-center"
       aria-label="焦點曲目"
     >
       <!-- Left: Mirror Artwork Frame (Fixed 16:9 Stage) -->
@@ -208,7 +208,7 @@
     </section>
 
     <!-- Live Setlists Section (Method 05 Commemorative Tickets) -->
-    <section v-if="!isSearching" class="py-8 sm:py-10 space-y-5" aria-label="現場巡演歌單">
+    <section v-if="!isSearching" class="space-y-5" aria-label="現場巡演歌單">
       <div class="flex flex-wrap items-end justify-between gap-3 border-b pb-3 border-rule">
         <div class="flex items-baseline gap-3">
           <h2 class="font-editorial text-xl font-bold text-ink">現場歌單</h2>
@@ -250,11 +250,7 @@
     </section>
 
     <!-- Curated Songs Grid -->
-    <section
-      class="space-y-5"
-      :class="{ 'pt-8 sm:pt-10 border-t border-rule-strong': !isSearching }"
-      aria-label="精選曲庫"
-    >
+    <section class="space-y-5" aria-label="精選曲庫">
       <div class="flex flex-wrap items-end justify-between gap-3 border-b pb-3 border-rule">
         <div class="flex items-baseline gap-3">
           <h2 class="font-editorial text-xl font-bold text-ink">精選曲目</h2>
