@@ -73,19 +73,3 @@ export const getYouTubeThumbnailFallbacks = (youtubeId: string | null): string[]
     `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`,
   ]
 }
-
-/**
- * 根據 YouTube 影片 ID 取得影片 URL
- */
-export const getYouTubeVideoUrl = (youtubeId: string | null): string => {
-  if (!youtubeId) return ''
-  return `https://www.youtube.com/watch?v=${youtubeId}`
-}
-
-/**
- * 根據 YouTube 影片 ID 取得嵌入 URL
- */
-export const getYouTubeEmbedUrl = (youtubeId: string | null): string => {
-  if (!youtubeId) return ''
-  return `https://www.youtube.com/embed/${youtubeId}`
-}

@@ -1,7 +1,6 @@
 <template>
-  <div class="relative min-h-screen overflow-x-clip">
+  <div class="relative min-h-svh overflow-x-clip">
     <NuxtRouteAnnouncer />
-    <div class="hero-glow-bg" aria-hidden="true" />
     <AppHeader />
     <div class="relative z-[2]">
       <NuxtPage />

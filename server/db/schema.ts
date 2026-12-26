@@ -104,12 +104,3 @@ export const concert_items = sqliteTable(
     index('concert_items_song_id_idx').on(table.song_id),
   ]
 )
-
-export type SongRow = typeof songs.$inferSelect
-export type NewSongRow = typeof songs.$inferInsert
-export type LyricVersionRow = typeof lyric_versions.$inferSelect
-export type NewLyricVersionRow = typeof lyric_versions.$inferInsert
-export type ConcertRow = typeof concerts.$inferSelect
-export type NewConcertRow = typeof concerts.$inferInsert
-export type ConcertItemRow = typeof concert_items.$inferSelect
-export type NewConcertItemRow = typeof concert_items.$inferInsert

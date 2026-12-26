@@ -1,5 +1,5 @@
 <template>
-  <NuxtLink :to="`/concerts/${concert.id}`" class="ticket-stub group block no-underline text-left">
+  <NuxtLink :to="`/concerts/${concert.id}`" class="ticket group block no-underline text-left">
     <div ref="ticketMainRef" class="ticket-main">
       <!-- Decorative cover. The title below names the link. -->
       <div class="ticket-spine">
@@ -21,18 +21,15 @@
         />
         <div
           v-else
-          class="w-full h-full flex flex-col items-center justify-center gap-2 p-3 text-center"
-          style="background: var(--band-b)"
+          class="w-full h-full flex flex-col items-center justify-center gap-2 p-3 text-center bg-band-b"
           aria-hidden="true"
         >
           <span class="inline-flex h-6 w-7 gap-0.5 items-end">
-            <span class="flex-1 h-4 rounded-[1px]" style="background: var(--rule-strong)" />
-            <span class="flex-1 h-6 rounded-[1px]" style="background: var(--accent)" />
-            <span class="flex-1 h-5 rounded-[1px]" style="background: var(--ink-muted); opacity: 0.45" />
+            <span class="flex-1 h-4 rounded-[1px] bg-rule-strong" />
+            <span class="flex-1 h-6 rounded-[1px] bg-accent" />
+            <span class="flex-1 h-5 rounded-[1px] bg-ink-muted opacity-45" />
           </span>
-          <span class="font-editorial text-xs" style="color: var(--ink-muted)">
-            {{ SITE_NAME }}
-          </span>
+          <span class="font-editorial text-xs text-ink-muted">{{ SITE_NAME }}</span>
         </div>
       </div>
 
@@ -42,13 +39,12 @@
           <component
             :is="headingTag"
             lang="ja"
-            class="font-editorial text-xl sm:text-2xl font-bold leading-[1.3] line-clamp-2 group-hover:underline underline-offset-4"
-            style="color: var(--ink-primary)"
+            class="font-editorial text-xl sm:text-2xl font-bold leading-[1.3] line-clamp-2 group-hover:underline underline-offset-4 text-ink"
           >
             {{ concert.title }}
           </component>
 
-          <p v-if="concert.note" class="text-xs line-clamp-1" style="color: var(--ink-secondary)">
+          <p v-if="concert.note" class="text-xs line-clamp-1 text-ink-secondary">
             {{ concert.note }}
           </p>
         </div>
@@ -56,14 +52,14 @@
         <div
           v-if="visiblePreviewSongs.length > 0"
           ref="songStripRef"
-          class="ticket-songs"
+          class="flex items-center gap-2 pt-0.5 overflow-hidden"
           aria-hidden="true"
         >
           <span
             v-for="song in visiblePreviewSongs"
             :key="song.id"
-            class="ticket-song-thumb"
-            :class="{ 'is-square': song.cover_aspect === '1:1' }"
+            class="ticket-song-thumb relative h-8 md:h-9 rounded-media overflow-hidden flex-shrink-0 bg-band-b"
+            :class="song.cover_aspect === '1:1' ? 'w-8 md:w-9' : 'w-[57px] md:w-16'"
             :title="song.title"
           >
             <img
@@ -71,11 +67,15 @@
               :data-yt-thumb="song.youtube_video_id || undefined"
               alt=""
               loading="lazy"
+              class="w-full h-full object-cover block"
               @load="handleThumbLoad($event, song.youtube_video_id)"
               @error="advanceThumbFallback(song.youtube_video_id, $event)"
             />
           </span>
-          <span v-if="remainingCount > 0" class="ticket-song-more">
+          <span
+            v-if="remainingCount > 0"
+            class="flex-shrink-0 text-xs text-ink-muted whitespace-nowrap"
+          >
             還有 {{ remainingCount }} 首
           </span>
         </div>
@@ -83,26 +83,20 @@
         <!-- Ticket Metadata Fields -->
         <div class="ticket-fields">
           <div class="min-w-0">
-            <p class="text-[11px] font-mono tracking-[0.06em]" style="color: var(--ink-muted)">
-              ARTIST / 演出
-            </p>
+            <p class="text-label font-mono tracking-[0.06em] text-ink-muted">ARTIST / 演出</p>
             <p
               :lang="concert.artist ? 'ja' : undefined"
-              class="text-xs sm:text-sm font-medium truncate mt-0.5"
-              style="color: var(--ink-primary)"
+              class="text-xs sm:text-sm font-medium truncate mt-0.5 text-ink"
             >
               {{ concert.artist || '現場演出' }}
             </p>
           </div>
 
           <div class="min-w-0">
-            <p class="text-[11px] font-mono tracking-[0.06em]" style="color: var(--ink-muted)">
-              VENUE / 場館
-            </p>
+            <p class="text-label font-mono tracking-[0.06em] text-ink-muted">VENUE / 場館</p>
             <p
               :lang="concert.venue ? 'ja' : undefined"
-              class="text-xs sm:text-sm font-medium truncate mt-0.5"
-              style="color: var(--ink-primary)"
+              class="text-xs sm:text-sm font-medium truncate mt-0.5 text-ink"
             >
               {{ concert.venue || '未標註場館' }}
             </p>
@@ -112,12 +106,12 @@
     </div>
 
     <!-- Right Perforated Stub -->
-    <div class="ticket-stub-right">
+    <div class="ticket-stub">
       <div>
-        <p class="font-editorial text-2xl font-bold leading-none tabular-nums" style="color: var(--accent)">
+        <p class="font-editorial text-2xl font-bold leading-none tabular-nums text-accent">
           {{ formattedMonthDay }}
         </p>
-        <p class="text-xs font-mono mt-1.5" style="color: var(--ink-muted)">
+        <p class="text-xs font-mono mt-1.5 text-ink-muted">
           {{ formattedYear }} · {{ concert.linked_count ?? 0 }}/{{ concert.item_count ?? 0 }} 首
         </p>
       </div>
@@ -140,10 +134,8 @@
         </div>
 
         <div class="ticket-stub-action font-mono">
-          <span class="text-xs" style="color: var(--ink-muted)">{{ serialCode }}</span>
-          <span class="ticket-cta text-xs font-medium" style="color: var(--accent)">
-            進入場刊 ↗
-          </span>
+          <span class="text-xs text-ink-muted">{{ serialCode }}</span>
+          <span class="ticket-cta text-xs font-medium text-accent"> 查看歌單 ↗ </span>
         </div>
       </div>
     </div>
@@ -196,7 +188,7 @@ const isMobileTicket = useMediaQuery('(max-width: 767px)')
 const songPreviewLimit = computed(() => {
   const list = previewSongs.value
   if (list.length === 0) return 0
-  // Keep SSR and initial client hydration identical to prevent Vue from reusing a thumb <span> for .ticket-song-more
+  // Keep SSR and initial client hydration identical to prevent Vue from reusing a thumb <span> for the "還有 N 首" label
   if (!isHydrated.value || !songStripWidth.value) return Math.min(list.length, 4)
 
   const gap = 8
@@ -284,24 +276,230 @@ const serialCode = computed(() => {
 </script>
 
 <style scoped>
-.ticket-songs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-top: 2px;
-  overflow: hidden;
+/* Method 05 Commemorative Admission Ticket & Perforated Stub */
+.ticket {
+  --ticket-h: 232px;
+  position: relative;
+  width: 100%;
+  height: var(--ticket-h);
+  display: grid;
+  grid-template-columns: 1fr 216px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  box-shadow: var(--cover-shadow);
+  transition: border-color 0.16s var(--ease-out);
 }
 
-.ticket-song-thumb {
+.ticket:hover {
+  border-color: var(--rule-strong);
+}
+
+.ticket-main {
+  display: grid;
+  grid-template-columns: var(--ticket-h) minmax(0, 1fr);
+  min-width: 0;
+  height: 100%;
+}
+
+/* Full-bleed exact 1:1 cover flush with the left ticket edge */
+.ticket-spine {
   position: relative;
-  width: 64px;
-  height: 36px;
-  border-radius: var(--radius-media);
+  width: var(--ticket-h);
+  height: 100%;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
-  flex-shrink: 0;
+  border-radius: calc(var(--radius-card) - 1px) 0 0 calc(var(--radius-card) - 1px);
   background: var(--band-b);
 }
 
+.ticket-spine img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.ticket-spine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset -1px 0 0 var(--cover-edge);
+}
+
+.ticket-body {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ticket-fields {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
+  gap: 12px 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.ticket-stub {
+  position: relative;
+  padding: 16px 18px;
+  border-left: 1px dashed var(--rule-strong);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ticket-cta {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ticket:hover .ticket-cta {
+  transform: translateX(2px);
+}
+
+.ticket-stub::before,
+.ticket-stub::after {
+  content: '';
+  position: absolute;
+  left: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--bg-clean);
+  border: 1px solid var(--rule);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ticket-stub::before {
+  top: -9px;
+  border-top-color: transparent;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.ticket-stub::after {
+  bottom: -9px;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.ticket-stub-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ticket-qr {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  border: 1px solid var(--cover-edge);
+  background: #ffffff;
+}
+
+.ticket-stub-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  .ticket {
+    --ticket-h: 212px;
+  }
+
+  .ticket-body {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  .ticket {
+    height: auto;
+    grid-template-columns: 1fr;
+  }
+
+  .ticket-main {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ticket-spine {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+  }
+
+  .ticket-spine::after {
+    box-shadow: inset 0 -1px 0 var(--cover-edge);
+  }
+
+  .ticket-body {
+    padding: 14px;
+  }
+
+  .ticket-fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 12px 16px;
+  }
+
+  .ticket-stub {
+    border-left: 0;
+    border-top: 1px dashed var(--rule-strong);
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px;
+  }
+
+  .ticket-stub::before,
+  .ticket-stub::after {
+    top: -9px;
+    bottom: auto;
+    border-color: transparent;
+  }
+
+  .ticket-stub::before {
+    left: -9px;
+    right: auto;
+    border-right-color: var(--rule);
+  }
+
+  .ticket-stub::after {
+    left: auto;
+    right: -9px;
+    border-left-color: var(--rule);
+  }
+
+  .ticket-qr {
+    display: none;
+  }
+
+  .ticket-stub-footer {
+    align-items: center;
+  }
+}
+
+/* Hairline cover edge over the thumbnail */
 .ticket-song-thumb::after {
   content: '';
   position: absolute;
@@ -309,34 +507,5 @@ const serialCode = computed(() => {
   pointer-events: none;
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px var(--cover-edge);
-}
-
-.ticket-song-thumb.is-square {
-  width: 36px;
-}
-
-.ticket-song-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.ticket-song-more {
-  flex-shrink: 0;
-  font-size: 12px;
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-
-@media (max-width: 767px) {
-  .ticket-song-thumb {
-    width: 57px;
-    height: 32px;
-  }
-
-  .ticket-song-thumb.is-square {
-    width: 32px;
-  }
 }
 </style>

@@ -32,11 +32,3 @@ export const ALL_LANGUAGES: LanguageCode[] = Object.keys(LANGUAGE_MAP) as Langua
 export function getLanguageName(code: string): string {
   return LANGUAGE_MAP[code as LanguageCode] || code
 }
-
-/**
- * 檢查是否為有效的語言代碼
- * @param code - 要檢查的語言代碼
- */
-export function isValidLanguageCode(code: string): code is LanguageCode {
-  return code in LANGUAGE_MAP
-}

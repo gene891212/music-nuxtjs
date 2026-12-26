@@ -123,18 +123,20 @@ defineExpose({
 <template>
   <ClientOnly>
     <div
-      class="youtube-player-wrapper w-full h-full"
-      :class="props.aspectRatio === '1:1' ? 'is-square' : 'is-wide'"
+      class="youtube-player-wrapper relative w-full h-full overflow-hidden bg-band-b text-ink-secondary"
+      :class="props.aspectRatio === '1:1' ? 'aspect-square' : 'aspect-video'"
     >
-      <div :id="playerContainerId" class="youtube-iframe-host w-full h-full" />
+      <div :id="playerContainerId" class="w-full h-full" />
     </div>
     <template #fallback>
       <div
-        class="youtube-player-fallback w-full h-full flex items-center justify-center"
-        :class="props.aspectRatio === '1:1' ? 'is-square' : 'is-wide'"
+        class="relative w-full h-full overflow-hidden flex items-center justify-center bg-band-b text-ink-secondary"
+        :class="props.aspectRatio === '1:1' ? 'aspect-square' : 'aspect-video'"
       >
         <div class="text-center text-xs font-mono">
-          <div class="fallback-spinner mx-auto mb-3" />
+          <div
+            class="w-6 h-6 mx-auto mb-3 rounded-full border-2 border-rule border-t-accent animate-[spin_0.8s_linear_infinite]"
+          />
           <p>載入播放器中…</p>
         </div>
       </div>
@@ -143,51 +145,11 @@ defineExpose({
 </template>
 
 <style scoped>
-.youtube-player-wrapper,
-.youtube-player-fallback {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: var(--band-b);
-  color: var(--ink-secondary);
-}
-
-.youtube-player-wrapper.is-wide,
-.youtube-player-fallback.is-wide {
-  aspect-ratio: 16 / 9;
-}
-
-.youtube-player-wrapper.is-square,
-.youtube-player-fallback.is-square {
-  aspect-ratio: 1 / 1;
-}
-
-.youtube-iframe-host {
-  width: 100%;
-  height: 100%;
-}
-
 /* 確保 YouTube iframe 緊密貼合容器，避免黑邊滲出 */
 .youtube-player-wrapper :deep(iframe) {
   display: block;
   width: 100%;
   height: 100%;
   border: 0;
-}
-
-.fallback-spinner {
-  width: 24px;
-  height: 24px;
-  border-radius: 9999px;
-  border: 2px solid var(--rule);
-  border-top-color: var(--accent);
-  animation: yt-spin 0.8s linear infinite;
-}
-
-@keyframes yt-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 </style>

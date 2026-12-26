@@ -356,7 +356,6 @@ export const useDatabase = () => {
     updateSong,
     deleteSong,
     createLyrics,
-    addLyrics: createLyrics,
     updateLyrics,
     deleteLyrics,
     getConcerts,
