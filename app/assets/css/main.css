@@ -183,20 +183,6 @@
   font-family: var(--font-mono-ja);
 }
 
-/* Subtle top vertical tonal veil (pure neutral, no radial hue wash) */
-.page-veil {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 480px;
-  pointer-events: none;
-  z-index: 0;
-  background: linear-gradient(180deg, var(--band-b) 0%, transparent 100%);
-  opacity: 0.45;
-  transition: background 0.4s var(--ease-out);
-}
-
 /* Soft inset hairline cover frame (zero dark border-box bleed) */
 .cover-frame {
   position: relative;
@@ -224,6 +210,14 @@
   /* Slight overscan crops 1-3px edge bleed on YouTube Music 1:1 thumbnails */
   transform: scale(1.02);
   transition: opacity 0.18s var(--ease-out);
+}
+
+/* Set by useTheme for the frame the palette swaps in, so every surface changes together */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
