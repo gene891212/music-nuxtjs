@@ -7,6 +7,7 @@
     "build": "nuxt build",
     "build:cf": "cross-env NITRO_PRESET=cloudflare_module nuxt build",
     "dev": "nuxt dev",
+    "tunnel": "cloudflared tunnel run --url http://localhost:3000 --http-host-header localhost:3000 music-dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "preview:cf": "pnpm run build:cf && wrangler dev",

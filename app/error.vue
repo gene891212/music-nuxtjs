@@ -95,7 +95,7 @@ const reload = () => {
 const { themeMode } = useTheme()
 
 useHead({
-  title: () => `${copy.value.heading} - 音帖`,
+  title: () => `${copy.value.heading} - ${SITE_NAME}`,
   meta: [
     {
       name: 'color-scheme',

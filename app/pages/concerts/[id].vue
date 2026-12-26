@@ -632,7 +632,8 @@ watch(concert, () => {
 })
 
 usePageSeo({
-  title: () => (concert.value ? `${concert.value.title} · 現場歌單 - 音帖` : '現場歌單 - 音帖'),
+  title: () =>
+    concert.value ? `${concert.value.title} · 現場歌單 - ${SITE_NAME}` : `現場歌單 - ${SITE_NAME}`,
   description: () => {
     const c = concert.value
     if (!c) return null

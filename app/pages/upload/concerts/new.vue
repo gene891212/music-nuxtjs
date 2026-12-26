@@ -746,6 +746,8 @@ const handleDelete = async () => {
 onMounted(loadData)
 
 useHead({
-  title: computed(() => (isEditMode.value ? '編輯現場歌單 - 音帖' : '新增現場歌單 - 音帖')),
+  title: computed(() =>
+    isEditMode.value ? `編輯現場歌單 - ${SITE_NAME}` : `新增現場歌單 - ${SITE_NAME}`
+  ),
 })
 </script>

@@ -1,9 +1,33 @@
 <template>
   <main class="max-w-[1320px] mx-auto px-4 sm:px-7 pb-16 sm:pb-24">
+    <!-- Editorial Masthead: Site Tagline (H1) & Personal Byline -->
+    <header
+      v-if="!isSearching"
+      class="pt-5 sm:pt-7 pb-4 border-b flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-4"
+      style="border-color: var(--rule)"
+    >
+      <h1
+        class="font-editorial text-lg sm:text-xl font-bold tracking-tight leading-snug"
+        style="color: var(--ink-primary)"
+      >
+        {{ SITE_TAGLINE }}
+      </h1>
+      <p
+        class="text-xs font-mono flex items-center gap-2 flex-wrap"
+        style="color: var(--ink-muted)"
+      >
+        <span>by {{ SITE_AUTHOR }}</span>
+        <span aria-hidden="true">·</span>
+        <span class="tabular-nums">{{ concerts.length }} 場現場</span>
+        <span aria-hidden="true">·</span>
+        <span class="tabular-nums">{{ songs.length }} 首歌</span>
+      </p>
+    </header>
+
     <!-- Hero Section: Blue Period Multi-Angle Mirror Collage -->
     <section
       v-if="!isSearching"
-      class="grid grid-cols-1 lg:grid-cols-[1.18fr_1fr] gap-8 lg:gap-12 items-center py-8 sm:py-12 border-b"
+      class="grid grid-cols-1 lg:grid-cols-[1.18fr_1fr] gap-8 lg:gap-12 items-center pt-7 sm:pt-10 pb-8 sm:pb-12 border-b"
       style="border-color: var(--rule)"
       aria-label="焦點曲目"
     >
@@ -168,13 +192,13 @@
         </div>
 
         <div>
-          <h1
+          <h2
             lang="ja"
             class="font-editorial text-3xl sm:text-4xl font-bold tracking-tight leading-snug line-clamp-2"
             style="color: var(--ink-primary)"
           >
             {{ heroSong.title }}
-          </h1>
+          </h2>
           <p
             v-if="getFirstTranslation(heroSong)"
             class="text-sm mt-1"
@@ -200,14 +224,14 @@
 
       <!-- Empty Fallback Right -->
       <div v-else class="space-y-4">
-        <h1
+        <h2
           class="font-editorial text-3xl sm:text-4xl font-bold tracking-tight leading-snug"
           style="color: var(--ink-primary)"
         >
-          音帖
-        </h1>
+          {{ SITE_NAME }}
+        </h2>
         <p class="text-sm sm:text-base leading-relaxed" style="color: var(--ink-secondary)">
-          收錄日語歌詞、讀音標註與現場巡演紀錄。
+          收錄參加過的現場演出紀錄、日語歌詞與讀音標註。
         </p>
         <div class="pt-1 flex items-center">
           <NuxtLink to="/concerts" class="btn-editorial no-underline"> 現場歌單典藏 </NuxtLink>
@@ -785,10 +809,10 @@ const remainingConcertsCount = computed(() =>
 )
 
 usePageSeo({
-  title: '音帖 · 日語歌詞與現場紀錄',
+  title: `${SITE_NAME} · ${SITE_TAGLINE}`,
 })
 
-// Google 網站名稱：讓搜尋結果顯示「音帖」而不只是網域
+// Google 網站名稱：讓搜尋結果顯示「Live & Loop」而不只是網域
 const siteUrl = String(useRuntimeConfig().public.siteUrl).replace(/\/+$/, '')
 useHead({
   script: [
@@ -798,6 +822,13 @@ useHead({
         '@context': 'https://schema.org',
         '@type': 'WebSite',
         name: SITE_NAME,
+        alternateName: `${SITE_NAME} by ${SITE_AUTHOR}`,
+        description: DEFAULT_DESCRIPTION,
+        author: {
+          '@type': 'Person',
+          name: '謝明',
+          alternateName: SITE_AUTHOR,
+        },
         url: `${siteUrl}/`,
         inLanguage: 'zh-Hant',
       }),

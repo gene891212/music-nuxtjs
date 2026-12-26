@@ -710,6 +710,6 @@ onMounted(async () => {
 })
 
 useHead({
-  title: '版本標題與授權速管 - 音帖',
+  title: `版本標題與授權速管 - ${SITE_NAME}`,
 })
 </script>

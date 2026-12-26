@@ -1544,6 +1544,6 @@ onMounted(async () => {
 })
 
 useHead({
-  title: '多版本歌詞編輯器 - 音帖',
+  title: `多版本歌詞編輯器 - ${SITE_NAME}`,
 })
 </script>

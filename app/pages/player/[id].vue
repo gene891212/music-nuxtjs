@@ -954,8 +954,8 @@ watch(
 usePageSeo({
   title: () =>
     currentSongData.value
-      ? `${currentSongData.value.title}${currentSongData.value.artist ? ` · ${currentSongData.value.artist}` : ''} — 音帖`
-      : '音帖 — 雙語歌詞播放器',
+      ? `${currentSongData.value.title}${currentSongData.value.artist ? ` · ${currentSongData.value.artist}` : ''} — ${SITE_NAME}`
+      : `${SITE_NAME} — 雙語歌詞播放器`,
   description: () => {
     const song = currentSongData.value
     if (!song) return null

@@ -30,7 +30,9 @@
             <span class="flex-1 h-6 rounded-[1px]" style="background: var(--accent)" />
             <span class="flex-1 h-5 rounded-[1px]" style="background: var(--ink-muted); opacity: 0.45" />
           </span>
-          <span class="font-editorial text-xs" style="color: var(--ink-muted)">音帖</span>
+          <span class="font-editorial text-xs" style="color: var(--ink-muted)">
+            {{ SITE_NAME }}
+          </span>
         </div>
       </div>
 

@@ -38,13 +38,13 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: 'zh-Hant',
       },
-      title: '音帖 · 日語歌詞與現場紀錄',
+      title: 'Live & Loop · 走過的現場，反覆聽著的歌',
       meta: [
         {
           name: 'color-scheme',
           content: 'light dark',
         },
-        { property: 'og:site_name', content: '音帖' },
+        { property: 'og:site_name', content: 'Live & Loop' },
         { property: 'og:locale', content: 'zh_TW' },
       ],
       link: [

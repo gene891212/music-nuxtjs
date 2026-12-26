@@ -22,7 +22,9 @@
             style="background-color: var(--ink-secondary); opacity: 0.45"
           />
         </span>
-        <span class="font-editorial font-bold text-base tracking-[0.04em]">音帖</span>
+        <span class="font-editorial font-bold text-base tracking-[0.01em] whitespace-nowrap">
+          {{ SITE_NAME }}
+        </span>
       </NuxtLink>
 
       <!-- Desktop Center Editorial Search -->

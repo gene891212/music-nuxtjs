@@ -59,3 +59,26 @@
 - **延伸考量**：
   - 屆時可評估搭配 View Transitions API，讓還原後的封面自然過場銜接到播放頁的影片／封面區域。
   - 需尊重 `prefers-reduced-motion: reduce`（啟用減少動態時直接跳轉，不延遲導覽），並留意延遲時間需夠短以免影響操作俐落感。
+
+---
+
+## 四、品牌識別、個人足跡與 SEO 規劃
+
+### 1. 全站頁尾（Footer / Colophon）
+
+- **關聯檔案**：`app/app.vue`（預計新增共用 `AppFooter.vue`）
+- **想法**：以獨立刊物／實體場刊版權頁的克制風格，在全站最底端補上細線收束的頁尾，留下站主署名與個人存在感。
+- **待討論內容**：
+  - 署名形式（英文名／ID／筆名）與一句話網站定位。
+  - 是否放入外部個人連結（GitHub / Threads / IG 等）或獨立的「關於音帖（`/about`）」頁面入口。
+  - 是否補上簡短的版權與歌詞／影片來源註記。
+
+### 2. 首頁 Hero 標語與標題層級（已初版上線，可持續微調）
+
+- **關聯檔案**：`app/pages/index.vue`、`app/composables/usePageSeo.ts`、`nuxt.config.ts`
+- **已完成**：站名改為 `Live & Loop`、首頁加入刊頭列（`<h1>` 標語「走過的現場，反覆聽著的歌」＋右側 `by Hsiehmin` 與場次／曲數統計），焦點曲目歌名改為 `<h2>` 並同步更新全站 `SITE_NAME` 與 JSON-LD 作者資訊。
+
+### 3. SEO 基礎設施與個人記憶延伸（後續評估）
+
+- **SEO 補齊**：全站動態 `useSeoMeta`（`description`、`og:*`、封面分享圖）、`robots.txt` 排除 `/upload`、動態 `sitemap.xml`、JSON-LD（`WebSite` / `MusicRecording` / `MusicEvent`）。
+- **個人記憶延伸想法**：演出場刊的散場手記與曲序眉批、單曲播放頁自動串連「曾在哪場演出現場聽過」的紀念足跡、以及私心收錄曲的簡短聽歌筆記。

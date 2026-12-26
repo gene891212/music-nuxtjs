@@ -168,7 +168,7 @@ const resetFilters = () => {
 }
 
 usePageSeo({
-  title: '現場歌單典藏 - 音帖',
+  title: `現場歌單典藏 - ${SITE_NAME}`,
   description: '日本歌手演唱會的現場歌單紀錄：日期、場地與完整曲目，每首歌都能連到歌詞與翻譯。',
 })
 </script>

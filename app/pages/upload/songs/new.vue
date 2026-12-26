@@ -656,6 +656,6 @@ onBeforeUnmount(() => {
 })
 
 useHead({
-  title: computed(() => (isEditMode.value ? '編輯歌曲 - 音帖' : '新增歌曲 - 音帖')),
+  title: computed(() => (isEditMode.value ? `編輯歌曲 - ${SITE_NAME}` : `新增歌曲 - ${SITE_NAME}`)),
 })
 </script>

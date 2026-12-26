@@ -225,7 +225,7 @@ const resetFilters = () => {
 }
 
 usePageSeo({
-  title: '曲庫 · 音帖',
-  description: '依歌手瀏覽音帖收錄的日文歌曲，每首附原文歌詞、中文翻譯與 YouTube 逐句同步播放。',
+  title: `曲庫 · ${SITE_NAME}`,
+  description: `依歌手瀏覽 ${SITE_NAME} 收錄的日文歌曲，每首附原文歌詞、中文翻譯與 YouTube 逐句同步播放。`,
 })
 </script>

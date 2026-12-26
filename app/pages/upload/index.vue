@@ -19,7 +19,7 @@
             class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight pt-1"
             style="color: var(--ink-primary)"
           >
-            音帖管理工作台
+            {{ SITE_NAME }} 管理工作台
           </h1>
           <p class="text-sm" style="color: var(--ink-secondary)">
             管理曲庫作品、多版本雙語歌詞、現場歌單票券與管理員認證金鑰。
@@ -537,7 +537,7 @@ onMounted(() => {
 })
 
 useHead({
-  title: '管理工作台 - 音帖',
+  title: `管理工作台 - ${SITE_NAME}`,
 })
 </script>
 

@@ -1,8 +1,10 @@
 import type { MaybeRefOrGetter } from 'vue'
 
-export const SITE_NAME = '音帖'
+export const SITE_NAME = 'Live & Loop'
+export const SITE_TAGLINE = '走過的現場，反覆聽著的歌'
+export const SITE_AUTHOR = 'Hsiehmin'
 export const DEFAULT_DESCRIPTION =
-  '音帖收錄日文歌曲的雙語歌詞：假名注音、中文翻譯與逐句時間軸，搭配 YouTube 同步播放，並整理演唱會現場歌單。'
+  '走過的現場，反覆聽著的歌。謝明（Hsiehmin）的個人演唱會紀錄與日語歌單，收錄參加過的現場曲序、觀演心情，以及附假名注音與中文翻譯的雙語同步歌詞。'
 
 interface PageSeoOptions {
   title: MaybeRefOrGetter<string>
