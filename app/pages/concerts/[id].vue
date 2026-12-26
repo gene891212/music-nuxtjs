@@ -1,34 +1,33 @@
 <template>
-  <UiPage
-    ref="pageRootRef"
-    width="wide"
-    class="concert-stage-page min-h-screen overflow-x-clip bg-canvas text-ink"
-  >
+  <UiPage ref="pageRootRef" width="wide" class="min-h-screen bg-canvas text-ink">
     <UiAsyncState v-if="pending" state="loading" title="載入現場歌單中…" size="page" />
 
     <!-- Concert Content；找不到演出時由 app/error.vue 顯示 -->
     <!-- Mobile (< sm): centered stage header · Tablet (sm–lg): horizontal masthead · Desktop (lg+): 300px sticky sidebar -->
+    <!-- The sidebar never outgrows the viewport: the poster shrinks first; very short screens scroll the column.
+         will-change gives it its own layer, or iPadOS lets it lag behind the scroll and jitter -->
     <article
       v-else-if="concert"
       class="flex flex-col lg:grid lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start lg:gap-x-10"
     >
       <header
-        class="flex min-w-0 flex-col gap-5 max-sm:pb-5 sm:max-lg:flex-row sm:max-lg:items-start sm:max-lg:gap-6 sm:max-lg:pb-6 lg:sticky lg:top-20 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+        :style="lockedViewportStyle"
+        class="flex min-w-0 flex-col gap-5 max-sm:pb-5 sm:max-lg:flex-row sm:max-lg:items-start sm:max-lg:gap-6 sm:max-lg:pb-6 lg:sticky lg:will-change-transform lg:top-[97px] lg:max-h-[calc(min(100svh,var(--locked-vh,100svh))-7.5rem)] lg:[@media(max-height:640px)]:overflow-y-auto lg:col-start-1 lg:row-span-2 lg:row-start-1"
       >
         <div
           v-if="validCoverUrl"
-          class="poster-frame relative shrink-0 overflow-hidden rounded-card bg-band-b max-sm:mx-auto max-sm:w-fit max-sm:max-w-full sm:max-lg:h-[180px] sm:max-lg:w-fit sm:max-lg:min-w-20 sm:max-lg:max-w-[min(320px,42%)] lg:w-full"
+          class="poster-frame relative shrink-0 overflow-hidden rounded-card bg-band-b max-sm:mx-auto max-sm:w-fit max-sm:max-w-full sm:max-lg:h-[180px] sm:max-lg:w-fit sm:max-lg:min-w-20 sm:max-lg:max-w-[min(320px,42%)] lg:contents lg:after:hidden"
         >
           <img
             :src="validCoverUrl"
             :alt="concert.title"
-            class="block object-cover max-sm:max-h-[288px] max-sm:max-w-full max-sm:object-contain sm:max-lg:h-full sm:max-lg:max-w-full lg:max-h-[452px] lg:w-full"
+            class="block object-cover max-sm:max-h-[288px] max-sm:max-w-full max-sm:object-contain sm:max-lg:h-full sm:max-lg:max-w-full lg:max-h-[452px] lg:min-h-[150px] lg:self-center lg:rounded-card lg:outline lg:outline-1 lg:-outline-offset-1 lg:outline-[color:var(--cover-edge)]"
             @error="coverLoadFailed = true"
           />
         </div>
 
         <div
-          class="min-w-0 space-y-4 max-sm:mx-auto max-sm:w-full max-sm:max-w-[340px] max-sm:text-center sm:max-lg:flex-1"
+          class="min-w-0 space-y-4 max-sm:mx-auto max-sm:w-full max-sm:max-w-[340px] max-sm:text-center sm:max-lg:flex-1 lg:shrink-0"
         >
           <div class="space-y-2.5">
             <h1
@@ -327,6 +326,18 @@ const activeSongId = ref<number | null>(null)
 const coverLoadFailed = ref(false)
 
 const mirrorStageRef = ref<HTMLElement | null>(null)
+// Touch browsers resize the viewport when the URL bar folds while scrolling, and some (Chrome on iOS)
+// change svh too. Keep the first height so the poster does not jump; rotation changes the width.
+const { width: windowWidth } = useWindowSize()
+const lockedViewportStyle = ref<Record<string, string>>()
+const lockViewportHeight = () => {
+  lockedViewportStyle.value = window.matchMedia('(pointer: coarse)').matches
+    ? { '--locked-vh': `${window.innerHeight}px` }
+    : undefined
+}
+onMounted(lockViewportHeight)
+watch(windowWidth, lockViewportHeight, { flush: 'post' })
+
 const { width: mirrorStageWidth, height: mirrorStageHeight } = useElementSize(mirrorStageRef)
 
 const { getThumbUrl, advanceThumbFallback, handleThumbLoad, repairBrokenThumbnails } =
