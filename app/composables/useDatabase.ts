@@ -236,12 +236,6 @@ export const useDatabase = () => {
     return await $fetch<SongListRecord[]>('/api/songs')
   }
 
-  const searchSongs = async (keyword: string): Promise<SongListRecord[]> => {
-    return await $fetch<SongListRecord[]>('/api/songs', {
-      query: keyword.trim() ? { q: keyword.trim() } : undefined,
-    })
-  }
-
   const getSongById = async (songId: number): Promise<SongDetailRecord> => {
     return await $fetch<SongDetailRecord>(`/api/songs/${songId}`)
   }
@@ -351,7 +345,6 @@ export const useDatabase = () => {
   return {
     getSongs,
     getSongById,
-    searchSongs,
     createSong,
     updateSong,
     deleteSong,

@@ -2,7 +2,6 @@
   <UiPage width="wide" class="space-y-12 sm:space-y-16">
     <!-- Editorial Masthead: Site Tagline (H1) & Personal Byline -->
     <header
-      v-if="!isSearching"
       class="-mt-3 pb-4 border-b border-rule flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-4"
     >
       <h1 class="font-editorial text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
@@ -19,7 +18,6 @@
 
     <!-- Hero Section: Blue Period Multi-Angle Mirror Collage -->
     <section
-      v-if="!isSearching"
       class="!mt-7 sm:!mt-10 grid grid-cols-1 lg:grid-cols-[1.18fr_1fr] gap-8 lg:gap-12 items-center"
       aria-label="焦點曲目"
     >
@@ -225,7 +223,7 @@
     </section>
 
     <!-- Live Setlists Section (Method 05 Commemorative Tickets) -->
-    <section v-if="!isSearching" class="space-y-5" aria-label="現場巡演歌單">
+    <section class="space-y-5" aria-label="現場巡演歌單">
       <div class="flex flex-wrap items-end justify-between gap-3 border-b pb-3 border-rule">
         <div class="flex items-baseline gap-3">
           <h2 class="font-editorial text-xl font-bold text-ink">現場歌單</h2>
@@ -301,16 +299,7 @@
         </div>
       </div>
 
-      <!-- Empty Search / Catalog State -->
-      <UiAsyncState
-        v-else
-        state="empty"
-        :message="songs.length === 0 ? '曲庫目前尚無歌曲紀錄' : '找不到符合條件的歌曲'"
-      >
-        <template v-if="songs.length > 0" #actions>
-          <UiButton @click="resetFilters">清除篩選條件</UiButton>
-        </template>
-      </UiAsyncState>
+      <UiAsyncState v-else state="empty" message="曲庫目前尚無歌曲紀錄" />
     </section>
   </UiPage>
 </template>
@@ -343,11 +332,9 @@ const { data: homeData } = await useAsyncData('home-data', () =>
 const songs = computed<SongListRecord[]>(() => homeData.value?.[0] ?? [])
 const concerts = computed<ConcertRecord[]>(() => homeData.value?.[1] ?? [])
 
-const { searchQuery } = useSongSearch()
 const selectedArtist = ref('ALL')
 const heroIndex = ref(0)
 const mirrorPointerX = ref('0')
-const isSearching = computed(() => searchQuery.value.trim().length > 0)
 
 const heroFrameRef = ref<HTMLElement | null>(null)
 const { getThumbUrl, advanceThumbFallback, handleThumbLoad, repairBrokenThumbnails } =
@@ -699,31 +686,9 @@ const artistOptions = computed(() => {
   return Array.from(counts.entries()).map(([name, count]) => ({ name, count }))
 })
 
-const matchesSongQuery = (song: SongListRecord, query: string): boolean => {
-  const q = query.trim().toLowerCase()
-  if (!q) return true
-  const haystack = [
-    song.title,
-    song.title_ruby,
-    song.artist,
-    song.album_title,
-    ...(song.aliases ?? []),
-    ...Object.values(song.translated_titles ?? {}),
-  ]
-    .filter((v): v is string => typeof v === 'string' && v.length > 0)
-    .join(' ')
-    .toLowerCase()
-  return haystack.includes(q)
-}
-
 const filteredSongs = computed<SongListRecord[]>(() => {
-  return songs.value.filter(song => {
-    if (selectedArtist.value !== 'ALL') {
-      const artistName = song.artist?.trim() || '未知歌手'
-      if (artistName !== selectedArtist.value) return false
-    }
-    return matchesSongQuery(song, searchQuery.value)
-  })
+  if (selectedArtist.value === 'ALL') return songs.value
+  return songs.value.filter(song => (song.artist?.trim() || '未知歌手') === selectedArtist.value)
 })
 
 const INITIAL_SONGS_COUNT = 30
@@ -739,15 +704,9 @@ const loadMoreSongs = () => {
   visibleCount.value += LOAD_MORE_STEP
 }
 
-watch([searchQuery, selectedArtist], () => {
+watch(selectedArtist, () => {
   visibleCount.value = INITIAL_SONGS_COUNT
 })
-
-const resetFilters = () => {
-  searchQuery.value = ''
-  selectedArtist.value = 'ALL'
-  visibleCount.value = INITIAL_SONGS_COUNT
-}
 
 const RECENT_CONCERTS_COUNT = 5
 const recentConcerts = computed<ConcertRecord[]>(() =>

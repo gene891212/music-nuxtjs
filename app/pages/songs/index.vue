@@ -75,68 +75,42 @@ const sortOptions: Array<{ value: SortKey; label: string }> = [
 
 const route = useRoute()
 const router = useRouter()
-const { getSongs, searchSongs } = useDatabase()
+const { getSongs } = useDatabase()
 const { searchQuery } = useSongSearch()
 
 const { data: songsData } = await useAsyncData('songs-catalog', () => getSongs())
 
 const allSongs = computed<SongListRecord[]>(() => songsData.value ?? [])
-const serverSearchResults = ref<SongListRecord[] | null>(null)
 const selectedArtist = ref('ALL')
 const sortBy = ref<SortKey>('newest')
 const layoutMode = ref<LayoutMode>('masonry')
 
-watch(
-  () => route.query.q,
-  q => {
-    if (typeof q === 'string') {
-      searchQuery.value = q
-    }
-  },
-  { immediate: true }
-)
+// The search box and ?q= mirror each other, so reload and Back bring the same results back
+const queryFromUrl = () => (typeof route.query.q === 'string' ? route.query.q : '')
+let syncedQuery = queryFromUrl()
+let syncTimer: ReturnType<typeof setTimeout> | null = null
 
-let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null
-let latestSearchToken = 0
+searchQuery.value = syncedQuery
+
+watch(queryFromUrl, q => {
+  if (q === syncedQuery) return
+  syncedQuery = q
+  searchQuery.value = q
+})
 
 watch(searchQuery, value => {
-  if (searchDebounceTimer) {
-    clearTimeout(searchDebounceTimer)
-  }
-
-  const trimmed = value.trim()
-
-  // Once the search is cleared or edited, drop the old ?q= so a reload does not bring it back
-  const { q, ...otherQuery } = route.query
-  if (typeof q === 'string' && q.trim() !== trimmed) {
-    router.replace({ query: otherQuery })
-  }
-
-  if (!trimmed) {
-    latestSearchToken++
-    serverSearchResults.value = null
-    return
-  }
-
-  const token = ++latestSearchToken
-  searchDebounceTimer = setTimeout(async () => {
-    try {
-      const results = await searchSongs(trimmed)
-      if (token === latestSearchToken) {
-        serverSearchResults.value = results
-      }
-    } catch {
-      if (token === latestSearchToken) {
-        serverSearchResults.value = null
-      }
-    }
-  }, 220)
+  if (syncTimer) clearTimeout(syncTimer)
+  syncTimer = setTimeout(() => {
+    const q = value.trim()
+    // Leaving the page also empties the box; the next page's URL is not ours to touch
+    if (q === syncedQuery || router.currentRoute.value.path !== '/songs') return
+    syncedQuery = q
+    router.replace({ query: { ...route.query, q: q || undefined } })
+  }, 200)
 })
 
 onBeforeUnmount(() => {
-  if (searchDebounceTimer) {
-    clearTimeout(searchDebounceTimer)
-  }
+  if (syncTimer) clearTimeout(syncTimer)
 })
 
 const matchesLocalQuery = (song: SongListRecord, query: string): boolean => {
@@ -158,12 +132,7 @@ const matchesLocalQuery = (song: SongListRecord, query: string): boolean => {
 
 const baseSongs = computed<SongListRecord[]>(() => {
   const trimmed = searchQuery.value.trim()
-  if (!trimmed) {
-    return allSongs.value
-  }
-  if (serverSearchResults.value !== null) {
-    return serverSearchResults.value
-  }
+  if (!trimmed) return allSongs.value
   return allSongs.value.filter(song => matchesLocalQuery(song, trimmed))
 })
 

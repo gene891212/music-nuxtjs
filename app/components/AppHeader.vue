@@ -182,18 +182,20 @@ const cancelMobileSearch = async () => {
   mobileSearchButtonRef.value?.focus()
 }
 
-// Opening a result or any other page puts the normal header back
+// Opening a result or any other page puts the normal header back; search text only lives on /songs
 watch(
   () => route.path,
-  () => {
+  path => {
     mobileSearchOpen.value = false
+    if (path !== '/songs') clearSearch()
   }
 )
 
 const handleSearchSubmit = () => {
   const trimmed = searchQuery.value.trim()
   mobileSearchOpen.value = false
-  if (route.path !== '/' && route.path !== '/songs') {
+  // /songs already filters while typing; everywhere else Enter opens the results there
+  if (route.path !== '/songs') {
     router.push({
       path: '/songs',
       query: trimmed ? { q: trimmed } : undefined,
