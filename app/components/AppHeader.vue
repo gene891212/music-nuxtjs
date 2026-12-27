@@ -1,6 +1,7 @@
 <template>
   <header
-    class="sticky top-0 z-header border-b backdrop-blur-md transition-colors bg-bar border-rule"
+    class="sticky top-0 z-header border-b backdrop-blur-md transition-colors bg-bar"
+    :class="isScrolled ? 'border-rule' : 'border-transparent'"
   >
     <div
       class="max-w-[1320px] mx-auto px-4 sm:px-7 h-14 flex items-center justify-between md:grid md:grid-cols-[180px_1fr_auto] gap-3 max-[359px]:gap-2 sm:gap-5"
@@ -159,6 +160,23 @@ const { searchQuery, clearSearch } = useSongSearch()
 const mobileSearchOpen = ref(false)
 const mobileInputRef = ref<HTMLInputElement | null>(null)
 const mobileSearchButtonRef = ref<HTMLButtonElement | null>(null)
+
+// The bottom rule only shows once the page has scrolled under the header.
+// The border itself is always there, so the header height never changes.
+const isScrolled = ref(false)
+
+const updateScrolled = () => {
+  isScrolled.value = window.scrollY > 0
+}
+
+onMounted(() => {
+  updateScrolled()
+  window.addEventListener('scroll', updateScrolled, { passive: true })
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', updateScrolled)
+})
 
 const isSongsActive = computed(
   () => route.path.startsWith('/songs') || route.path.startsWith('/player')

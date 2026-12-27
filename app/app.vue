@@ -1,15 +1,21 @@
 <template>
-  <div class="relative min-h-svh overflow-x-clip">
+  <div class="relative flex min-h-svh flex-col overflow-x-clip">
     <NuxtRouteAnnouncer />
     <AppHeader />
-    <div class="relative z-[2]">
+    <!-- Grows, so the footer sits at the bottom of the viewport on short pages -->
+    <div class="relative z-[2] flex-1">
       <NuxtPage />
     </div>
+    <AppFooter v-if="showFooter" />
   </div>
 </template>
 
 <script setup lang="ts">
+const route = useRoute()
 const { themeMode } = useTheme()
+
+// The player fills the viewport and has no footer
+const showFooter = computed(() => !route.path.startsWith('/player/'))
 
 useHead({
   meta: [
