@@ -1258,12 +1258,9 @@ const onWindowMobileBrowse = (event: Event) => {
 
 const onWindowScroll = () => {
   if (performance.now() < autoScrollUntil) return
-  if (isMobile.value) {
-    if (mobileTab.value !== 'lyrics') return
-    markManualBrowse()
-  } else if (window.innerHeight <= 680) {
-    markManualBrowse()
-  }
+  // On desktop the page never scrolls; the lyrics column reports its own scrolling
+  if (!isMobile.value || mobileTab.value !== 'lyrics') return
+  markManualBrowse()
 }
 
 const onMobileQueryChange = () => {
@@ -2886,7 +2883,7 @@ onBeforeUnmount(() => {
 }
 
 /* Full-screen split layout: the page itself never moves, not even the iPadOS rubber band */
-@media (min-width: 1024px) and (min-height: 681px) {
+@media (min-width: 1024px) {
   :global(html:has(.player-shell)) {
     overscroll-behavior: none;
   }
@@ -2912,34 +2909,6 @@ onBeforeUnmount(() => {
   .sync-panel {
     top: calc(100% + 8px);
     bottom: auto;
-  }
-}
-
-/* Short Desktop Windows (e.g. split screen laptops < 680px tall): allow natural page scroll */
-@media (min-width: 1024px) and (max-height: 680px) {
-  .player-shell {
-    height: auto;
-    min-height: calc(100dvh - 57px);
-    overflow: visible;
-  }
-
-  .page-wrap,
-  .player-grid {
-    overflow: visible;
-    height: auto;
-  }
-
-  .media-column,
-  .lyrics-room {
-    overflow: visible;
-  }
-
-  .return-to-active-wrap {
-    position: sticky;
-    left: auto;
-    right: auto;
-    bottom: 16px;
-    margin-top: -48px;
   }
 }
 
