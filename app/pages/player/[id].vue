@@ -1060,12 +1060,7 @@ const getVersionOptionLabel = (v: LyricVersionRecord): string => {
 }
 
 const formatConcertTitle = (concert: SongConcertRef): string => {
-  const title = concert.title.trim()
-  const artist = (concert.artist || currentSongData.value?.artist || '').trim()
-  if (!artist) return title
-  const escaped = artist.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const stripped = title.replace(new RegExp(`^${escaped}[\\s·・\\-–—:/]+`, 'i'), '').trim()
-  return stripped || title
+  return stripConcertArtist(concert.title, concert.artist || currentSongData.value?.artist)
 }
 
 const isHttpUrl = (value: string | null | undefined) => {
