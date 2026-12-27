@@ -1,28 +1,20 @@
 <template>
   <UiPage width="wide" class="space-y-12 sm:space-y-16">
-    <!-- Editorial Masthead: Site Tagline (H1) & Personal Byline -->
-    <header
-      class="-mt-3 pb-4 border-b border-rule flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-4"
-    >
-      <h1 class="font-editorial text-lg sm:text-xl font-bold tracking-tight leading-snug text-ink">
-        {{ SITE_TAGLINE }}
-      </h1>
-      <p class="text-xs font-mono flex items-center gap-2 flex-wrap text-ink-muted">
-        <span>by {{ SITE_AUTHOR }}</span>
-        <span aria-hidden="true">·</span>
-        <span class="tabular-nums">{{ concerts.length }} 場現場</span>
-        <span aria-hidden="true">·</span>
-        <span class="tabular-nums">{{ songs.length }} 首歌</span>
-      </p>
-    </header>
-
     <!-- Hero Section: Blue Period Multi-Angle Mirror Collage -->
     <section
-      class="!mt-7 sm:!mt-10 grid grid-cols-1 lg:grid-cols-[1.18fr_1fr] gap-8 lg:gap-12 items-center"
+      class="grid grid-cols-1 lg:grid-cols-[1.18fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-12"
       aria-label="焦點曲目"
     >
+      <!-- Site tagline (H1): above the cover, or above the song title from lg up -->
+      <h1
+        class="hero-tagline -mt-4 sm:-mt-3 lg:mt-0 mb-5 sm:mb-10 lg:mb-9 lg:pt-2 xl:pt-14 lg:col-start-2 font-editorial text-[1.8rem] lg:text-[clamp(1.75rem,2.75vw,2.35rem)] font-bold tracking-tight leading-tight text-ink"
+        :style="{ '--tagline-length': SITE_TAGLINE.length }"
+      >
+        <span v-for="part in taglineParts" :key="part">{{ part }}</span>
+      </h1>
+
       <!-- Left: Mirror Artwork Frame (Fixed 16:9 Stage) -->
-      <div>
+      <div class="max-lg:mb-8 lg:col-start-1 lg:row-start-1 lg:row-span-2">
         <div
           v-if="heroSong && heroCoverSrc"
           ref="heroFrameRef"
@@ -160,46 +152,50 @@
         </div>
       </div>
 
-      <!-- Right: Featured Track Editorial Focus -->
-      <div v-if="heroSong" class="space-y-4">
-        <div class="flex items-center gap-2 text-xs">
-          <span class="font-mono text-accent">
-            {{ String(heroIndex + 1).padStart(2, '0') }} /
-            {{ String(heroPool.length).padStart(2, '0') }}
-          </span>
-          <span class="h-px w-6 bg-rule-strong" />
-          <span class="text-ink-secondary" :lang="heroSong.artist ? 'ja' : undefined">
-            {{ heroSong.artist || '未知歌手' }}
-          </span>
-        </div>
-
-        <div>
-          <h2
-            lang="ja"
-            class="font-editorial text-3xl sm:text-4xl font-bold tracking-tight leading-snug line-clamp-2 text-ink"
-          >
-            {{ heroSong.title }}
-          </h2>
-          <p v-if="getFirstTranslation(heroSong)" class="text-sm mt-1 text-ink-secondary">
-            {{ getFirstTranslation(heroSong) }}
-          </p>
-        </div>
+      <!-- Right: the song (title, artist, credits), then the concert it was heard at -->
+      <div v-if="heroSong" class="lg:col-start-2">
+        <h2
+          lang="ja"
+          class="font-editorial text-2xl font-bold tracking-tight leading-snug line-clamp-2 text-ink"
+        >
+          {{ heroSong.title }}
+        </h2>
+        <p v-if="getFirstTranslation(heroSong)" class="text-sm mt-1 text-ink-secondary">
+          {{ getFirstTranslation(heroSong) }}
+        </p>
+        <p class="mt-1.5 text-base font-medium text-ink" :lang="heroSong.artist ? 'ja' : undefined">
+          {{ heroSong.artist || '未知歌手' }}
+        </p>
 
         <dl
           v-if="heroCredits.length > 0"
-          class="m-0 flex flex-wrap items-baseline gap-x-4 gap-y-2 text-sm leading-normal"
+          class="mt-1.5 mb-0 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-ink-muted"
         >
           <div
             v-for="item in heroCredits"
             :key="item.label"
-            class="inline-flex items-baseline gap-2"
+            class="inline-flex items-baseline gap-1.5"
           >
-            <dt class="font-normal text-ink-muted">{{ item.label }}</dt>
+            <dt>{{ item.label }}</dt>
             <dd lang="ja" class="m-0 font-medium text-ink-secondary">{{ item.value }}</dd>
           </div>
         </dl>
 
-        <div class="pt-1 flex items-center">
+        <NuxtLink
+          v-if="heroConcert"
+          :to="`/concerts/${heroConcert.id}`"
+          class="mt-7 flex w-fit max-w-full flex-col items-start justify-center gap-1 no-underline hover:underline underline-offset-4 text-ink [@media(pointer:coarse)]:min-h-[44px]"
+          :title="heroConcert.title"
+        >
+          <span class="font-mono text-xs tabular-nums text-accent">{{
+            heroConcert.concert_date
+          }}</span>
+          <span lang="ja" class="line-clamp-2 text-balance text-sm leading-normal">{{
+            keepYearRange(heroConcert.title)
+          }}</span>
+        </NuxtLink>
+
+        <div class="mt-6 flex items-center">
           <UiButton variant="primary" :to="`/player/${heroSong.id}`" class="no-underline">
             播放與歌詞 ↗
           </UiButton>
@@ -207,10 +203,8 @@
       </div>
 
       <!-- Empty Fallback Right -->
-      <div v-else class="space-y-4">
-        <h2
-          class="font-editorial text-3xl sm:text-4xl font-bold tracking-tight leading-snug text-ink"
-        >
+      <div v-else class="space-y-4 lg:col-start-2">
+        <h2 class="font-editorial text-2xl font-bold tracking-tight leading-snug text-ink">
           {{ SITE_NAME }}
         </h2>
         <p class="text-sm sm:text-base leading-relaxed text-ink-secondary">
@@ -224,9 +218,9 @@
 
     <!-- Live Setlists Section (Method 05 Commemorative Tickets) -->
     <section class="space-y-5" aria-label="現場巡演歌單">
-      <div class="flex flex-wrap items-end justify-between gap-3 border-b pb-3 border-rule">
+      <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="flex items-baseline gap-3">
-          <h2 class="font-editorial text-xl font-bold text-ink">現場歌單</h2>
+          <h2 class="font-editorial text-[1.375rem] sm:text-2xl font-bold text-ink">現場歌單</h2>
         </div>
       </div>
 
@@ -266,9 +260,9 @@
 
     <!-- Curated Songs Grid -->
     <section class="space-y-5" aria-label="精選曲庫">
-      <div class="flex flex-wrap items-end justify-between gap-3 border-b pb-3 border-rule">
+      <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="flex items-baseline gap-3">
-          <h2 class="font-editorial text-xl font-bold text-ink">精選曲目</h2>
+          <h2 class="font-editorial text-[1.375rem] sm:text-2xl font-bold text-ink">精選曲目</h2>
         </div>
 
         <NuxtLink
@@ -306,7 +300,7 @@
 
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
-import type { ConcertRecord, SongListRecord } from '~/composables/useDatabase'
+import type { ConcertRecord, FeaturedSongRef, SongListRecord } from '~/composables/useDatabase'
 
 interface MirrorStrip {
   l: number
@@ -323,14 +317,15 @@ interface MirrorStrip {
   sheenV: string
 }
 
-const { getSongs, getConcerts } = useDatabase()
+const { getSongs, getConcerts, getFeatured } = useDatabase()
 
 const { data: homeData } = await useAsyncData('home-data', () =>
-  Promise.all([getSongs(), getConcerts()])
+  Promise.all([getSongs(), getConcerts(), getFeatured()])
 )
 
 const songs = computed<SongListRecord[]>(() => homeData.value?.[0] ?? [])
 const concerts = computed<ConcertRecord[]>(() => homeData.value?.[1] ?? [])
+const featured = computed<FeaturedSongRef[]>(() => homeData.value?.[2] ?? [])
 
 const selectedArtist = ref('ALL')
 const heroIndex = ref(0)
@@ -346,7 +341,11 @@ const getFirstTranslation = (song: SongListRecord): string => {
 }
 
 const heroPool = computed<SongListRecord[]>(() => {
-  if (songs.value.length === 0) return []
+  const songById = new Map(songs.value.map(s => [s.id, s]))
+  const fromConcerts = featured.value.flatMap(f => songById.get(f.song_id) ?? [])
+  if (fromConcerts.length > 0) return fromConcerts
+
+  // 還沒有可用的演唱會歌單時，退回最新收錄
   const withLyrics = songs.value.filter(s => s.has_lyrics)
   const withoutLyrics = songs.value.filter(s => !s.has_lyrics)
   return [...withLyrics, ...withoutLyrics].slice(0, 5)
@@ -356,6 +355,10 @@ const heroSong = computed<SongListRecord | null>(() => {
   if (heroPool.value.length === 0) return null
   return heroPool.value[heroIndex.value % heroPool.value.length] ?? null
 })
+
+const heroConcert = computed(
+  () => featured.value.find(f => f.song_id === heroSong.value?.id)?.concert ?? null
+)
 
 const heroCoverSrc = computed<string>(() => {
   const vid = heroSong.value?.youtube_video_id
@@ -662,6 +665,9 @@ const generateOrganicMirrorStrips = (seed: number): MirrorStrip[] => {
   })
 }
 
+// "2026-2027" must not break across lines at its hyphen
+const keepYearRange = (title: string) => title.replace(/(\d)-(?=\d)/g, '$1\u2011')
+
 const heroCredits = computed<Array<{ label: string; value: string }>>(() => {
   const s = heroSong.value
   if (!s) return []
@@ -716,6 +722,12 @@ const remainingConcertsCount = computed(() =>
   Math.max(0, concerts.value.length - recentConcerts.value.length)
 )
 
+// Split after the comma, the only place the tagline may wrap
+const taglineBreak = SITE_TAGLINE.indexOf('，') + 1
+const taglineParts = [SITE_TAGLINE.slice(0, taglineBreak), SITE_TAGLINE.slice(taglineBreak)].filter(
+  Boolean
+)
+
 usePageSeo({
   title: `${SITE_NAME} · ${SITE_TAGLINE}`,
 })
@@ -746,6 +758,24 @@ useHead({
 </script>
 
 <style scoped>
+.hero-tagline span {
+  display: inline-block;
+}
+
+/* Phones: one line while the tagline fits, otherwise the second half goes to the right edge
+   of its own line. The width test is about one em per character. */
+@media (max-width: 639.98px) {
+  .hero-tagline {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .hero-tagline span + span {
+    min-width: clamp(0px, (var(--tagline-length) * 1em - 100%) * 999, 100%);
+    text-align: right;
+  }
+}
+
 /* Blue Period multi-angle mirror hero (moved from main.css) */
 .hero-mirror {
   position: relative;

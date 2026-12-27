@@ -146,6 +146,11 @@ export interface ConcertRecord {
   preview_songs?: ConcertLinkedSong[]
 }
 
+export interface FeaturedSongRef {
+  song_id: number
+  concert: Pick<ConcertRecord, 'id' | 'title' | 'artist' | 'concert_date'>
+}
+
 export interface CreateConcertInput {
   title: string
   artist?: string | null
@@ -293,6 +298,10 @@ export const useDatabase = () => {
     return await $fetch<ConcertRecord[]>('/api/concerts')
   }
 
+  const getFeatured = async (): Promise<FeaturedSongRef[]> => {
+    return await $fetch<FeaturedSongRef[]>('/api/featured')
+  }
+
   const getConcertById = async (concertId: number): Promise<ConcertRecord> => {
     return await $fetch<ConcertRecord>(`/api/concerts/${concertId}`)
   }
@@ -352,6 +361,7 @@ export const useDatabase = () => {
     updateLyrics,
     deleteLyrics,
     getConcerts,
+    getFeatured,
     getConcertById,
     createConcert,
     updateConcert,

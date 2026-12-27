@@ -1,10 +1,9 @@
 import type { MaybeRefOrGetter } from 'vue'
 
 export const SITE_NAME = 'Live & Loop'
-export const SITE_TAGLINE = '走過的現場，反覆聽著的歌'
+export const SITE_TAGLINE = '那些走過的現場，和反覆聽著的歌'
 export const SITE_AUTHOR = 'Hsiehmin'
-export const DEFAULT_DESCRIPTION =
-  '走過的現場，反覆聽著的歌。謝明（Hsiehmin）的個人演唱會紀錄與日語歌單，收錄參加過的現場曲序、觀演心情，以及附假名注音與中文翻譯的雙語同步歌詞。'
+export const DEFAULT_DESCRIPTION = `${SITE_TAGLINE}。謝明（Hsiehmin）的個人演唱會紀錄與日語歌單，收錄參加過的現場曲序、觀演心情，以及附假名注音與中文翻譯的雙語同步歌詞。`
 
 interface PageSeoOptions {
   title: MaybeRefOrGetter<string>
