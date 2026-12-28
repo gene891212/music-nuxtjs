@@ -4,7 +4,8 @@
 
     <!-- Concert Content；找不到演出時由 app/error.vue 顯示 -->
     <!-- Mobile (< sm): centered stage header · Tablet (sm–lg): horizontal masthead · Desktop (lg+): 300px sticky sidebar -->
-    <!-- The sidebar never outgrows the viewport: the poster shrinks first; very short screens scroll the column.
+    <!-- The sidebar never outgrows the viewport: the poster shrinks to fit. On short screens
+         (landscape Android tablets, <= 640px) it is not sticky and simply scrolls with the page.
          will-change gives it its own layer, or iPadOS lets it lag behind the scroll and jitter -->
     <article
       v-else-if="concert"
@@ -12,7 +13,7 @@
     >
       <header
         :style="lockedViewportStyle"
-        class="flex min-w-0 flex-col gap-5 max-sm:pb-5 sm:max-lg:flex-row sm:max-lg:items-start sm:max-lg:gap-6 sm:max-lg:pb-6 lg:sticky lg:will-change-transform lg:top-[97px] lg:max-h-[calc(min(100svh,var(--locked-vh,100svh))-7.5rem)] lg:[@media(max-height:640px)]:overflow-y-auto lg:col-start-1 lg:row-span-2 lg:row-start-1"
+        class="flex min-w-0 flex-col gap-5 max-sm:pb-5 sm:max-lg:flex-row sm:max-lg:items-start sm:max-lg:gap-6 sm:max-lg:pb-6 lg:top-[97px] lg:[@media(min-height:641px)]:sticky lg:[@media(min-height:641px)]:max-h-[calc(min(100svh,var(--locked-vh,100svh))-7.5rem)] lg:[@media(min-height:641px)]:will-change-transform lg:col-start-1 lg:row-span-2 lg:row-start-1"
       >
         <div
           v-if="validCoverUrl"
@@ -21,7 +22,7 @@
           <img
             :src="validCoverUrl"
             :alt="concert.title"
-            class="block object-cover max-sm:max-h-[288px] max-sm:max-w-full max-sm:object-contain sm:max-lg:h-full sm:max-lg:max-w-full lg:max-h-[452px] lg:min-h-[150px] lg:self-center lg:rounded-card lg:outline lg:outline-1 lg:-outline-offset-1 lg:outline-[color:var(--cover-edge)]"
+            class="block object-cover max-sm:max-h-[288px] max-sm:max-w-full max-sm:object-contain sm:max-lg:h-full sm:max-lg:max-w-full lg:max-h-[240px] lg:[@media(min-height:641px)]:max-h-[452px] lg:[@media(min-height:641px)]:min-h-[150px] lg:self-center lg:rounded-card lg:outline lg:outline-1 lg:-outline-offset-1 lg:outline-[color:var(--cover-edge)]"
             @error="coverLoadFailed = true"
           />
         </div>
