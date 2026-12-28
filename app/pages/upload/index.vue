@@ -182,7 +182,7 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5 flex-shrink-0">
-            <UiButton size="sm" :to="`/player/${song.id}`">播放</UiButton>
+            <UiButton size="sm" :to="`/songs/${song.id}`">播放</UiButton>
             <UiButton size="sm" class="text-ink-secondary" :to="`/upload/songs/new?id=${song.id}`">
               編輯
             </UiButton>

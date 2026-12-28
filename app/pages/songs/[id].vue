@@ -447,7 +447,7 @@
                 <NuxtLink
                   v-for="rel in currentSongData.related_versions"
                   :key="rel.id"
-                  :to="`/player/${rel.id}`"
+                  :to="`/songs/${rel.id}`"
                   :title="rel.title"
                   class="ver-pill inline-flex min-h-9 max-w-full cursor-pointer flex-wrap items-center gap-1.5 rounded border border-rule-strong px-2.5 py-1.5 text-xs text-ink-secondary no-underline"
                 >

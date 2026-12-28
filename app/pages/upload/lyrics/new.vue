@@ -11,7 +11,7 @@
         >
           版本標題速管
         </UiButton>
-        <UiButton :to="`/player/${selectedSongId}`" variant="soft" class="font-mono">
+        <UiButton :to="`/songs/${selectedSongId}`" variant="soft" class="font-mono">
           前往播放頁 ↗
         </UiButton>
       </template>
@@ -505,7 +505,7 @@
             {{ successMessage }}
             <template #actions>
               <NuxtLink
-                :to="`/player/${selectedSongId}`"
+                :to="`/songs/${selectedSongId}`"
                 class="flex-shrink-0 inline-flex items-center [@media(pointer:coarse)]:min-h-[44px] font-mono text-xs underline underline-offset-4 text-accent"
               >
                 立即前往播放頁查看 ↗

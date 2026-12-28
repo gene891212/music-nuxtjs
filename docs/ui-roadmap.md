@@ -46,7 +46,7 @@
 
 ### 3. 大檔拆解與清理（長期維護）
 
-- 待前台與編輯頁功能完全穩定後，可將較大型頁面（如 `app/pages/player/[id].vue`、`app/pages/upload/lyrics/new.vue`）依功能區塊拆出子元件，並整併 `main.css` 中殘留的重複別名（如 `.input-editorial`／`.editorial-input`）。
+- 待前台與編輯頁功能完全穩定後，可將較大型頁面（如 `app/pages/songs/[id].vue`、`app/pages/upload/lyrics/new.vue`）依功能區塊拆出子元件，並整併 `main.css` 中殘留的重複別名（如 `.input-editorial`／`.editorial-input`）。
 
 ---
 
@@ -55,7 +55,7 @@
 ### 1. 首頁焦點曲目：點擊鏡面封面先還原再跳轉
 
 - **關聯檔案**：`app/pages/index.vue`、`app/assets/css/main.css`
-- **想法**：使用者點擊首頁焦點曲目的《藍色時期》鏡面封面（`.hero-mirror`）時，先播放「鏡面條紋平滑合回完整原圖」的收束動畫，再銜接跳轉至 `/player/[id]` 播放頁。
+- **想法**：使用者點擊首頁焦點曲目的《藍色時期》鏡面封面（`.hero-mirror`）時，先播放「鏡面條紋平滑合回完整原圖」的收束動畫，再銜接跳轉至 `/songs/[id]` 播放頁。
 - **延伸考量**：
   - 屆時可評估搭配 View Transitions API，讓還原後的封面自然過場銜接到播放頁的影片／封面區域。
   - 需尊重 `prefers-reduced-motion: reduce`（啟用減少動態時直接跳轉，不延遲導覽），並留意延遲時間需夠短以免影響操作俐落感。

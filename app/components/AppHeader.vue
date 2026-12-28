@@ -178,9 +178,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll', updateScrolled)
 })
 
-const isSongsActive = computed(
-  () => route.path.startsWith('/songs') || route.path.startsWith('/player')
-)
+const isSongsActive = computed(() => route.path.startsWith('/songs'))
 const isConcertsActive = computed(() => route.path.startsWith('/concerts'))
 
 // Colour only: the weight stays the same so neighbours never shift

@@ -42,7 +42,7 @@ export default defineEventHandler(async event => {
     { loc: `${siteUrl}/songs`, lastmod: null },
     { loc: `${siteUrl}/concerts`, lastmod: null },
     ...songRows.map(row => ({
-      loc: `${siteUrl}/player/${row.id}`,
+      loc: `${siteUrl}/songs/${row.id}`,
       lastmod: latest(row.updated_at, row.lyrics_updated_at),
     })),
     ...concertRows.map(row => ({

@@ -6,7 +6,7 @@
       :title="isEditMode ? '編輯歌曲資訊' : '新增歌曲'"
     >
       <template v-if="isEditMode && editingId" #actions>
-        <UiButton :to="`/player/${editingId}`" class="font-mono">播放頁 ↗</UiButton>
+        <UiButton :to="`/songs/${editingId}`" class="font-mono">播放頁 ↗</UiButton>
         <UiButton :to="`/upload/lyrics/new?songId=${editingId}`" variant="soft" class="font-mono">
           編輯歌詞版本 →
         </UiButton>
@@ -246,7 +246,7 @@
           <UiButton :to="`/upload/lyrics/new?songId=${savedSong.id}`" variant="accent">
             前往編輯歌詞版本 →
           </UiButton>
-          <UiButton :to="`/player/${savedSong.id}`" class="bg-canvas">進入雙語播放器 ↗</UiButton>
+          <UiButton :to="`/songs/${savedSong.id}`" class="bg-canvas">進入雙語播放器 ↗</UiButton>
         </div>
       </UiAlert>
 

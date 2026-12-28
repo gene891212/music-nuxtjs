@@ -8,7 +8,7 @@
         <UiButton :to="`/upload/lyrics/new?songId=${selectedSongId}`" variant="soft">
           前往逐句歌詞編輯器 →
         </UiButton>
-        <UiButton :to="`/player/${selectedSongId}`" class="font-mono">播放頁 ↗</UiButton>
+        <UiButton :to="`/songs/${selectedSongId}`" class="font-mono">播放頁 ↗</UiButton>
       </template>
     </UiPageHeader>
 

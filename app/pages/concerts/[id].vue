@@ -133,7 +133,7 @@
               :key="entry.id"
               v-slot="{ href, navigate }"
               custom
-              :to="`/player/${entry.song_id}`"
+              :to="`/songs/${entry.song_id}`"
             >
               <a
                 :href="href"
@@ -191,7 +191,7 @@
               :is="item.song_id ? NuxtLinkComponent : 'div'"
               v-for="item in group.items"
               :key="item.id"
-              :to="item.song_id ? `/player/${item.song_id}` : undefined"
+              :to="item.song_id ? `/songs/${item.song_id}` : undefined"
               class="setlist-row group grid grid-cols-[max-content_68px_minmax(0,1fr)_auto] items-center gap-4 px-2 py-3 no-underline max-sm:grid-cols-[max-content_60px_minmax(0,1fr)_auto] max-sm:gap-3 max-sm:px-1"
               :class="{
                 'is-linked cursor-pointer': Boolean(item.song_id),
@@ -609,7 +609,7 @@ const handleSlitClick = (
     activeSongId.value !== entry.song_id
   ) {
     event.preventDefault()
-    navigateTo(`/player/${activeSongId.value}`)
+    navigateTo(`/songs/${activeSongId.value}`)
     return
   }
 

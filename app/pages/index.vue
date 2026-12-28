@@ -196,7 +196,7 @@
         </NuxtLink>
 
         <div class="mt-6 flex items-center">
-          <UiButton variant="primary" :to="`/player/${heroSong.id}`" class="no-underline">
+          <UiButton variant="primary" :to="`/songs/${heroSong.id}`" class="no-underline">
             播放與歌詞 ↗
           </UiButton>
         </div>
@@ -485,7 +485,7 @@ const handleHeroContextMenu = (event: MouseEvent) => {
 const handleHeroOpen = () => {
   if (Date.now() < suppressHeroClickUntil) return
   if (!heroSong.value) return
-  navigateTo(`/player/${heroSong.value.id}`)
+  navigateTo(`/songs/${heroSong.value.id}`)
 }
 
 const handleHeroPointerMove = (event: PointerEvent) => {

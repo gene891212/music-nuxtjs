@@ -15,7 +15,7 @@ const route = useRoute()
 const { themeMode } = useTheme()
 
 // The player fills the viewport and has no footer
-const showFooter = computed(() => !route.path.startsWith('/player/'))
+const showFooter = computed(() => route.name !== 'songs-id')
 
 useHead({
   meta: [

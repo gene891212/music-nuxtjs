@@ -9,7 +9,7 @@
           class="masonry-card group absolute"
           :style="masonry.cards[index]"
         >
-          <NuxtLink :to="`/player/${song.id}`" class="block no-underline">
+          <NuxtLink :to="`/songs/${song.id}`" class="block no-underline">
             <div
               class="cover-frame w-full"
               :class="song.cover_aspect === '1:1' ? 'aspect-square' : 'aspect-video'"
@@ -49,7 +49,7 @@
       <NuxtLink
         v-for="song in songs"
         :key="song.id"
-        :to="`/player/${song.id}`"
+        :to="`/songs/${song.id}`"
         class="group hover-row no-underline grid grid-cols-[72px_minmax(0,1fr)] sm:grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 sm:gap-4 px-1.5 py-2.5 border-t border-rule last:border-b"
       >
         <div class="cover-frame w-full aspect-video">
