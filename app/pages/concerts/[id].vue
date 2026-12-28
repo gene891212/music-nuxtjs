@@ -375,7 +375,7 @@ const groupedSections = computed(() => {
   const bySection = new Map<string, ConcertItemRecord[]>()
 
   for (const item of items.value) {
-    const key = item.section?.trim() || 'MAIN'
+    const key = item.section?.trim() || 'Main'
     let list = bySection.get(key)
     if (!list) {
       list = []

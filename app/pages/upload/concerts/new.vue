@@ -184,11 +184,11 @@
                   :disabled="saving"
                   aria-label="演出段落"
                 >
-                  <option value="MAIN">MAIN</option>
-                  <option value="ENCORE">ENCORE</option>
+                  <option value="Main">Main</option>
+                  <option value="Encore">Encore</option>
                   <option value="MC">MC</option>
                   <option
-                    v-if="row.section && !['MAIN', 'ENCORE', 'MC'].includes(row.section)"
+                    v-if="row.section && !['Main', 'Encore', 'MC'].includes(row.section)"
                     :value="row.section"
                   >
                     {{ row.section }}
@@ -350,7 +350,7 @@ const errorMessage = ref('')
 let rowUidCounter = 1
 const makeRow = (partial?: Partial<Omit<EditableSetlistRow, '_uid'>>): EditableSetlistRow => ({
   _uid: rowUidCounter++,
-  section: partial?.section ?? 'MAIN',
+  section: partial?.section ?? 'Main',
   display_title: partial?.display_title ?? '',
   song_id: partial?.song_id ?? '',
   note: partial?.note ?? '',
@@ -476,7 +476,7 @@ const handleCoverFileChange = async (event: Event) => {
 
 const items = ref<EditableSetlistRow[]>([makeRow()])
 
-const addRow = (insertIndex?: number, section = 'MAIN') => {
+const addRow = (insertIndex?: number, section = 'Main') => {
   const newRow = makeRow({ section })
   if (insertIndex !== undefined && insertIndex >= 0 && insertIndex <= items.value.length) {
     items.value.splice(insertIndex, 0, newRow)
@@ -528,7 +528,7 @@ const loadData = async () => {
         .sort((a, b) => a.sort_order - b.sort_order || a.id - b.id)
         .map(it =>
           makeRow({
-            section: it.section || 'MAIN',
+            section: it.section || 'Main',
             display_title: it.display_title,
             song_id: it.song_id ? String(it.song_id) : '',
             note: it.note ?? '',
@@ -556,7 +556,7 @@ const handleSubmit = async () => {
 
   const normalizedItems = items.value
     .map(row => ({
-      section: row.section.trim() || 'MAIN',
+      section: row.section.trim() || 'Main',
       display_title: row.display_title.trim(),
       song_id: row.song_id ? Number(row.song_id) : null,
       note: row.note.trim() || null,

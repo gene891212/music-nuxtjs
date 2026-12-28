@@ -303,7 +303,7 @@ const actionCards = [
   {
     code: '03 · SETLISTS',
     title: '現場歌單與演出票券',
-    description: '編排演唱會 MAIN / ENCORE / MC 曲序，並串連已收錄曲目進入記憶牆。',
+    description: '編排演唱會 Main / Encore / MC 曲序，並串連已收錄曲目進入記憶牆。',
     cta: '編排演出歌單',
     to: '/upload/concerts/new',
   },
