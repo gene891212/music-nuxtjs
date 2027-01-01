@@ -63,6 +63,10 @@ const {
   refresh,
 } = await useAsyncData('concerts-list', () => getConcerts())
 
+// 頁面保留錯誤訊息與重試按鈕，但狀態碼要讓搜尋引擎知道是暫時異常
+const requestEvent = useRequestEvent()
+if (requestEvent && error.value) setResponseStatus(requestEvent, 503, 'Service Unavailable')
+
 const selectedArtist = ref('ALL')
 
 const concertList = computed(() => concerts.value ?? [])

@@ -951,6 +951,11 @@ watch(
   { immediate: true }
 )
 
+// 與 sitemap 相同的判斷：至少一份非空歌詞才算有歌詞
+const hasLyrics = computed(() =>
+  (currentSongData.value?.lyric_versions ?? []).some(v => v.line_count > 0)
+)
+
 usePageSeo({
   title: () =>
     currentSongData.value
@@ -969,6 +974,9 @@ usePageSeo({
     ]
       .filter(Boolean)
       .join('／')
+    if (!hasLyrics.value) {
+      return `${name}的曲目資訊與 YouTube 影片，歌詞尚未收錄。${credits ? `${credits}。` : ''}`
+    }
     return `${name}的歌詞${zhVersion ? '與中文翻譯' : ''}，可搭配 YouTube 影片逐句同步閱讀。${credits ? `${credits}。` : ''}`
   },
   image: () =>
@@ -976,6 +984,7 @@ usePageSeo({
       ? `https://i.ytimg.com/vi/${currentSongData.value.youtube_video_id}/hqdefault.jpg`
       : null,
   type: 'music.song',
+  noindex: () => !hasLyrics.value,
 })
 
 // Computed Versions & Lines

@@ -78,7 +78,9 @@ const router = useRouter()
 const { getSongs } = useDatabase()
 const { searchQuery } = useSongSearch()
 
-const { data: songsData } = await useAsyncData('songs-catalog', () => getSongs())
+const { data: songsData, error: songsError } = await useAsyncData('songs-catalog', () => getSongs())
+
+if (songsError.value) throw createUnavailableError()
 
 const allSongs = computed<SongListRecord[]>(() => songsData.value ?? [])
 const selectedArtist = ref('ALL')

@@ -15,6 +15,11 @@ export function createPageError(error: unknown, kind: PageErrorKind) {
   })
 }
 
+/** 列表頁讀不到資料時回 503，避免以 200 送出空白頁，讓搜尋引擎誤判沒有內容 */
+export function createUnavailableError() {
+  return createError({ statusCode: 503, statusMessage: 'Service Unavailable', fatal: true })
+}
+
 /** 動態路由的 [id] 必須是正整數，否則直接 404，不打 API */
 export function isPositiveIntParam(value: unknown): boolean {
   return typeof value === 'string' && /^[1-9]\d*$/.test(value)

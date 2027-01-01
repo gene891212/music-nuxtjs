@@ -319,9 +319,11 @@ interface MirrorStrip {
 
 const { getSongs, getConcerts, getFeatured } = useDatabase()
 
-const { data: homeData } = await useAsyncData('home-data', () =>
+const { data: homeData, error: homeError } = await useAsyncData('home-data', () =>
   Promise.all([getSongs(), getConcerts(), getFeatured()])
 )
+
+if (homeError.value) throw createUnavailableError()
 
 const songs = computed<SongListRecord[]>(() => homeData.value?.[0] ?? [])
 const concerts = computed<ConcertRecord[]>(() => homeData.value?.[1] ?? [])

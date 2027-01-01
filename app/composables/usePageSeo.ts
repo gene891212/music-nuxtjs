@@ -11,17 +11,19 @@ interface PageSeoOptions {
   /** 絕對網址，或以 / 開頭的站內路徑 */
   image?: MaybeRefOrGetter<string | null | undefined>
   type?: 'website' | 'article' | 'music.song'
+  /** 內容還不完整的頁面：不進搜尋索引，但仍讓爬蟲跟隨頁面上的連結 */
+  noindex?: MaybeRefOrGetter<boolean>
 }
 
 /**
  * 統一設定頁面的 title、description、canonical 與 OG / Twitter 分享卡片。
- * canonical 一律用正式網域 + 路徑（不含 query），避免搜尋與篩選參數產生重複頁面。
+ * canonical 一律用正式網域 + 路徑（不含 query 與結尾斜線），避免同一頁產生重複網址。
  */
 export function usePageSeo(options: PageSeoOptions) {
   const route = useRoute()
   const siteUrl = String(useRuntimeConfig().public.siteUrl).replace(/\/+$/, '')
 
-  const canonical = computed(() => `${siteUrl}${route.path === '/' ? '/' : route.path}`)
+  const canonical = computed(() => `${siteUrl}${route.path.replace(/\/+$/, '') || '/'}`)
   const description = computed(() => toValue(options.description) || DEFAULT_DESCRIPTION)
   const image = computed(() => {
     const value = toValue(options.image)
@@ -37,6 +39,7 @@ export function usePageSeo(options: PageSeoOptions) {
     ogUrl: canonical,
     ogType: options.type ?? 'website',
     ogImage: image,
+    robots: () => (toValue(options.noindex) ? 'noindex, follow' : undefined),
     twitterCard: () => (image.value ? 'summary_large_image' : 'summary'),
   })
 
